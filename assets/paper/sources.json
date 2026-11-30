@@ -206,5 +206,53 @@
     "source_sha256": "304f3e340e7dd6ed85727106af1d4d3d78590ea3af33972959bbb6c96daf429b",
     "asset_sha256": "52de65ac62bcd1b9929827c0fec637353a6d6bd982128da111ac555e47764c0f",
     "license_note": "原论文图表，用于论文教学；保留原图号与引用。"
+  },
+  {
+    "file": "assets/paper/table-3.png",
+    "source": "正文",
+    "page": 7,
+    "figure": "Table 3",
+    "crop_points": [
+      57,
+      475,
+      300,
+      566
+    ],
+    "alteration": "仅裁剪与渲染，未改写图内内容",
+    "source_sha256": "304f3e340e7dd6ed85727106af1d4d3d78590ea3af33972959bbb6c96daf429b",
+    "asset_sha256": "4da72b7523a32a09765a0dd496eb135d8e49d377e514ab3f9db54098789f5a2b",
+    "license_note": "原论文图表，用于论文教学；保留原图号与引用。"
+  },
+  {
+    "file": "assets/paper/table-4.png",
+    "source": "正文",
+    "page": 8,
+    "figure": "Table 4",
+    "crop_points": [
+      92,
+      70,
+      518,
+      171
+    ],
+    "alteration": "仅裁剪与渲染，未改写图内内容",
+    "source_sha256": "304f3e340e7dd6ed85727106af1d4d3d78590ea3af33972959bbb6c96daf429b",
+    "asset_sha256": "df8ca738a675ee8c708cd97a8993a93ff11d0faae8ae2de3f878c0d9a090451b",
+    "license_note": "原论文图表，用于论文教学；保留原图号与引用。"
+  },
+  {
+    "file": "assets/paper/table-5.png",
+    "source": "正文",
+    "page": 8,
+    "figure": "Table 5",
+    "crop_points": [
+      57,
+      346,
+      300,
+      474
+    ],
+    "alteration": "仅裁剪与渲染，未改写图内内容",
+    "source_sha256": "304f3e340e7dd6ed85727106af1d4d3d78590ea3af33972959bbb6c96daf429b",
+    "asset_sha256": "adca52512c936f750929372530c74517829a7256a79b3139926d2aa15d2df626",
+    "license_note": "原论文图表，用于论文教学；保留原图号与引用。"
   }
 ]

@@ -30,5 +30,29 @@
     "sha256": "62f02a4303f03b4b000aed843ac15bc967a9e7d51957f3bb2699fd30540680a9",
     "checked_at": "2026-11-10",
     "use": "核对实现，不替代 CVPR 正文"
+  },
+  {
+    "name": "v1-pipeline-pinned",
+    "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleX/4c968d30b9d0d4a693d9eaaef0881c20f8d7d0e0/paddlex/configs/pipelines/PaddleOCR-VL.yaml",
+    "status": 200,
+    "sha256": "d252c2d821981d4ea859c818de3831b0cdbdf4111d726d592a7365cad77d2328",
+    "checked_at": "2026-11-30",
+    "use": "核对 v1 使用 PP-DocLayoutV2 和 PaddleOCR-VL-0.9B"
+  },
+  {
+    "name": "pp-doclayout-v2-architecture",
+    "url": "https://paddlepaddle.github.io/PaddleOCR/latest/en/version3.x/module_usage/layout_analysis.html",
+    "status": 200,
+    "sha256": "f1ab2221077b387f0efe3d1f7f1827a161788abced38da61f3f0ad6c57175ebb",
+    "checked_at": "2026-11-30",
+    "use": "核对 PP-DocLayout_plus-L、RT-DETR-L、6 层 Transformer 和 win-accumulation 的官方说法"
+  },
+  {
+    "name": "pp-doclayout-v2-transformers-order-decoding",
+    "url": "https://raw.githubusercontent.com/huggingface/transformers/4ddf4957e25c59dd7be7c1c68ae0ef674a50a93b/src/transformers/models/pp_doclayout_v2/image_processing_pp_doclayout_v2.py",
+    "status": 200,
+    "sha256": "8f96b7af5acf9cfe863953b6dc615f83c591b67d5b5b026a811905ce4843ff12",
+    "checked_at": "2026-11-30",
+    "use": "核对 _get_order_seqs 的计算方向、连续分数和升序排序。Transformers 参考实现与 Paddle 原生部署分开标注"
   }
 ]

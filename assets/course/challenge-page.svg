@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="810" viewBox="0 0 660 810" role="img" aria-labelledby="title description">
+  <title id="title">Reading Across a Wide Table</title>
+  <desc id="description">A synthetic two-column paper page. Zoom in or use the text description in the lesson to read the example.</desc>
+  <style>
+    text{font-family:Georgia,serif;fill:#222d3b}
+    .body{font-size:15px}
+    .heading{font-size:17px;font-weight:bold}
+    .small{font-size:13px}
+    .grid{stroke:#738398;stroke-width:1;fill:none}
+  </style>
+  <rect width="660" height="810" fill="#fff"/>
+  <text x="330" y="63" text-anchor="middle" font-size="27">Reading Across a Wide Table</text>
+  <path d="M42 81H618" stroke="#929dad"/>
+  <g class="body">
+    <text class="heading" x="47" y="122">1. The scoring rule</text>
+    <text x="47" y="151">We compare two ways of extracting</text>
+    <text x="47" y="173">data from a document. For each page,</text>
+    <text x="47" y="195">we count the number of correct cells.</text>
+    <text x="47" y="217">The ratio below gives a page score.</text>
+    <text x="155" y="274" text-anchor="middle" font-style="italic" font-size="20">s =</text>
+    <text x="195" y="253" text-anchor="middle" font-size="19">c</text>
+    <path d="M179 261H211" stroke="#202c3a"/>
+    <text x="195" y="282" text-anchor="middle" font-size="19">n</text>
+    <text class="heading" x="349" y="122">2. Comparing page types</text>
+    <text x="349" y="151">Using the scoring rule across the page,</text>
+    <text x="349" y="173">we group pages by table density.</text>
+    <text x="349" y="195">Table 1 puts the results side by side.</text>
+    <text x="349" y="217">Read both columns before comparing</text>
+    <text x="349" y="239">the samples shown in the table.</text>
+  </g>
+  <text x="47" y="342" class="small">Table 1. Invented results for this exercise.</text>
+  <rect x="47" y="358" width="566" height="145" fill="#f6f8fa"/>
+  <path class="grid" d="M47 358H613V503H47ZM47 394H613M47 430H613M47 467H613M261 358V503M436 394V503"/>
+  <g text-anchor="middle" class="body">
+    <text x="154" y="381">Method</text><text x="437" y="381">Page score</text>
+    <text x="348" y="417">Sparse tables</text><text x="524" y="417">Dense tables</text>
+    <text x="154" y="454">A</text><text x="348" y="454">0.92</text><text x="524" y="454">0.70</text>
+    <text x="154" y="491">B</text><text x="348" y="491">0.94</text><text x="524" y="491">0.83</text>
+  </g>
+  <g class="body">
+    <text class="heading" x="47" y="562">3. Reading the results</text>
+    <text x="47" y="591">After Table 1, compare the scores for</text>
+    <text x="47" y="613">dense tables. Figure 1 isolates those</text>
+    <text x="47" y="635">two values. Its bars use the same</text>
+    <text x="47" y="657">scale, starting at zero.</text>
+  </g>
+  <path d="M374 579V688H595" stroke="#76899c" fill="none"/>
+  <rect x="427" y="615" width="43" height="73" fill="#95abd0"/>
+  <rect x="510" y="601" width="43" height="87" fill="#426288"/>
+  <text x="448" y="708" class="small" text-anchor="middle">A</text>
+  <text x="531" y="708" class="small" text-anchor="middle">B</text>
+  <text x="349" y="747" class="small">Figure 1. Scores for dense tables.</text>
+  <text x="330" y="786" class="small" text-anchor="middle" fill="#596b80">Course exercise · Synthetic page</text>
+</svg>
