@@ -157,7 +157,7 @@ def build_m9_m10(base_m9):
                     ["JSON 顶层字段", "存的是哪一阶段结果？", "里面有哪些关键键？", "最容易忽略的真相"],
                     [
                         ["<code>layout_det_res.boxes</code>", "<b>第一阶段（PP-DocLayoutV2）</b>原始检测输出", "<code>cls_id</code>、<code>label</code>、<code>score</code>（检测置信度）、<code>coordinate</code>", "<b>只有这里有检测置信度 <code>score</code>！</b>过滤阈值按类别配置（本次 PaddleX 中部分类别为 0.4、部分为 0.5），排查时须先读类别再查该类阈值。"],
-                        ["<code>parsing_res_list</code>", "<b>两阶段合并后</b>的最终块列表（按阅读顺序排好）", "<code>block_id</code>、<code>block_order</code>、<code>block_label</code>、<code>block_bbox</code>、<code>block_content</code>、<code>group_id</code>", "<b>当前默认 JSON 不提供 VLM 识别置信度！</b>不能直接指望默认 JSON 告诉你模型对某个字有几成把握。"],
+                        ["<code>parsing_res_list</code>", "<b>两阶段合并后</b>的最终块列表（含后处理与组装信息）", "<code>block_id</code>、<code>block_order</code>、<code>block_label</code>、<code>block_bbox</code>、<code>block_content</code>、<code>group_id</code>", "<b>当前默认 JSON 不提供 VLM 识别置信度！</b>不能直接指望默认 JSON 告诉你模型对某个字有几成把握。"],
                         ["<code>model_settings</code>", "本次运行开关记录", "<code>use_layout_detection</code>、<code>use_chart_recognition</code> 等", "复查问题时第一眼查这里（比如确认图表是不是因为开关为 False 才没识别）。"],
                     ],
                 ),
@@ -169,33 +169,7 @@ def build_m9_m10(base_m9):
                     "<b>VLM 识别置信度与 Token Logprobs 的清晰边界：</b>当前默认 JSON 不提供 VLM 识别置信度，<b>本次实验也没有实现 Token Logprobs 置信度输出</b>。部分底层生成后端可以支持采集 Token Logprobs，但接入前必须核实实际接口是否提供该能力；同时，Token Logprobs 只是生成对数概率，<b>不等于经过校准的识别正确概率</b>，质量复核仍须结合业务字段规则、结构一致性校验和人工抽检。",
                     "识别置信度边界说明",
                 ),
-                detail(
-                    "展开查看样本 08 的真实 JSON 片段（脱敏路径，原样保留字段）",
-                    codeblock(
-                        "{\n"
-                        "  \"width\": 1393, \"height\": 1947,\n"
-                        "  \"layout_det_res\": {\n"
-                        "    \"boxes\": [\n"
-                        "      { \"cls_id\": 21, \"label\": \"table\", \"score\": 0.9612, \"coordinate\": [564.1, 352.3, 1115.4, 479.0] }\n"
-                        "    ]\n"
-                        "  },\n"
-                        "  \"parsing_res_list\": [\n"
-                        "    {\n"
-                        "      \"block_id\": 2, \"block_order\": 3, \"block_label\": \"table\",\n"
-                        "      \"block_bbox\": [564, 352, 1115, 479],\n"
-                        "      \"block_content\": \"<table><tr><td></td><td colspan=\\\"3\\\">generalized residual blocks</td></tr>...\"\n"
-                        "    },\n"
-                        "    {\n"
-                        "      \"block_id\": 14, \"block_order\": 15, \"block_label\": \"display_formula\",\n"
-                        "      \"block_bbox\": [427, 1648, 1246, 1719],\n"
-                        "      \"block_content\": \" $$ \\\\mathbf{x}_{l+l}=\\\\sigma(W^{\\\\prime}_{l}\\\\mathbf{x}_{l})... $$ \"\n"
-                        "    }\n"
-                        "  ]\n"
-                        "}",
-                        "08_real_mixed_page_res.json 关键结构节选",
-                        "json",
-                    ),
-                ),
+                '<div data-widget="output-fields"></div>',
             ),
             sec(
                 "三、一个真实“假警报”案例：为什么样本 01 的 #10 文本块内容是空的？",

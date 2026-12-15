@@ -93,14 +93,14 @@
     },
     {
       id: 'latency',
-      tab: '④ 样本 05/07 · 本地长解码瓶颈',
+      tab: '④ 样本 05/07 · 页耗时检查',
       title: '原生单页模式下，长表（26.5s）与多块页（23.5s）延迟偏高',
       img: 'assets/experiment/layout/07_plain_text_refs_order.jpg',
-      imgCap: '样本 07 被切出 27 个独立参考文献块，串行耗时达 23.48 秒',
+      imgCap: '样本 07 的布局图及预测阅读顺序。最终有 27 个非空块，整页 23.477 秒。',
       expected: '论文 Table 7（A100 + vLLM batch 512）吞吐达 1.62 页/秒（均摊 ~0.62 秒/页）',
       actual: '本地 RTX 3090 原生 Paddle（<code>batch_size=1</code>）：样本 05 耗时 <mark class="diff-bad">26.50 秒</mark>（14,019 字长表），样本 07 耗时 <mark class="diff-bad">23.48 秒</mark>（27 个非空块）。',
-      observed: '日志明确提示 <code>local model only supports batch size of 1</code>，导致每页几十个小块无法打包并行，且长表格自回归逐 token 解码成本极高。',
-      hypotheses: '生产级文档入库必须配合 vLLM / SGLang 推理服务做连续批处理；而对毫秒级工业产线喷码检测，自回归 VLM 路线本身就不适用在线实时环节。',
+      observed: '日志提示 <code>local model only supports batch size of 1</code>。现有记录是页级计时，未记录各区域的实际调用数、视觉前向和解码耗时。',
+      hypotheses: '可用同一页做阶段计时，再单独改变区域数、生成长度或后端。工业喷码的适用性需要在实际输入与节拍下测试。',
     },
     {
       id: 'merge',
@@ -147,7 +147,7 @@
 
   // 6. M12 8-Question Experiment Defense Trainer
   const DEFENSE_QA = [
-    { id: 'dq1', q: '1. 为什么你实测 PaddleOCR-VL（26.5秒）比普通 PP-OCRv5（1.27秒）慢了 20 倍？', ans: '核心原因是两者完成的不是同一个任务：PP-OCRv5 只做文本行检测识别，交出 298 行散碎字符串，表格行列和双栏顺序全丢；PaddleOCR-VL 额外做了 25 类版面定位、阅读顺序预测和 0.9B 自回归多模态解码，完整还原了带 rowspan 的 25×10 HTML 表格。其次，本地原生模式只能 batch=1 串行逐块解码，也会拉长耗时。', ev: '证据：M11 同页对照（样本 05：1.27s 298 行 vs 26.50s 25×10 HTML 表格）。' },
+    { id: 'dq1', q: '1. 为什么你实测 PaddleOCR-VL（26.5秒）比普通 PP-OCRv5（1.27秒）慢了 20 倍？', ans: 'PP-OCRv5 做文本行检测识别，交出 298 行字符串。PaddleOCR-VL 还做区域定位、排序和区域内容解析，交付带合并单元格的 25×10 HTML 表格。这是两个端到端任务的计时，阶段贡献需要单独测量。', ev: '证据：M11 同页对照（样本 05：1.27s 298 行 vs 26.50s 25×10 HTML 表格）。' },
     { id: 'dq2', q: '2. 论文说每秒能处理 1.62 页，为什么你在 RTX 3090 上平均一页要 16.1 秒？', ans: '四个测试条件完全不同：① 硬件不同（论文 A100 vs 我实验室 RTX 3090）；② 推理引擎不同（论文用 vLLM 0.10.2 连续批处理，我用的是原生 Paddle 本地后端且强制 batch_size=1）；③ 批大小不同（论文 PDF batch=512 满载 GPU，本地是单页串行）；④ 官方权重默认 max_pixels=2,822,400 高于论文 L 档的 627,200。', ev: '证据：M8 Table 7 / Table S4 与 M9 权重 preprocessor_config.json 实查。' },
     { id: 'dq3', q: '3. 你怎么证明自己跑的确实是论文原版（v1），而不是最新版 PaddleOCR-VL-1.5？', ans: '三道实证锁定原版：① 隔离环境锁定 paddleocr==3.3.2 和 paddlex==3.3.12（v1.5 尚未引入该版本线）；② 检查 PaddleOCR-VL.yaml 确认布局模型是 PP-DocLayoutV2（矩形框 + 指针网络），不是 v1.5 的多边形 PP-DocLayoutV3；③ 记录了从百度 BOS 拉取的权重大小与 SHA256（PP-DocLayoutV2 202.34 MB 45404a84…；0.9B 1828.44 MB 3085f104…）。', ev: '证据：M9 版本锁定与权重 SHA256 清单。' },
     { id: 'dq4', q: '4. 你跑的 8 页公开文档全部成功，这能说明模型准确率达到 100% 或接近 92.62 吗？', ans: '不能！“8 页全跑通”只代表流程完整执行无报错、结构化文件正常生成，不等于每个字、每个公式和每个单元格都零误差；事实上我自己就在样本 08 抓到了公式下标 x_{l+1}→x_{l+l}、样本 04 抓到了花体 LaTeX 漏字。而且这 8 页没有人工标注真值（GT），按学术规范不能自行计算或宣称准确率。', ev: '证据：M9 边界声明 + M12 真实错误案例。' },

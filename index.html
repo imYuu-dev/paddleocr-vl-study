@@ -3,33 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="PaddleOCR-VL 完整学习课程 V5：从零基础 OCR 与 PaddleOCR 体系入门，到论文核心原理精读、实验室 RTX 3090 真机复现、PP-OCRv5 同页对照与 25 页课堂答辩演练。">
-  <title>PaddleOCR-VL · 论文与实验学习课程 V5</title>
+  <meta name="description" content="沿同一页真实文档学习 PaddleOCR-VL 的区域排序、视觉编码和结构化识别，读懂论文实验并完成课堂汇报。">
+  <title>PaddleOCR-VL 论文精读</title>
   <link rel="icon" href="assets/course/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/course/course.css?v=5.0">
+  <link rel="stylesheet" href="assets/course/course.css?v=6.0">
   <script defer src="assets/course/experiment-data.js?v=4.0"></script>
-  <script defer src="assets/course/modules.js?v=5.0"></script>
-  <script defer src="assets/course/widgets-v4.js?v=4.0"></script>
-  <script defer src="assets/course/widgets-v4-part2.js?v=4.0.1"></script>
-  <script defer src="assets/course/course.js?v=5.0"></script>
+  <script defer src="assets/course/modules.js?v=6.0"></script>
+  <script defer src="assets/course/widgets-v4.js?v=6.0"></script>
+  <script defer src="assets/course/widgets-v4-part2.js?v=6.0"></script>
+  <script defer src="assets/course/teaching-v6.js?v=6.0"></script>
+  <script defer src="assets/course/course.js?v=6.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar">
-  <a class="brand" href="#m0a"><span class="brand-mark">P</span><span>PaddleOCR-VL<small>零基础入门 · 论文精读 · 真机复现 / V5</small></span></a>
+  <a class="brand" href="#m0a"><span>PaddleOCR-VL<small>论文精读</small></span></a>
   <div class="top-actions">
-    <div class="deck-switch" role="group" aria-label="切换对照 PPT 版本">
-      <button type="button" data-deck="is" aria-pressed="true">智能信息系统 25页</button>
-      <button type="button" data-deck="ml" aria-pressed="false">机器学习 14页</button>
-    </div>
     <button class="quiet-button mobile-menu" id="navToggle" aria-expanded="false" aria-controls="sidebar">学习目录</button>
     <button class="quiet-button" id="rehearsalToggle" aria-haspopup="dialog" aria-controls="rehearsalModal">脱稿演练</button>
-    <button class="quiet-button" id="referenceToggle" aria-expanded="true" aria-controls="reference">PPT 参考 <span aria-hidden="true">◧</span></button>
+    <button class="quiet-button" id="referenceToggle" aria-expanded="false" aria-controls="reference">PPT 对照</button>
     <button class="quiet-button more-toggle" id="toolsToggle" aria-expanded="false" aria-controls="studyTools">学习工具</button>
   </div>
   <div class="study-tools" id="studyTools" hidden>
     <button class="mobile-rehearsal" data-rehearse aria-haspopup="dialog" aria-controls="rehearsalModal">进入脱稿演练</button>
-    <button class="mobile-deck-toggle" id="mobileDeckToggle">切换课程 PPT 版本</button>
     <button id="exportProgress">导出进度与练习</button>
     <label for="importProgress">导入原有进度</label><input type="file" id="importProgress" accept="application/json,.json" hidden>
     <button id="printCourse">打印当前模块</button>
@@ -37,18 +33,15 @@
   </div>
 </header>
 <section class="hero">
-  <div>
-    <div class="eyebrow">智能信息系统（25 页完整版） · 兼容机器学习方法（14 页旧版） · CVPR 2026</div>
-    <h1>从零基础 OCR 入门，到吃透论文与亲手跑通真机系统</h1>
-    <p>先补齐 OCR 检测识别、技术演进与 PaddleOCR 产品体系前置知识；再沿着同一页文档吃透粗到细方法与实验设计；最后对照实验室 RTX 3090 真实产物解剖错例、完成 25 页脱稿演练。</p>
-    <div class="hero-meta"><span>14 个模块（前导 2 + 论文 8 + 实验 4）</span><span>25 页 PPT 逐页速跳对照</span><span>RTX 3090 真实产物</span><span>可离线学习</span></div>
-  </div>
-  <div class="hero-route" aria-label="课程三阶段路径"><span>零基础前导 · OCR 与体系（P01–P07）</span><i>↓</i><span>第一篇 · 论文核心精读（P08–P21）</span><i>↓</i><span>第二篇 · 真机复现与演练（P22–P25）</span></div>
+  <div class="eyebrow">CVPR 2026 · 文档解析</div>
+  <h1>从一页文档，读懂 PaddleOCR-VL</h1>
+  <p>追踪同一页的表格与公式，从找框、排顺序到恢复内容。最后用论文对照和 8 页 RTX 3090 实测准备汇报。</p>
+  <div class="hero-meta"><a href="#report-plan">20 分钟汇报路线</a><a href="#m10">打开贯穿案例</a></div>
 </section>
-<section class="sprint-wrap" aria-label="汇报前快速学习路线">
-  <div class="sprint-bar" id="sprintBar"></div>
-</section>
-<div class="layout" id="layout">
+<div class="sprint-wrap">
+  <details class="study-route"><summary>完整学习路线 · 约 3 小时 25 分钟</summary><div class="sprint-bar" id="sprintBar"></div></details>
+</div>
+<div class="layout reference-closed" id="layout">
   <aside class="sidebar" id="sidebar" aria-label="学习目录">
     <div class="sidebar-top"><b>学习路线</b><button class="quiet-button mobile-menu" id="navClose" aria-label="关闭目录">×</button></div>
     <div class="progress-label"><span id="progressText">0 / 14 已完成</span><span id="progressPercent">0%</span></div>
@@ -64,7 +57,7 @@
 <div class="drawer-shade" id="drawerShade" hidden></div>
 <section class="sources" id="sources">
   <h2>论文、代码与本次 RTX 3090 实验资料</h2>
-  <p>论文架构与指标以 CVPR 2026 正文和补充材料为准；第二篇（M9–M12）全部数据、框图与输出文本均直接取自 2026-12-14 实验室 RTX 3090 真实运行产物（已脱敏，不含内网地址、用户名或内部业务数据），局部裁图由原图按输出坐标确定性裁出。</p>
+  <p>论文数据来自 CVPR 2026 正文和补充材料。3090 部分使用 2026-12-14 的脱敏实验记录，局部图由原图按输出框加边距重建，视觉位置计数、排序分数和损失演示均标出教学条件。</p>
   <div class="source-legend"><span class="tag fact">论文事实</span><span class="tag real-exp">RTX 3090 实测</span><span class="tag implementation">官方实现</span><span class="tag teaching">教学简化</span><span class="tag analysis">分析判断</span></div>
   <div class="source-links">
     <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Cui_Boosting_Document_Parsing_Efficiency_and_Performance_with_Coarse-to-Fine_Visual_Processing_CVPR_2026_paper.pdf" target="_blank" rel="noopener">CVPR 2026 正文 ↗</a>
@@ -76,7 +69,7 @@
   </div>
   <p class="muted">学习记录沿用原存储键 <code>paddleocr-vl-study-progress-v2</code>，V3.1 已有完成进度、笔记与测验记录自动保留；换设备前可从“学习工具”导出 JSON 备份。</p>
 </section>
-<footer>PaddleOCR-VL V5 · 零基础入门 × 论文精读 × 真实复现 × 25 页课堂演练</footer>
+<footer>PaddleOCR-VL 精读课程 · V6</footer>
 <dialog id="imageModal" aria-labelledby="modalCaption"><div class="modal-toolbar"><span id="modalCaption"></span><div><button id="zoomOut" aria-label="缩小原图">−</button><span id="zoomLevel">100%</span><button id="zoomIn" aria-label="放大原图">＋</button><button id="modalClose" aria-label="关闭原图">关闭 ×</button></div></div><div class="modal-canvas" id="modalCanvas"><img id="modalImg" alt=""></div></dialog>
 <dialog id="rehearsalModal" aria-labelledby="rehearsalTitle"><div id="rehearsalContent"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

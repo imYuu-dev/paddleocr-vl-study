@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Build PaddleOCR-VL V4 (12 modules: Part I Paper M1–M8 + Part II Experiment M9–M12) and dual-PPT rehearsal data."""
+"""Build the 14 PaddleOCR-VL lessons and the two presentation guides."""
 import json
 import sys
 from pathlib import Path
@@ -10,6 +10,7 @@ ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 
 from build_v5_prereq import build_prereq
+from build_v6_lessons import revise_lessons, revise_slide_guide
 from build_v4_m1_m4 import build_m1_m4
 from build_v4_m5_m8 import build_m5_m8
 from build_v4_m9_m10 import build_m9_m10
@@ -109,6 +110,8 @@ for m in modules:
     m["facts"] = "；".join(m["refs"])
     m["analysis"] = "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。"
 
+revise_lessons(parts, ROOT / "assets/course/experiment-data.js")
+
 # Balance displayed option positions while keeping original saved option indices intact
 answer_counts = [0, 0, 0]
 for m in modules:
@@ -149,6 +152,7 @@ IS_SLIDES_GUIDE = {
 }
 
 out_js = ROOT / "assets/course/modules.js"
+revise_slide_guide(IS_SLIDES_GUIDE)
 out_js.write_text(
     "const modules = "
     + json.dumps(modules, ensure_ascii=False, indent=2)
@@ -170,4 +174,4 @@ for m in modules:
     (review_dir / f"{m['id']}.md").write_text(s, encoding="utf-8")
 
 total_q = sum(len(m["quiz"]) for m in modules)
-print(f"Built V5: {len(modules)} modules, {total_q} quizzes (display balance: {answer_counts}), 25-slide IS + 14-slide ML mapping -> {out_js} ({out_js.stat().st_size:,} bytes)")
+print(f"Built V6: {len(modules)} modules, {total_q} quizzes (display balance: {answer_counts}), 25-slide IS + 14-slide ML mapping -> {out_js} ({out_js.stat().st_size:,} bytes)")

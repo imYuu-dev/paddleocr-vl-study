@@ -72,13 +72,13 @@
           <h4>${esc(labelCn(blk.label))}</h4>
           <dl class="rp-kv">
             <div><dt>1. 边界框坐标 (block_bbox)</dt><dd><code>[${blk.bbox.map(v => Math.round(v)).join(', ')}]</code></dd></div>
-            <div><dt>2. 第一阶段检测置信度 (score)</dt><dd><b>${blk.detScore !== null ? blk.detScore.toFixed(4) : '后处理合并项'}</b> <small>（仅检测阶段输出）</small></dd></div>
-            <div><dt>3. 预测阅读顺序</dt><dd>第 <b>${blk.idx}</b> 块（<code>block_order = ${blk.order ?? '—'}</code>）</dd></div>
+            <div><dt>2. 按 IoU 匹配的检测分数</dt><dd><b>${blk.detScore !== null ? blk.detScore.toFixed(4) : '后处理合并项'}</b> <small>（检测记录）</small></dd></div>
+            <div><dt>3. 最终列表与导出顺序</dt><dd>列表 #<b>${blk.idx}</b>（<code>block_order = ${blk.order ?? 'null'}</code>）</dd></div>
             <div><dt>4. 下游识别指令</dt><dd>${blk.label === 'table' ? '表格识别（OTSL → HTML）' : blk.label === 'display_formula' ? '公式识别（LaTeX）' : (blk.label === 'chart' || blk.label === 'image' || blk.label === 'header_image') ? '默认配置仅裁图保存（不调用图表/OCR识别）' : '文字识别（OCR）'}</dd></div>
           </dl>
           ${blk.crop ? `<div class="rp-crop-box"><span>按真实 block_bbox 从原图确定性裁出的局部图：</span><button type="button" class="zoom-image" data-zoom="${blk.crop}" data-caption="由原图按真实 JSON 坐标确定性裁出 · 样本 ${sample.num} #${blk.idx}"><img src="${blk.crop}" alt="区域 #${blk.idx} 局部裁图"></button></div>` : ''}
           <div class="rp-out-head">
-            <b>5. 0.9B VLM 真实识别输出（${blk.contentLen} 字符）</b>
+            <b>5. 最终块内容（${blk.contentLen} 字符）</b>
             ${isTable ? `<button type="button" data-rp-htmlsrc="${!showSrc}">${showSrc ? '看渲染后的真表格' : '看原始 HTML 源码'}</button>` : ''}
           </div>
           ${isEmptyMerge ? '<div class="evidence-note"><span>跨栏合并机制</span>该块位于右栏顶部，因 <code>merge_layout_blocks=True</code> 其正文已自动拼接到左栏末段 <b>#09</b> 末尾，故此处清空防重复，并非漏识！可点上方 #09 亲自验证。</div>'
@@ -86,7 +86,7 @@
             : `<pre class="output-code">${esc(blk.content || '（该块为图片/图表或合并吸收块，无文本内容）')}</pre>`}
         </div>
       </div>
-      <div class="widget-caption">全部坐标、置信度与文本均来自实验室 RTX 3090 真实落盘 JSON；局部裁图由原图按输出 bbox 确定性裁出，未修改模型结果。</div>
+      <div class="widget-caption">使用 RTX 3090 真实结果。检测分数按框 IoU 匹配，裁图由原图按输出框加边距重建。最终块包含按配置跳过识别或合并后的内容。</div>
     </div>`;
   }
 
@@ -188,7 +188,7 @@
           <div class="stage-position">选中样本 ${cur.num} · ${esc(cur.category)}</div>
           <h4>${esc(cur.title)}</h4>
           <p>实测耗时 <b>${cur.elapsedSec.toFixed(2)} s</b> ｜ 输出 <b>${cur.mdChars.toLocaleString()}</b> 字符 ｜ 非空块 <b>${cur.nonemptyBlocks}</b> 个（总 ${cur.numBlocks} 块）｜ 原图 ${cur.width}×${cur.height}</p>
-          <p class="muted">${cur.id === '07_plain_text_refs' ? '<b>关键反例（红点）：</b>字数只有 5,710（少于样本 04 的 6,550），但切出了 27 个独立参考文献块！在原生 batch=1 串行模式下，27 次独立推理循环的固定开销把耗时拉高到 23.48 秒。' : cur.id === '05_complex_table_main' ? '<b>长解码主导（青点）：</b>只有 13 个非空块，但 25×10 复杂跨栏大表吐出 14,019 字符（含大量 HTML 标签），自回归生成步数最长，耗时 26.50 秒。' : '点击红点 #07 或青点 #05 对比“多块串行开销”与“长表解码开销”两种不同的耗时瓶颈。'}</p>
+          <p class="muted">${cur.id === '07_plain_text_refs' ? '<b>关键反例（红点）：</b>输出 5,710 字符，比样本 04 的 6,550 少，却用了 23.477 秒。这个样本有 27 个非空后处理块，可用于提出区域处理开销的假设。' : cur.id === '05_complex_table_main' ? '<b>最长页耗时（青点）：</b>样本有 13 个非空后处理块、14,019 个 Markdown 字符，耗时 26.498 秒。记录没有生成 Token 数或分阶段耗时。' : '切换字符数和非空块数，比较样本 04、05、07 在两个横轴上的位置。'}</p>
         </div>
       </div>
       <div class="widget-caption">样本量仅 n=8，本图用于拆解多因素影响（输出 Token 数 + 非空分块次数 + 单块像素规模），不作统计显著性断言。</div>

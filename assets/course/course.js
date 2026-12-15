@@ -8,7 +8,13 @@ try{const old=JSON.parse(localStorage.getItem(KEY)||'{}');if(old&&typeof old==='
 if(state.deckVersion!=='is'&&state.deckVersion!=='ml')state.deckVersion='is';
 window.__getStudyNotes=()=>state.notes;
 function getDeckSlides(m){return state.deckVersion==='ml'?(m.slidesMl||m.slidesData||[]):(m.slidesIs||m.slidesData||[]);}
-function getDeckLabel(m){return state.deckVersion==='ml'?(m.pptMl||m.ppt):(m.pptIs||m.ppt);}
+function moduleLabel(m){return m.id.toUpperCase();}
+function pageLabel(n){return 'P'+String(n).padStart(2,'0');}
+function getDeckLabel(m){return getDeckSlides(m).map(s=>pageLabel(s.n)).join('、')||'无对应课件页';}
+function updateDeckLabels(){document.querySelectorAll('[data-module-pages]').forEach(el=>{
+  const m=modules.find(item=>item.id===el.dataset.modulePages);
+  el.textContent=getDeckLabel(m);
+});}
 function deckTitle(){return state.deckVersion==='ml'?'机器学习方法（14 页）':'智能信息系统（25 页）';}
 function normalize(){state.done=Array.isArray(state.done)?[...new Set(state.done.filter(x=>modules.some(m=>m.id===x)))]:[];for(const key of ['notes','answers','checks'])if(!state[key]||typeof state[key]!=='object'||Array.isArray(state[key]))state[key]={};}
 normalize();
@@ -20,10 +26,17 @@ function renderSprintBar(){const bar=$('#sprintBar');if(!bar)return;const d=id=>
  {title:'2. 核心方法与训练',sub:'M3–M7：整体架构、检测、排序、0.9B 细读与训练',mins:'55 分钟',ids:['m3','m4','m5','m6','m7']},
  {title:'3. 论文实验与真机复现',sub:'M8–M12：设计三问、3090 环境、8 页对照与错例',mins:'65 分钟',ids:['m8','m9','m10','m11','m12']},
  {title:'4. 25 页脱稿与答辩演练',sub:'新版 25 页 PPT、8 题实验追问与最终挑战',mins:'40 分钟',action:'rehearse'}
-];const doneCount=stages.filter(st=>st.ids?st.ids.every(d):(Object.keys(state.checks).filter(k=>(k.startsWith('challenge-')||k.includes('-rubric-'))&&state.checks[k]).length>=4)).length;bar.innerHTML=`<div class="sprint-head"><span><b>周四汇报前快速学习路线</b> · ${doneCount} / 4 完成</span><span class="muted">建议首轮总计 <b>3 小时 25 分钟</b>（点击卡片直达下一未完成模块）</span></div><div class="sprint-grid">${stages.map(st=>{const done=st.ids?st.ids.every(d):(Object.keys(state.checks).filter(k=>(k.startsWith('challenge-')||k.includes('-rubric-'))&&state.checks[k]).length>=4);const nextId=st.ids?(st.ids.find(x=>!d(x))||st.ids[0]):'challenge';const ratio=st.ids?`${st.ids.filter(d).length}/${st.ids.length} 模块`:'进入演练/挑战';return `<button type="button" class="sprint-step ${done?'done':''}" data-sprint-jump="${st.action||nextId}"><strong>${done?'✓ ':''}${st.title}</strong><small>${st.sub}</small><em>${st.mins} · ${ratio}</em></button>`;}).join('')}</div>`;}
-function updateProgress(){const total=modules.length,n=state.done.length;$('#progressText').textContent=`${n} / ${total} 已完成`;$('#progressPercent').textContent=`${Math.round(n/total*100)}%`;$('#progressFill').style.width=n/total*100+'%';$('.progress-track').setAttribute('aria-valuemax',total);$('.progress-track').setAttribute('aria-valuenow',n);document.querySelectorAll('.nav-item').forEach((b,i)=>{const done=state.done.includes(modules[i].id);b.classList.toggle('done',done);b.querySelector('.nav-num').textContent=done?'✓':modules[i].num;});renderSprintBar();}
-function renderNav(){let html='',lastPart='';modules.forEach((m,i)=>{if(m.part&&m.part!==lastPart){html+=`<div class="nav-part-label">${esc(m.part)}</div>`;lastPart=m.part;}const sl=getDeckSlides(m).map(s=>'P'+String(s.n).padStart(2,'0'));html+=`<button class="nav-item" data-go="${i}"><span class="nav-num">${m.num}</span><span class="nav-name">${esc(m.shortTitle)}</span><span class="nav-pages">${sl.join('、')}</span></button>`;});$('#sideNav').innerHTML=html;}
-function setDeckVersion(ver){if(ver!=='is'&&ver!=='ml')return;state.deckVersion=ver;document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===ver)));save();renderNav();document.querySelectorAll('.nav-item').forEach((x,j)=>{x.classList.toggle('active',current===j);if(current===j)x.setAttribute('aria-current','step');});renderReference(modules[current]);if($('#rehearsalModal').open)renderRehearsal(0);toast(`已切换至：${deckTitle()}`);}
+];const doneCount=stages.filter(st=>st.ids?st.ids.every(d):(Object.keys(state.checks).filter(k=>(k.startsWith('challenge-')||k.includes('-rubric-'))&&state.checks[k]).length>=4)).length;bar.innerHTML=`<div class="sprint-head"><span><b>汇报准备路线</b> · ${doneCount} / 4 完成</span><span class="muted">点击阶段，继续学习或进入演练</span></div><div class="sprint-grid">${stages.map(st=>{const done=st.ids?st.ids.every(d):(Object.keys(state.checks).filter(k=>(k.startsWith('challenge-')||k.includes('-rubric-'))&&state.checks[k]).length>=4);const nextId=st.ids?(st.ids.find(x=>!d(x))||st.ids[0]):'challenge';const ratio=st.ids?`${st.ids.filter(d).length}/${st.ids.length} 模块`:'进入演练/挑战';return `<button type="button" class="sprint-step ${done?'done':''}" data-sprint-jump="${st.action||nextId}"><strong>${done?'✓ ':''}${st.title}</strong><small>${st.sub}</small><em>${st.mins} · ${ratio}</em></button>`;}).join('')}</div>`;}
+function updateProgress(){const total=modules.length,n=state.done.length;$('#progressText').textContent=`${n} / ${total} 已完成`;$('#progressPercent').textContent=`${Math.round(n/total*100)}%`;$('#progressFill').style.width=n/total*100+'%';$('.progress-track').setAttribute('aria-valuemax',total);$('.progress-track').setAttribute('aria-valuenow',n);document.querySelectorAll('.nav-item').forEach((b,i)=>{const done=state.done.includes(modules[i].id);b.classList.toggle('done',done);b.querySelector('.nav-num').textContent=moduleLabel(modules[i]);});renderSprintBar();}
+function renderNav(){
+  let lastPart='';
+  $('#sideNav').innerHTML=modules.map((m,i)=>{
+    const heading=m.part&&m.part!==lastPart?`<div class="nav-part-label">${esc(m.part)}</div>`:'';
+    lastPart=m.part;
+    return heading+`<button class="nav-item" data-go="${i}"><span class="nav-num">${moduleLabel(m)}</span><span class="nav-name">${esc(m.shortTitle)}</span></button>`;
+  }).join('');
+}
+function setDeckVersion(ver){if(ver!=='is'&&ver!=='ml')return;state.deckVersion=ver;document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===ver)));updateDeckLabels();document.querySelectorAll('.nav-item').forEach((x,j)=>{x.classList.toggle('active',current===j);if(current===j)x.setAttribute('aria-current','step');});save();renderReference(modules[current]);if($('#rehearsalModal').open)renderRehearsal(0);toast(`已切换至：${deckTitle()}`);}
 function quizOrder(q){return q.displayOrder||q.opts.map((_,i)=>i);}
 function quizHTML(m,mi){return m.quiz.map((q,qi)=>`<div class="question" data-question="${qi}"><p>${qi+1}. ${esc(q.q)}</p>${quizOrder(q).map((oi,di)=>`<button class="option" data-answer="${oi}" data-module="${mi}" data-quiz="${qi}">${String.fromCharCode(65+di)}. ${esc(q.opts[oi])}</button>`).join('')}<div class="feedback" id="fb-${mi}-${qi}" aria-live="polite"></div></div>`).join('');}
 const challengePage = 'assets/course/challenge-page.svg';
@@ -100,16 +113,41 @@ function rehearsalRubricHTML(module) {
 }
 
 function moduleHTML(m,i){const done=state.done.includes(m.id);return `<article class="module" id="${m.id}" aria-labelledby="title-${m.id}">
- <header class="module-head"><div class="module-kicker">MODULE ${m.num} / ${String(modules.length).padStart(2,'0')} · ${esc(m.part||'')}</div><h2 id="title-${m.id}">${esc(m.title)}</h2><p class="module-sub">${esc(m.lead)}</p><div class="module-meta"><span>对应 PPT：${esc(m.ppt)}</span><span>建议学习：${esc(m.duration)}</span></div></header>
- <div class="article">${m.sections.map((s,j)=>`<section class="lesson-section"><h3><span class="section-num">${String(j+1).padStart(2,'0')}</span>${esc(s.title)}</h3>${s.body}</section>`).join('')}
+ <header class="module-head"><div class="module-kicker">${moduleLabel(m)} · ${esc(m.part||'')}</div><h2 id="title-${m.id}">${esc(m.title)}</h2><p class="module-sub">${esc(m.lead)}</p><div class="module-meta"><span class="module-pages">课件 <span data-module-pages="${m.id}">${esc(getDeckLabel(m))}</span></span><span>建议学习：${esc(m.duration)}</span></div></header>
+ <div class="article">${m.sections.map(s=>`<section class="lesson-section"${s.anchor ? ` id="${esc(s.anchor)}"` : ''}><h3>${esc(s.title)}</h3>${s.body}</section>`).join('')}
  <div class="goal goal-after"><b>学完试着讲：</b>${esc(m.goal)}</div>
  <div class="takeaway">${esc(m.takeaway)}</div>
- <section class="talk-card"><div class="talk-label">回到 ${esc(m.ppt)} · 课堂上怎么讲</div><div class="reference-copy"><p>${esc(m.talk)}</p></div><button class="reveal-reference" data-reveal>展开或收起讲述参考</button></section>
+ <section class="talk-card"><div class="talk-label">课堂讲法</div><div class="reference-copy"><p>${esc(m.talk)}</p></div><button class="reveal-reference" data-reveal>展开或收起讲述参考</button></section>
  <div class="bridge"><b>${i===modules.length-1?'最后练一遍：':'下一步：'}</b>${esc(m.bridge)}</div>
  <section class="quiz-card"><h3>用几道题检查理解</h3><p class="muted"><small>选完可以看解析，也可以再答一次。</small></p>${quizHTML(m,i)}</section>
  <section class="practice-card"><h3>合上提示，试着讲一遍</h3><p>${esc(m.practice)}</p><textarea data-note="${m.id}" aria-label="模块 ${i+1} 脱稿练习记录" placeholder="讲完以后，记一下自己在哪一步卡住了。">${esc(state.notes[m.id]||'')}</textarea><div class="practice-actions"><span class="muted">演练会打开本节 PPT，讲完可以对照参考要点。</span><button data-rehearse aria-haspopup="dialog" aria-controls="rehearsalModal">进入脱稿演练</button><button data-clear="${m.id}">清空本节练习</button></div><div class="self-check">${['不看参考能讲清','能解释输入与输出','能回答一个追问'].map((s,j)=>`<label><input type="checkbox" data-check="${m.id}-${j}" ${state.checks[m.id+'-'+j]?'checked':''}>${s}</label>`).join('')}</div></section>
  <div class="module-controls"><button data-go="${i-1}" ${i===0?'disabled':''}>← 上一模块</button><button class="complete-btn ${done?'done':''}" data-done="${m.id}">${done?'✓ 已完成':'标记本模块完成'}</button>${m.challenge ? '<a class="challenge-entry" href="#challenge">开始最终挑战 →</a>' : `<button data-go="${i+1}">下一模块 →</button>`}</div>${m.challenge ? challengeHTML(m.challenge) : ''}</div></article>`;}
-function renderReference(m){const slides=getDeckSlides(m);const totalPages=state.deckVersion==='ml'?14:25;const curNums=new Set(slides.map(s=>s.n));const pageBtns=Array.from({length:totalPages},(_,k)=>k+1).map(n=>{const targetIdx=modules.findIndex(mod=>getDeckSlides(mod).some(s=>s.n===n));return `<button type="button" class="ppt-pill ${curNums.has(n)?'active':''}" data-ppt-jump="${targetIdx>=0?targetIdx:0}" title="跳转到 P${String(n).padStart(2,'0')} 对应知识点">P${String(n).padStart(2,'0')}</button>`;}).join('');const tips={m0a:'新版 P03 用真实 PP-OCRv5 框讲检测与识别分工，P05 讲四阶段演进动因。',m0b:'新版 P06 重点纠偏“单线淘汰升级”误区，分清 PaddleOCR-VL 系统与 0.9B 识别组件。',m2:'新版 P09 已明确 42.5% 是有效面积均值，不等同直接省 57.5% 推理耗时。',m4:'新版 P12 检测 score 按本次 PaddleX 类别阈值（部分 0.4、部分 0.5）过滤，并非全类别统一 0.5。',m5:'新版 P13 已统一四块空间编号（1左上/2左下/3右上/4右下），横向误扫为 1→3→2→4。',m6:'动态分辨率仍含切块且受像素预算约束；OTSL 为训练速记，用户看到的是内嵌 HTML 表格。',m8:'新版 P17 先立实验三问；Overall 不含阅读顺序；92.62 为论文 Table 2 口径；A100 批处理吞吐不可直比 3090 单页。',m9:'新版 P22 为官方原版 v1 权重 8 页公开样本推理验证，非重新训练，也未跑全量 1,355 页。',m10:'真实 JSON 中仅 layout_det_res.boxes 有按类别阈值过滤的检测 score，parsing_res_list 不提供 VLM 识别置信度。',m11:'新版 P23 已补齐全部 8 页实测表；单页耗时由生成长度与分块次数共同决定，PP-OCRv5 任务不同。',m12:'本地权重默认 max_pixels=2,822,400 高于论文 L 档、默认关图表，且本次未实现 Token Logprobs 置信度输出。'};$('#reference').innerHTML=`<div class="reference-header"><h3>对应课堂页面</h3><button class="quiet-button" data-close-ref aria-label="收起 PPT 参考">×</button></div><div class="deck-switch" style="margin-bottom:12px;width:100%"><button type="button" data-deck="is" aria-pressed="${state.deckVersion==='is'}" style="flex:1">智能信息 25页</button><button type="button" data-deck="ml" aria-pressed="${state.deckVersion==='ml'}" style="flex:1">机器学习 14页</button></div><p class="muted" style="margin:0 0 10px">当前：${deckTitle()} · ${esc(getDeckLabel(m))}</p><details style="margin-bottom:12px"><summary>按 PPT 页码速跳知识点（P01–P${totalPages}）</summary><div class="ppt-jump-grid">${pageBtns}</div></details>${slides.map((s,j)=>`<figure><button class="zoom-image" data-zoom="${s.img}" data-caption="${deckTitle()} · P${String(s.n).padStart(2,'0')}" aria-label="放大 PPT 第 ${s.n} 页"><img src="${s.img}" alt="PPT 第 ${s.n} 页" loading="lazy"></button><figcaption>P${String(s.n).padStart(2,'0')}${j===0?' · 当前优先参考':''} · 点击放大</figcaption></figure>`).join('')}<details><summary>本模块事实依据</summary><ul>${m.refs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details><details open><summary>PPT 同步口播提醒</summary><p>${tips[m.id]||'复习时先照 PPT 讲，遇到老师追问细节再展开本节实证图表。'}</p></details>`;}
+function renderReference(m){
+  const root=$('#reference');
+  const keepPagesOpen=root.querySelector('.reference-pages')?.open;
+  const slides=getDeckSlides(m);
+  const pageTargets=new Map();
+  modules.forEach((mod,index)=>getDeckSlides(mod).forEach(slide=>{
+    const targets=pageTargets.get(slide.n)||[];
+    targets.push({mod,index});
+    pageTargets.set(slide.n,targets);
+  }));
+  const pages=[...pageTargets.keys()].sort((a,b)=>a-b);
+  const pageButtons=pages.map(n=>{
+    const targets=pageTargets.get(n);
+    const links=targets.map(({mod,index})=>`<button type="button" class="ppt-pill ${mod===m?'active':''}" data-ppt-jump="${index}" data-ppt-page="${n}">${targets.length===1?pageLabel(n):moduleLabel(mod)+' '+esc(mod.shortTitle)}</button>`).join('');
+    return targets.length===1?links:`<details class="ppt-overlap"><summary>${pageLabel(n)} · ${targets.length} 节</summary>${links}</details>`;
+  }).join('');
+  root.innerHTML=`<div class="reference-header"><h3>PPT 对照</h3><button class="quiet-button" data-close-ref aria-label="收起 PPT 对照">×</button></div>
+    <div class="deck-switch" role="group" aria-label="选择课件">
+      <button type="button" data-deck="is" aria-pressed="${state.deckVersion==='is'}">智能信息 25 页</button>
+      <button type="button" data-deck="ml" aria-pressed="${state.deckVersion==='ml'}">机器学习 14 页</button>
+    </div>
+    <p class="muted">${moduleLabel(m)} · ${esc(getDeckLabel(m))}</p>
+    <details class="reference-pages" ${keepPagesOpen?'open':''}><summary>按页码找知识点</summary><div class="ppt-jump-grid">${pageButtons}</div></details>
+    ${slides.map(s=>`<figure id="reference-page-${s.n}"><button type="button" class="zoom-image" data-zoom="${s.img}" data-caption="${deckTitle()} · ${pageLabel(s.n)}" aria-label="放大 PPT 第 ${s.n} 页"><img src="${s.img}" alt="PPT 第 ${s.n} 页" loading="lazy"></button><figcaption>${pageLabel(s.n)} · 点击放大</figcaption>${slideCorrection(s.n)}</figure>`).join('')}
+    <details><summary>本节的事实依据</summary><ul>${m.refs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
+}
 function go(i,scroll=true,hash){i=Math.min(modules.length-1,Math.max(0,Number(i)||0));current=i;document.querySelectorAll('.module').forEach((x,j)=>{x.classList.toggle('active',i===j);x.hidden=i!==j;});document.querySelectorAll('.nav-item').forEach((x,j)=>{x.classList.toggle('active',i===j);if(i===j)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current');});renderReference(modules[i]);state.lastModule=modules[i].id;save();history.replaceState(null,'',hash||'#'+modules[i].id);closeDrawers();if(scroll)$('#main').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
 function toggleDone(id){state.done=state.done.includes(id)?state.done.filter(x=>x!==id):[...state.done,id];save();const b=document.querySelector(`[data-done="${id}"]`);b.classList.toggle('done',state.done.includes(id));b.textContent=state.done.includes(id)?'✓ 已完成':'标记本模块完成';}
 function answer(moduleIndex, questionIndex, selected, saveAnswer = true) {
@@ -218,7 +256,7 @@ function renderMatrix(root) {
   };
   const explanations = [
     '每块正文都有框和类别。框给出页面位置，类别说明它是什么。候选列表的编号只用于引用，还没有阅读名次。',
-    `模型先结合各区域的位置和类别更新表示，再让关系头比较每一对。看行 ${first}、列 ${second}，这格是 ${forward.toFixed(2)}。每对只留一个方向，所以先填上三角。`,
+    `模型先结合各区域的位置和类别更新表示，再让关系头比较每一对。看行 ${first}、列 ${second}，这格是 ${forward.toFixed(2)}。每对只留一个方向，所以先填上三角。用 1 和 3 的原方向作例：q₁·k₃ = 1.5，Sigmoid 后约为 0.818。`,
     `反向一格用 1 减原分数。行 ${second}、列 ${first} 得到 ${(1 - forward).toFixed(2)}，也就是 1 − ${forward.toFixed(2)}。同一个区域无需和自己比较，对角线留空。`,
     '一列累计的是其他区域应在本列区域之前的分数。列和越小，区域排得越早。如果矩阵只有 0 和 1，列和就是排在它前面的块数。',
     '排序给每块区域一个阅读位置，坐标仍用来裁图。识别器读取裁图里的内容，组装程序再用预测顺序把各段接回整页。',
@@ -231,12 +269,16 @@ function renderMatrix(root) {
         ${stageVisual[stage]}
         <div><h4>${matrixPhases[stage]}</h4><p>${explanations[stage]}</p>
           ${stage === 3 ? `<p>按列和升序排列：<b>${path}</b>。</p>` : ''}
-          <button data-matrix-shuffle>${shuffled ? '恢复候选列表' : '打乱候选列表'}</button></div>
+          <button data-matrix-shuffle>${shuffled ? '恢复候选列表' : '打乱候选列表'}</button><small class="matrix-scope">只重新排列同一组教学分数。</small></div>
       </div>
     </div>
   </div>`;
 }
-const vlmTasks={formula:['公式','Formula Recognition','E = Σᵢ (yᵢ − ŷᵢ)²','E = \\sum_i (y_i - \\hat{y}_i)^2'],text:['正文','OCR','图中的灰线代表未填文字的段落。','1. Introduction'],table:['表格','Table Recognition','Method / Score；Baseline / 80；Region model / 90','单元格与结构序列（教学片段）\n第 1 行：Method | Score\n第 2 行：Baseline | 80\n第 3 行：Region model | 90\n论文训练目标采用 OTSL；这里未展开其编码。']};
+const vlmTasks = {
+  formula: ['公式', 'Formula Recognition:', 'E = Σᵢ (yᵢ − ŷᵢ)²', String.raw`E = \sum_i (y_i - \hat{y}_i)^2`],
+  text: ['正文', 'OCR:', '图中的灰线代表未填文字的段落。', '1. Introduction'],
+  table: ['表格', 'Table Recognition:', '对照结果横跨两列，下一行各有一格。', ''],
+};
 function renderVLM(root) {
   const task = root.dataset.task || 'formula';
   const stage = Number(root.dataset.selected || 0);
@@ -247,13 +289,14 @@ function renderVLM(root) {
   const formulaGrid = task === 'formula' && stage === 1
     ? '<path d="M47 339H280M47 360H280M86 318V381M125 318V381M164 318V381M203 318V381M242 318V381" fill="none" stroke="#6e91c5" stroke-width=".85" opacity=".8"/>'
     : '';
-  const cropHTML = `<div class="vlm-crop"><svg viewBox="${crop}" role="img" aria-label="从主线教学文档裁出的${name}">${drawing}${formulaGrid}</svg></div>`;
+  const tableCrop = '<rect width="233" height="183" x="47" y="410" fill="white"/><path d="M66 447h191v100H66z M66 497h191 M161 497v50" fill="#f5f8fc" stroke="#6e91b5"/><text x="161" y="478" text-anchor="middle" font-size="18">对照结果</text><text x="113" y="528" text-anchor="middle" font-size="18">甲</text><text x="209" y="528" text-anchor="middle" font-size="18">乙</text>';
+  const cropHTML = `<div class="vlm-crop"><svg viewBox="${crop}" role="img" aria-label="从主线教学文档裁出的${name}">${task==='table'?tableCrop:drawing+formulaGrid}</svg></div>`;
   const vector = (label, className) => `<div class="vlm-vector ${className}"><div class="feature-tiles" aria-hidden="true">${'<i></i>'.repeat(10)}</div><span>${label}</span></div>`;
   const visuals = [
     `${cropHTML}<small>来自主线教学文档的${name}区域。${esc(example)}</small>`,
     `${cropHTML}${vector('一串视觉向量，保留了区域图像中的线索', '')}`,
     `<div class="projector-demo">${vector('视觉编码器给出的向量', '')}<b>两层 MLP + GELU</b>${vector('语言模型能接收的向量', 'mapped')}</div>`,
-    `<div class="stage-instruction">任务指令 · ${prompt}</div><pre class="output-code">${esc(output)}</pre>
+    `<div class="stage-instruction">任务指令 · ${prompt}</div>${task==='table'?window.teachingTableExample():`<pre class="output-code">${esc(output)}</pre>`}
       ${task === 'formula' ? '<p><code>_i</code> 写下标，<code>^2</code> 把 2 放到括号右上方。这里按公式结构拆解写法，模型的切词方式可能不同。</p>' : ''}`,
   ];
   const explanations = [
@@ -286,17 +329,26 @@ function renderAblation(root){root.innerHTML=`<div class="widget"><div class="wi
 function renderEfficiency(root){const mem=root.dataset.memory==='true';root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>速度与显存分别比较</b><span class="widget-label">论文真实数据 · Table 7</span></div><div class="widget-body"><div class="metric-tabs"><button data-efficiency="false" class="${!mem?'active':''}" aria-pressed="${!mem}">页面吞吐 ↑</button><button data-efficiency="true" class="${mem?'active':''}" aria-pressed="${mem}">平均显存 ↓</button></div>${bars(['MinerU2.5','PaddleOCR-VL-L'],mem?[41.9,42.1]:[1.0574,1.6192],mem?50:2,x=>x.toFixed(mem?1:4))}<div class="bar-scale">从 0 起，单位：${mem?'GB。显存相近，PaddleOCR-VL-L 略高。':'pages/s。相对吞吐提高约 53.1%。'}</div></div><div class="widget-caption">单张 A100、vLLM 0.10.2、论文描述的批量处理条件。不能外推为 RTX 3090 实测。</div></div>`;}
 function renderReproduction(root){const def=Number(root.dataset.defaultSec||16.1);root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>用实测每页耗时估算工作量</b><span class="widget-label">规划工具 · 默认填入本次 3090 实测均值</span></div><div class="widget-body"><label class="repro-calc">填入实际测到的平均耗时 <input type="number" value="${def}" min="0.1" max="3600" step="0.1" data-repro-seconds aria-label="平均每页秒数"> 秒／页</label><div class="repro-result"><div><strong data-full-time>${(1355*def/3600).toFixed(2)} 小时</strong><span>1,355 页纯推理</span></div><div><strong data-sub-time>${(180*def/60).toFixed(1)} 分钟</strong><span>180 页分层子集纯推理</span></div></div><p style="font-size:14px">默认 ${def} 秒来自本次 RTX 3090 原生（batch=1）8 页热启动实测均值；还需另计公式 CDM 评测与失败重试时间。</p></div></div>`;}
 function renderFailures(root){const mode=root.dataset.failure||'normal';const messages={normal:'正常路径：区域找全并正确裁剪，识别后按顺序组装。',missing:'漏检表格：后面的模型没有收到这块图像。先查 layout_det_res.boxes 里对应类别、该类别实际配置的阈值（本次 PaddleX 中部分为 0.4、部分为 0.5）与 score，再核对裁剪清单。',crop:'错裁公式：下标被切掉。先按 block_bbox 回原图核对裁剪边距，再查识别输出。',order:'错序：各块内容都在，但左、右栏交叉。先查 parsing_res_list 的 block_order 与合并逻辑，而不只重跑内容识别。'};root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>改变一个阶段，追踪错误会到哪里</b><span class="widget-label">机制示意 · 配合 M10 真实 JSON 逆向排查</span></div><div class="widget-body"><div class="metric-tabs">${[['normal','正常流程'],['missing','漏检表格'],['crop','错裁公式'],['order','阅读错序']].map(([k,v])=>`<button data-failure="${k}" class="${mode===k?'active':''}" aria-pressed="${mode===k}">${v}</button>`).join('')}</div><div class="failure-path">${['页面','定位与排序','裁剪','内容识别','组装'].map((s,i)=>`<span class="${(mode==='missing'&&i>=1)||(mode==='crop'&&i>=2)||(mode==='order'&&(i===1||i===4))?'broken':''}">${s}</span>${i<4?'<i>→</i>':''}`).join('')}</div><p class="failure-explanation" aria-live="polite">${messages[mode]}</p></div></div>`;}
-const renderers=Object.assign({'component-map':renderComponentMap,document:renderDocument,pipeline:renderPipeline,tokens:renderTokens,order:renderOrder,matrix:renderMatrix,vlm:renderVLM,training:renderTraining,metrics:renderMetrics,results:renderResults,ablation:renderAblation,efficiency:renderEfficiency,reproduction:renderReproduction,failures:renderFailures},window.V4_WIDGETS||{});
+const renderers=Object.assign({'component-map':renderComponentMap,document:renderDocument,pipeline:renderPipeline,tokens:renderTokens,order:renderOrder,matrix:renderMatrix,vlm:renderVLM,training:renderTraining,metrics:renderMetrics,results:renderResults,ablation:renderAblation,efficiency:renderEfficiency,reproduction:renderReproduction,failures:renderFailures},window.V4_WIDGETS||{},window.TEACHING_RENDERERS||{});
 function hydrate(){document.querySelectorAll('[data-widget]').forEach(x=>renderers[x.dataset.widget]?.(x));}
 function renderAll(){renderNav();$('#main').innerHTML=modules.map(moduleHTML).join('');hydrate();modules.forEach((m,mi)=>m.quiz.forEach((q,qi)=>{const v=state.answers[m.id+'-'+qi];if(Number.isInteger(v)&&v>=0&&v<q.opts.length)answer(mi,qi,v,false);}));updateProgress();updateChallengeCount();}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.deck)return setDeckVersion(b.dataset.deck);if(b.id==='mobileDeckToggle'){$('#studyTools').hidden=true;return setDeckVersion(state.deckVersion==='is'?'ml':'is');}if(b.dataset.sprintJump){const t=b.dataset.sprintJump;if(t==='rehearse')return openRehearsal(b);if(t==='challenge')return showChallenge();const idx=modules.findIndex(m=>m.id===t);if(idx>=0)return go(idx);}if(b.hasAttribute('data-copy-code')){const code=b.closest('.code-card')?.querySelector('code')?.textContent||'';if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('已复制到剪贴板。')).catch(()=>toast('复制失败，请手动选中复制。'));return;}const root=b.closest('[data-widget]');if(b.hasAttribute('data-rehearse'))return openRehearsal(b);if(b.hasAttribute('data-close-rehearsal'))return closeRehearsal();if(b.hasAttribute('data-rehearsal-slide'))return switchRehearsalSlide(Number(b.dataset.rehearsalSlide));if(b.hasAttribute('data-challenge-overlay')){
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.deck)return setDeckVersion(b.dataset.deck);if(b.dataset.sprintJump){const t=b.dataset.sprintJump;if(t==='rehearse')return openRehearsal(b);if(t==='challenge')return showChallenge();const idx=modules.findIndex(m=>m.id===t);if(idx>=0)return go(idx);}if(b.hasAttribute('data-copy-code')){const code=b.closest('.code-card')?.querySelector('code')?.textContent||'';if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('已复制到剪贴板。')).catch(()=>toast('复制失败，请手动选中复制。'));return;}const root=b.closest('[data-widget]');if(b.hasAttribute('data-rehearse'))return openRehearsal(b);if(b.hasAttribute('data-close-rehearsal'))return closeRehearsal();if(b.hasAttribute('data-rehearsal-slide'))return switchRehearsalSlide(Number(b.dataset.rehearsalSlide));if(b.hasAttribute('data-challenge-overlay')){
 const overlay=$('#challenge .challenge-overlay');
 const visible=overlay.hasAttribute('hidden');
 overlay.toggleAttribute('hidden',!visible);
 b.setAttribute('aria-pressed',visible);
 b.textContent=visible?'隐藏参考框':'在图上显示参考框';
 return;
-}if(b.hasAttribute('data-ppt-jump'))return go(Number(b.dataset.pptJump));if(b.hasAttribute('data-doc-zoom'))return zoomDocument(root,b);if(b.hasAttribute('data-go'))return go(b.dataset.go);if(b.dataset.done)return toggleDone(b.dataset.done);if(b.hasAttribute('data-answer'))return answer(+b.dataset.module,+b.dataset.quiz,+b.dataset.answer);if(b.dataset.zoom)return openModal(b.dataset.zoom,b.dataset.caption||'高清原图',b);if(b.hasAttribute('data-close-ref'))return toggleReference();if(b.hasAttribute('data-reveal')){const copy=b.closest('.talk-card').querySelector('.reference-copy');copy.hidden=!copy.hidden;return;}if(b.dataset.clear){state.notes[b.dataset.clear]='';document.querySelector(`[data-note="${b.dataset.clear}"]`).value='';save();return;}if(!root)return;
+}if(b.hasAttribute('data-ppt-jump')){
+  const wide=window.innerWidth>1450;
+  go(Number(b.dataset.pptJump),!wide);
+  if(wide){
+    $('#main').scrollIntoView({block:'start'});
+    const slide=$('#reference-page-'+b.dataset.pptPage);
+    if(slide)$('#reference').scrollTop=slide.offsetTop;
+  }
+  return;
+}if(b.hasAttribute('data-doc-zoom'))return zoomDocument(root,b);if(b.hasAttribute('data-go'))return go(b.dataset.go);if(b.dataset.done)return toggleDone(b.dataset.done);if(b.hasAttribute('data-answer'))return answer(+b.dataset.module,+b.dataset.quiz,+b.dataset.answer);if(b.dataset.zoom)return openModal(b.dataset.zoom,b.dataset.caption||'高清原图',b);if(b.hasAttribute('data-close-ref'))return toggleReference();if(b.hasAttribute('data-reveal')){const copy=b.closest('.talk-card').querySelector('.reference-copy');copy.hidden=!copy.hidden;return;}if(b.dataset.clear){state.notes[b.dataset.clear]='';document.querySelector(`[data-note="${b.dataset.clear}"]`).value='';save();return;}if(!root)return;
 for(const [attr,key,wname] of [['data-rp-sample','sample','real-pipeline'],['data-rp-view','view','real-pipeline'],['data-rp-block','block','real-pipeline'],['data-rp-htmlsrc','htmlSrc','real-pipeline'],['data-eg-idx','idx','exp-gallery'],['data-eg-tab','tab','exp-gallery'],['data-ls-mode','mode','latency-scatter'],['data-ls-sel','sel','latency-scatter'],['data-oc-sample','sample','ocr-compare'],['data-oc-htmlsrc','htmlSrc','ocr-compare'],['data-ei-case','case','error-inspector']]){if(b.hasAttribute(attr)){root.dataset[key]=b.getAttribute(attr);if(attr==='data-rp-sample'){delete root.dataset.block;root.dataset.htmlSrc='false';}if(attr==='data-rp-block')root.dataset.htmlSrc='false';if(attr==='data-oc-sample')root.dataset.htmlSrc='false';renderers[wname]?.(root);return;}}
 for(const [attr,key,fn] of [['data-pipeline','selected',renderPipeline],['data-vlm-task','task',renderVLM],['data-vlm-step','selected',renderVLM],['data-matrix-phase','selected',renderMatrix],['data-order','bad',renderOrder],['data-training','inference',renderTraining],['data-metric','selected',renderMetrics],['data-result','selected',renderResults],['data-efficiency','memory',renderEfficiency],['data-failure','failure',renderFailures]])if(b.hasAttribute(attr)){root.dataset[key]=b.getAttribute(attr);fn(root);
 if (fn === renderMatrix || fn === renderVLM) root.querySelector(`[${attr}="${root.dataset[key]}"]`).focus({preventScroll:true});
@@ -320,8 +372,18 @@ $('#referenceToggle').addEventListener('click',toggleReference);
 $('#navToggle').addEventListener('click',()=>{const open=!$('#layout').classList.contains('nav-open');closeDrawers();$('#layout').classList.toggle('nav-open',open);$('#drawerShade').hidden=!open;$('#navToggle').setAttribute('aria-expanded',open);});
 $('#navClose').addEventListener('click',closeDrawers);$('#drawerShade').addEventListener('click',closeDrawers);
 let rehearsalModule=0,rehearsalTrigger=null;
-function slideCoachHTML(n){if(state.deckVersion!=='is'||typeof IS_SLIDES_GUIDE==='undefined'||!IS_SLIDES_GUIDE[n])return '';const g=IS_SLIDES_GUIDE[n];return `<div class="rehearsal-slide-coach"><p><b>本页讲解任务（P${String(n).padStart(2,'0')} · ${esc(g.title)}）：</b>${esc(g.task)}</p><p><b>最关键要点：</b>${esc(g.key)}</p><details class="optional-detail" style="margin:8px 0 0;padding:8px 12px"><summary>展开本页口播参考与老师高频追问</summary><p style="margin-top:8px"><b>自然口播参考：</b>${esc(g.cue)}</p><p><b>老师可能追问：</b>${esc(g.qa)}</p></details></div>`;}
-function renderRehearsal(slideIndex=0){const m=modules[rehearsalModule],slides=getDeckSlides(m),index=Math.max(0,Math.min(slides.length-1,slideIndex)),slide=slides[index];$('#rehearsalContent').innerHTML=`<header class="rehearsal-header"><div><div class="eyebrow">脱稿演练 · ${deckTitle()} · MODULE ${m.num} · ${esc(getDeckLabel(m))}</div><h2 id="rehearsalTitle">对着 PPT，讲清${esc(m.shortTitle)}</h2></div><div style="display:flex;gap:8px;align-items:center"><div class="deck-switch"><button type="button" data-deck="is" aria-pressed="${state.deckVersion==='is'}">25页新版</button><button type="button" data-deck="ml" aria-pressed="${state.deckVersion==='ml'}">14页旧版</button></div><button data-close-rehearsal aria-label="结束脱稿演练">返回学习 ×</button></div></header><div class="rehearsal-grid"><section class="rehearsal-slides" aria-label="演练 PPT"><div class="rehearsal-slide-nav">${slides.map((x,i)=>`<button data-rehearsal-slide="${i}" aria-pressed="${i===index}">P${String(x.n).padStart(2,'0')}</button>`).join('')}<span class="rehearsal-current-page" aria-live="polite">本节 ${slides.length} 页 · 当前 P${String(slide.n).padStart(2,'0')}</span></div><figure><button class="zoom-image" data-zoom="${slide.img}" data-caption="脱稿演练 · ${deckTitle()} 第 ${slide.n} 页" aria-label="放大演练 PPT 第 ${slide.n} 页"><img src="${slide.img}" alt="脱稿演练：PPT 第 ${slide.n} 页"><span>放大 PPT ↗</span></button><figcaption>先只看这张 PPT 讲一遍，再到旁边展开参考要点自评。</figcaption></figure><div id="rehearsalSlideCoach">${slideCoachHTML(slide.n)}</div></section><section class="rehearsal-coach"><div class="eyebrow">先讲一遍</div><h3>复述任务</h3><p class="rehearsal-task">${esc(m.practice)}</p><details class="rehearsal-hints"><summary>查看本模块整体讲述参考</summary><p><b>可以这样讲：</b>${esc(m.takeaway)}</p><p>${esc(m.talk)}</p></details>${rehearsalRubricHTML(m)}<label for="rehearsalNote">刚才在哪一步卡住了？</label><textarea id="rehearsalNote" data-rehearsal-note="${m.id}" placeholder="例如：我说不清样本 07 为什么耗时比样本 04 长。">${esc(state.notes[m.id]||'')}</textarea><p class="rehearsal-save" id="rehearsalSave" aria-live="polite">在这里写的笔记会出现在本节练习中。</p></section></div>`;}
+function slideCorrection(n){
+  const notes=state.deckVersion==='is'?{
+    15:'口播补充：#03 是最终列表中的位置。该表格导出的 block_order 是 null，内部排序矩阵没有导出。',
+    20:'口播补充：Table S2 支持整套布局替换的效果。区域召回和排序各自贡献仍需另外对照。',
+    23:'课堂勘误：27 是最终的非空块数。实际推理调用次数和阶段耗时没有记录。',
+  }:{
+    13:'口播补充：本地为原版 8 页推理验证。区分页耗时、后处理块数与实际调用次数。',
+  };
+  return notes[n]?`<p class="slide-correction">${notes[n]}</p>`:'';
+}
+function slideCoachHTML(n){if(state.deckVersion!=='is'||typeof IS_SLIDES_GUIDE==='undefined'||!IS_SLIDES_GUIDE[n])return slideCorrection(n);const g=IS_SLIDES_GUIDE[n];return `<div class="rehearsal-slide-coach">${slideCorrection(n)}<p><b>本页讲解任务（P${String(n).padStart(2,'0')} · ${esc(g.title)}）：</b>${esc(g.task)}</p><p><b>最关键要点：</b>${esc(g.key)}</p><details class="optional-detail" style="margin:8px 0 0;padding:8px 12px"><summary>展开本页口播参考与老师高频追问</summary><p style="margin-top:8px"><b>自然口播参考：</b>${esc(g.cue)}</p><p><b>老师可能追问：</b>${esc(g.qa)}</p></details></div>`;}
+function renderRehearsal(slideIndex=0){const m=modules[rehearsalModule],slides=getDeckSlides(m),index=Math.max(0,Math.min(slides.length-1,slideIndex)),slide=slides[index];$('#rehearsalContent').innerHTML=`<header class="rehearsal-header"><div><div class="eyebrow">脱稿演练 · ${deckTitle()} · ${moduleLabel(m)} · ${esc(getDeckLabel(m))}</div><h2 id="rehearsalTitle">对着 PPT，讲清${esc(m.shortTitle)}</h2></div><div style="display:flex;gap:8px;align-items:center"><div class="deck-switch"><button type="button" data-deck="is" aria-pressed="${state.deckVersion==='is'}">25页新版</button><button type="button" data-deck="ml" aria-pressed="${state.deckVersion==='ml'}">14页旧版</button></div><button data-close-rehearsal aria-label="结束脱稿演练">返回学习 ×</button></div></header><div class="rehearsal-grid"><section class="rehearsal-slides" aria-label="演练 PPT"><div class="rehearsal-slide-nav">${slides.map((x,i)=>`<button data-rehearsal-slide="${i}" aria-pressed="${i===index}">P${String(x.n).padStart(2,'0')}</button>`).join('')}<span class="rehearsal-current-page" aria-live="polite">本节 ${slides.length} 页 · 当前 P${String(slide.n).padStart(2,'0')}</span></div><figure><button class="zoom-image" data-zoom="${slide.img}" data-caption="脱稿演练 · ${deckTitle()} 第 ${slide.n} 页" aria-label="放大演练 PPT 第 ${slide.n} 页"><img src="${slide.img}" alt="脱稿演练：PPT 第 ${slide.n} 页"><span>放大 PPT ↗</span></button><figcaption>先只看这张 PPT 讲一遍，再到旁边展开参考要点自评。</figcaption></figure><div id="rehearsalSlideCoach">${slideCoachHTML(slide.n)}</div></section><section class="rehearsal-coach"><div class="eyebrow">先讲一遍</div><h3>复述任务</h3><p class="rehearsal-task">${esc(m.practice)}</p><details class="rehearsal-hints"><summary>查看本模块整体讲述参考</summary><p><b>可以这样讲：</b>${esc(m.takeaway)}</p><p>${esc(m.talk)}</p></details>${rehearsalRubricHTML(m)}<label for="rehearsalNote">刚才在哪一步卡住了？</label><textarea id="rehearsalNote" data-rehearsal-note="${m.id}" placeholder="例如：我说不清样本 07 为什么耗时比样本 04 长。">${esc(state.notes[m.id]||'')}</textarea><p class="rehearsal-save" id="rehearsalSave" aria-live="polite">在这里写的笔记会出现在本节练习中。</p></section></div>`;}
 function switchRehearsalSlide(i){const m=modules[rehearsalModule],slides=getDeckSlides(m),index=Math.max(0,Math.min(slides.length-1,i)),slide=slides[index],root=$('#rehearsalContent'),img=root.querySelector('.rehearsal-slides img'),zoomButton=root.querySelector('.rehearsal-slides [data-zoom]');img.src=slide.img;img.alt=`脱稿演练：PPT 第 ${slide.n} 页`;zoomButton.dataset.zoom=slide.img;zoomButton.dataset.caption=`脱稿演练 · ${deckTitle()} 第 ${slide.n} 页`;zoomButton.setAttribute('aria-label',`放大演练 PPT 第 ${slide.n} 页`);root.querySelector('.rehearsal-current-page').textContent=`本节 ${slides.length} 页 · 当前 P${String(slide.n).padStart(2,'0')}`;const coach=root.querySelector('#rehearsalSlideCoach');if(coach)coach.innerHTML=slideCoachHTML(slide.n);root.querySelectorAll('[data-rehearsal-slide]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.rehearsalSlide)===index));}
 function openRehearsal(trigger){rehearsalModule=current;rehearsalTrigger=trigger;closeDrawers();$('#studyTools').hidden=true;$('#toolsToggle').setAttribute('aria-expanded','false');renderRehearsal();$('#rehearsalModal').showModal();document.body.classList.add('no-scroll');}
 function closeRehearsal(){if($('#rehearsalModal').open)$('#rehearsalModal').close();if(!$('#imageModal').open)document.body.classList.remove('no-scroll');(rehearsalTrigger?.getClientRects().length?rehearsalTrigger:$('#toolsToggle')).focus();}
@@ -335,6 +397,23 @@ $('#resetProgress').addEventListener('click',()=>{if(!confirm('确定清除本�
 $('#modalClose').addEventListener('click',closeModal);$('#imageModal').addEventListener('cancel',()=>{if(!$('#rehearsalModal').open)document.body.classList.remove('no-scroll');lastZoomTrigger?.focus();});
 $('#zoomIn').addEventListener('click',()=>{zoom=Math.min(4,zoom+.5);applyZoom();});$('#zoomOut').addEventListener('click',()=>{zoom=Math.max(.5,zoom-.5);applyZoom();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawers();$('#studyTools').hidden=true;$('#toolsToggle').setAttribute('aria-expanded','false');}});
-window.addEventListener('hashchange',()=>{if(location.hash==='#challenge')return showChallenge();const i=modules.findIndex(m=>'#'+m.id===location.hash);if(i>=0)go(i);});
+function goToHash(scroll=true){
+  if(location.hash==='#challenge'){if(!$('#reference').innerHTML)renderReference(modules[current]);showChallenge();return;}
+  const hash=location.hash.slice(1);
+  const section=hash?document.getElementById(hash)?.closest('.module'):null;
+  const id=section?.id||hash||state.lastModule;
+  const index=modules.findIndex(m=>m.id===id);
+  if(index>=0){
+    go(index,scroll&&(!section||hash===id),location.hash||undefined);
+    if(section&&hash!==id)document.getElementById(hash)?.scrollIntoView({block:'start'});
+  }
+}
+window.addEventListener('hashchange',()=>goToHash());
 window.addEventListener('resize',()=>{applyZoom();if(window.innerWidth>1450){closeDrawers();$('#referenceToggle').setAttribute('aria-expanded',!$('#layout').classList.contains('reference-closed'));}});
-renderAll();document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===state.deckVersion)));const initial=modules.findIndex(m=>m.id===location.hash.slice(1)||(!location.hash&&m.id===state.lastModule));if(location.hash==='#challenge')showChallenge();else go(Math.max(0,initial),false);$('#referenceToggle').setAttribute('aria-expanded',window.innerWidth>1450);
+renderAll();
+if(!location.hash||location.hash==='#challenge'||modules.some(m=>'#'+m.id===location.hash)||document.getElementById(location.hash.slice(1))?.closest('.module')){
+  goToHash(false);
+}else{
+  go(0,false,location.hash);
+}
+$('#referenceToggle').setAttribute('aria-expanded','false');
