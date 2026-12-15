@@ -65,16 +65,16 @@
   }
 
   function formulaPrefix(root) {
-    const prefix = [String.raw`\mathbf{x}`, String.raw`\mathbf{x}_{`, String.raw`\mathbf{x}_{l+`, String.raw`\mathbf{x}_{l+1}`];
+    const prefix = [String.raw`\mathbf{x}`, String.raw`\mathbf{x}_{`, String.raw`\mathbf{x}_{l+`, String.raw`\mathbf{x}_{l+l}`];
     const explanations = [
       '先生成基线上的粗体 x。视觉输入还提供了右下角笔画的线索。',
       '下划线和左花括号开启下标。此处的输出还需要后续内容和右括号。',
       '继续写下标中的 l 与加号。已有前缀和裁图共同影响下一步预测。',
-      '这里按原图写出 1 并闭合下标。样本 08 的实测输出在这一处写成 l。',
+      '这里按原图写出 l 并闭合下标。经核对原论文（arXiv:1603.08029）LaTeX 源码，原作者此处确实写成了 x_{l+l}，模型忠实还原了原文。',
     ];
     const formula = block(15);
     const image = `<figure class="teaching-crop"><button type="button" class="zoom-image" data-zoom="${formula.crop}" data-caption="样本 08 第 15 块 · 按最终框重建的局部图"><img src="${formula.crop}" alt="样本 08 第 15 块公式，注意等号左侧的第一处下标" loading="lazy"></button><figcaption>实测原页局部 · 观察等号左边的下标。下方按 LaTeX 片段演示生成。</figcaption></figure>`;
-    choices(root, '按顺序补出左侧公式', '真实裁图 · 模拟生成', ['写 x', '打开下标', '追加 l+', '写 1 并闭合'], index =>
+    choices(root, '按顺序补出左侧公式', '真实裁图 · 模拟生成', ['写 x', '打开下标', '追加 l+', '写 l 并闭合'], index =>
       `${image}<pre class="output-code">${escape(prefix[index])}</pre><p>${explanations[index]}</p>
        <p class="muted">步骤按人可读的 LaTeX 片段切分，真实 Token 边界和预测概率未记录。</p>`);
   }
@@ -93,13 +93,13 @@
 
   function trainingExample(root) {
     const loss = probability => (-Math.log(probability)).toFixed(3);
-    choices(root, '同一张公式图，切换训练和推理', '概率与更新为教学模拟',
+    choices(root, '用一次真实漏字理解训练和推理', '概率与更新为教学模拟',
       ['训练 · 更新前', '训练 · 更新后示意', '推理 · 参数固定'], index => {
         if (index === 2) {
-          return '<ol class="teaching-steps"><li>输入裁图和公式指令</li><li>用已训练的参数预测下一个 Token</li><li>把输出接回前缀，继续生成</li></ol><p>推理没有标准答案可用于计算训练损失，参数保持固定。</p>';
+          return '<ol class="teaching-steps"><li>输入裁图和识别指令</li><li>用已训练的参数预测下一个 Token</li><li>把输出接回前缀，继续生成</li></ol><p>推理没有标准答案可用于计算训练损失，参数保持固定。</p>';
         }
         const probability = index === 0 ? 0.2 : 0.8;
-        return `<ol class="teaching-steps"><li>输入裁图、公式指令和答案前缀</li><li>读取正确符号 1 的概率</li><li>用损失计算梯度，优化器更新可训练参数</li></ol>
+        return `<ol class="teaching-steps"><li>输入裁图、识别指令和答案前缀（如 <code>Spring</code>）</li><li>读取目标字符（如 <code>en</code>）的预测概率</li><li>用损失计算梯度，优化器更新可训练参数</li></ol>
           <p>设正确符号的概率为 <code>${probability}</code>，单个位置的损失就是 <code>−ln(${probability}) ≈ ${loss(probability)}</code>。</p>
           <p>${index === 0 ? '梯度说明哪些参数的微小变化会让损失上升或下降，反向传播把这条信息传到上游。' : '假设若干次更新后正确符号的概率升到 0.8。下降的是这个位置的损失，还要用留出的样本验证识别能力。'}</p>`;
       });
@@ -107,8 +107,8 @@
 
   function outputFields(root) {
     choices(root, '核对样本 08 的真实结果字段', '由公开实验记录生成',
-      ['#03 表格块', '#15 公式块'], index => {
-        const item = block(index === 0 ? 3 : 15);
+      ['#03 表格块', '#11 图注块', '#15 公式块'], index => {
+        const item = block([3, 11, 15][index]);
         const output = {
           block_id: item.idx - 1,
           block_order: item.order,
@@ -117,8 +117,8 @@
           block_content: item.content,
         };
         return `<pre class="output-code">${escape(JSON.stringify(output, null, 2))}</pre>
-          <p>按框的交并比（IoU）匹配到的检测分数为 <code>${item.detScore.toFixed(4)}</code>。它来自检测记录，不能给 HTML 或 LaTeX 的字符打置信分。</p>
-          <p class="muted">这是用公开实验记录重建的字段摘录，<code>block_id</code> 由网页块号减 1 得到。样本表格为 <code>null</code>，公式的导出顺序为 4。</p>`;
+          <p>按框的交并比（IoU）匹配到的检测分数为 <code>${item.detScore.toFixed(4)}</code>。它来自检测记录，不能给 HTML、人名或 LaTeX 的字符打置信分。</p>
+          <p class="muted">这是用公开实验记录重建的字段摘录，<code>block_id</code> 由网页块号减 1 得到。表格和图注的 <code>block_order</code> 为 <code>null</code>，公式为 4。</p>`;
       });
   }
 
@@ -163,14 +163,26 @@
     const actual = formula.content.trim().split('=')[0].replace(/^\$\$\s*/, '');
     return `<div class="formula-evidence">
       <button type="button" class="zoom-image" data-zoom="${formula.crop}" data-caption="样本 08 · 第 15 块完整公式" aria-label="放大完整公式">
-        <svg viewBox="7 21 88 48" role="img" aria-label="公式开头的 x 和下标 l 加 1">
+        <svg viewBox="7 21 88 48" role="img" aria-label="公式开头的 x 和下标 l 加 l">
           <image href="${formula.crop}" width="835" height="87"/>
         </svg>
       </button>
-      <div><span>原图下标</span><b><i>l</i> + <em>1</em></b></div>
-      <div><span>识别结果</span><b><i>l</i> + <em><i>l</i></em></b></div>
+      <div><span>原论文源码</span><b><i>l</i> + <em><i>l</i></em></b></div>
+      <div><span>模型识别</span><b><i>l</i> + <em><i>l</i></em></b></div>
     </div>
     <p class="formula-code">实测 LaTeX　<code>${escape(actual)}</code></p>`;
+  }
+
+  function nameErrorEvidence() {
+    const cap = block(11);
+    return `<div class="formula-evidence">
+      <button type="button" class="zoom-image" data-zoom="${cap.crop}" data-caption="样本 08 · 第 11 块 Table 4 图注（检测分 0.9695）" aria-label="放大样本 08 第 11 块图注">
+        <img src="${cap.crop}" alt="样本 08 第 11 块 Table 4 图注：Springenberg et al." loading="lazy">
+      </button>
+      <div><span>原始论文</span><b>Spring<em>en</em>berg</b></div>
+      <div><span>模型识别</span><b>Springberg</b></div>
+    </div>
+    <p class="formula-code">检测框分数 <code>${cap.detScore.toFixed(4)}</code>　实际输出片段：<code>from Springberg et al. (2014)</code></p>`;
   }
 
   function visualJourney(root) {
@@ -185,7 +197,7 @@
         `<div class="projection-line"><span>相邻 2 × 2 个位置<b>4 × 1152 个数</b></span><span>合成一组<b>4608 个数</b></span><span>两层 MLP 投影后<b>1024 个数</b></span></div>
           <p>投影器就像一座翻译桥。语言模型的每个输入位置接收 1024 个数。投影器学习怎样把这一组特征转换到它能使用的表示空间，交出去的仍然是一排数字。</p>`,
         `<p>把视觉向量和公式指令交给语言模型，它会陆续写出表示公式的 LaTeX 代码。下划线引出下标，花括号把属于下标的字符圈在一起。</p>
-          ${formulaEvidence()}<p>这次下标的位置写对了，最后的数字 1 却被认成了字母 l。</p>`,
+          ${formulaEvidence()}<p>模型完整还原了原论文的下标结构（经核对 arXiv:1603.08029 源码，原作者此处确实写成了 <code>x_{l+l}</code>，右侧才是 <code>r_{l+1}</code>）。</p>`,
       ][index];
     });
   }
@@ -243,9 +255,9 @@
             <div class="case-output-label">实际输出 · 高亮格保留了跨行和跨列关系</div>
             ${previewTable(item.content)}`
         : `${zoomPhoto(item.crop, '样本 08 · 公式原图')}
-            <p>看第一个 <i>x</i> 的右下角。位置告诉我们这里是下标，最后一笔决定它是数字 1 还是字母 l。</p>
+            <p>看第一个 <i>x</i> 的右下角。位置告诉我们这里是下标，LaTeX 用 <code>_{...}</code> 把它与主符号区分开。</p>
             ${formulaEvidence()}
-            <p>系统保留了下标结构，却把最后一个字符读错了。检查内容和检查结构，缺一项都会漏掉问题。</p>`;
+            <p>系统保留了完整的下标层级并忠实还原了原论文印刷内容（原作者此处笔误写成了 <code>l+l</code>）；而同页真正发生字符漏识的是第 11 块图注里的英文人名 <code>Springenberg</code>。</p>`;
     }
     root.querySelectorAll('[data-case-region]').forEach(button => {
       button.addEventListener('click', () => select(Number(button.dataset.caseRegion)));
@@ -259,7 +271,7 @@
     'vlm': visualJourney,
     'task-examples': taskExamples,
     'formula-evidence': root => {
-      root.innerHTML = `<figure class="error-pair">${zoomPhoto(block(15).crop, '样本 08 · 第 15 块公式')}${formulaEvidence()}<figcaption>对照同一行右侧的 r，它的下标 l+1 识别正确。这里放大的是左侧 x 的局部。</figcaption></figure>`;
+      root.innerHTML = `<figure class="error-pair">${nameErrorEvidence()}<figcaption>样本 08 第 11 块 Table 4 图注的真实漏字错误：检测框分数高达 0.9695，模型仍把 Springenberg 漏认成 Springberg（注：同页 #15 公式左侧的 x_{l+l} 经核对原论文 arXiv:1603.08029 源码为原作者笔误，模型实际忠实还原）。</figcaption></figure>`;
     },
     'case-spread': caseSpread,
     'patch-budget': patchBudget,

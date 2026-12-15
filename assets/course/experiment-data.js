@@ -697,7 +697,7 @@ const EXPERIMENT_DATA = {
       "num": "08",
       "title": "样本 08 · 真实图文表公式混排页",
       "category": "综合混排主线",
-      "note": "同页含 3 张表、2 张曲线图、正文与独立公式；含 x_{l+1} 下标错例",
+      "note": "同页含 3 张表、2 张曲线图、正文与独立公式；含第 11 块人名漏字错例（Springenberg → Springberg）",
       "width": 1393,
       "height": 1947,
       "elapsedSec": 9.748,

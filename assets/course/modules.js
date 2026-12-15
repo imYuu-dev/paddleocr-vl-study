@@ -966,17 +966,17 @@ const modules = [
         "img": "assets/slides/p13.jpg"
       }
     ],
-    "title": "追踪样本 08：框、合并表头与公式错例",
+    "title": "追踪样本 08：框、合并表头与漏字错例",
     "lead": "回到贯穿案例，用真实布局图、坐标和最终内容核对前面学过的每一步。",
     "goal": "能沿着一张真实文档说出从原图到 JSON/Markdown 的每一步数据形态，能自己读懂预测 JSON 字段，并理解为什么跨栏合并会让 JSON 中某些块内容变空。",
     "sections": [
       {
         "title": "沿真实解析结果走完四步",
-        "body": "<figure class=\"teaching-flow\"><ol><li>样本 08 整页</li><li>20 个检测框</li><li>17 个最终区域块</li><li>Markdown 与 JSON</li></ol><figcaption>以下数字取自样本 08 的实际输出。检测框经过后处理后，最终块列表可以更短。</figcaption></figure><p>在查看器里选第 3 块，找跨三列的表头。再选第 15 块，核对识别器写出的 LaTeX。</p><div data-widget=\"real-pipeline\"></div>"
+        "body": "<figure class=\"teaching-flow\"><ol><li>样本 08 整页</li><li>20 个检测框</li><li>17 个最终区域块</li><li>Markdown 与 JSON</li></ol><figcaption>以下数字取自样本 08 的实际输出。检测框经过后处理后，最终块列表可以更短。</figcaption></figure><p>在查看器里选第 3 块，找跨三列的表头；选第 11 块，看高分检测框里被漏认的人名；再选第 15 块，核对模型忠实还原的 LaTeX。</p><div data-widget=\"real-pipeline\"></div>"
       },
       {
         "title": "怎么判断是哪一步出了错？",
-        "body": "<p>拿第 15 块试一次。原图和按框裁出的局部都保留了下标，最后写出的代码却把数字 1 写成了字母 l。我们已经排除了「这一块完全没被找到」，但还得继续检查缩放和生成过程。</p><p>再换成样本 01，比较第 9、10 块。右栏开头的文字并进了左栏末段，因此第 10 块为空。判断有没有漏读，要先看看那句话是否出现在合并后的段落里。</p><details class=\"optional-detail\"><summary>从坐标追回原图、读取检测分数与 block_order</summary><p>以后自己跑任何文档解析模型，不能只看漂亮的可视化图，一定要会直接打开它保存的 <code>*_res.json</code>。下面是我们真实产物里最关键的两个列表——注意看清它们<b>到底存了什么、又缺了什么</b>：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>JSON 顶层字段</th><th>存的是哪一阶段结果？</th><th>里面有哪些关键键？</th><th>最容易忽略的真相</th></tr></thead><tbody><tr><td><code>layout_det_res.boxes</code></td><td><b>第一阶段（PP-DocLayoutV2）</b>原始检测输出</td><td><code>cls_id</code>、<code>label</code>、<code>score</code>（检测置信度）、<code>coordinate</code></td><td><b>只有这里有检测置信度 <code>score</code>！</b>过滤阈值按类别配置（本次 PaddleX 中部分类别为 0.4、部分为 0.5），排查时须先读类别再查该类阈值。</td></tr><tr><td><code>parsing_res_list</code></td><td><b>两阶段合并后</b>的最终块列表（含后处理与组装信息）</td><td><code>block_id</code>、<code>block_order</code>、<code>block_label</code>、<code>block_bbox</code>、<code>block_content</code>、<code>group_id</code></td><td><b>当前默认 JSON 不提供 VLM 识别置信度！</b>不能直接指望默认 JSON 告诉你模型对某个字有几成把握。</td></tr><tr><td><code>model_settings</code></td><td>本次运行开关记录</td><td><code>use_layout_detection</code>、<code>use_chart_recognition</code> 等</td><td>复查问题时第一眼查这里（比如确认图表是不是因为开关为 False 才没识别）。</td></tr></tbody></table></div><div class=\"evidence-note\"><span>按类别阈值排查规则</span><b>检测阈值按类别配置（不是全类别统一 0.5）：</b>在本次使用版本的 PaddleX 配置中，PP-DocLayoutV2 的过滤阈值按类别单独设置，部分类别为 0.4，部分类别为 0.5（因此样本 04/05 保留了 score 为 0.407–0.413 的行内公式框）。教学示例或工程排查的正确步骤是：<b>先读取框的类别 <code>label</code> → 再获取该类别实际使用的阈值 → 最后比较 <code>score</code></b>，切勿把某一个示例阈值当成所有类别的统一生产规则。</div><div class=\"evidence-note\"><span>识别置信度边界说明</span><b>VLM 识别置信度与 Token Logprobs 的清晰边界：</b>当前默认 JSON 不提供 VLM 识别置信度，<b>本次实验也没有实现 Token Logprobs 置信度输出</b>。部分底层生成后端可以支持采集 Token Logprobs，但接入前必须核实实际接口是否提供该能力；同时，Token Logprobs 只是生成对数概率，<b>不等于经过校准的识别正确概率</b>，质量复核仍须结合业务字段规则、结构一致性校验和人工抽检。</div><div data-widget=\"output-fields\"></div><p><a href=\"https://github.com/PaddlePaddle/PaddleX/blob/v3.3.12/paddlex/inference/pipelines/paddleocr_vl/result.py\">查看 PaddleX 3.3.12 导出实现</a>。<code>block_id</code> 是最终列表 0 起的索引，网页 <code>#03</code> 是从 1 起的显示编号。<code>block_order</code> 仅给选定类别顺次编号，表格等为 <code>null</code>。</p></details><details class=\"optional-detail\"><summary>跨栏段落合并后，为什么会出现空块？</summary><p>我们在初审全部 8 页原始 JSON 时，曾经吓了一跳：样本 01 的 <code>#10</code>、样本 04 的 <code>#14</code>、样本 05 的 <code>#09</code>，都是标着 <code>text</code> 的正文块，但它们的 <code>block_content</code> 全是空字符串 <code>\"\"</code>！难道是 0.9B 模型随机漏读了？</p><p>顺着坐标一查才恍然大悟：这三个空块<b>全都在右栏最顶部（<code>x ≈ 870</code>）</b>，而且它们的前一块（左栏最底部的正文块）恰好是一句没写完的跨栏长段！翻看 <code>PaddleOCR-VL.yaml</code> 里的配置项 <code>merge_layout_blocks: True</code>，真相大白：<b>后处理程序自动把跨栏续段拼进了左栏末尾的 <code>#09</code> 块里（长度 698 字符，完整收尾于“...major research focus.”），同时把被吸收掉的 <code>#10</code> 内容清空，避免在最终 Markdown 里重复输出同一段话！</b></p><div class=\"evidence-note\"><span>真实排错复盘</span>这个核查过程非常有科研含金量：<b>永远不要只凭 JSON 里某个字段为空就匆忙下“模型漏识”的结论</b>，必须对照相邻块内容和最终 Markdown 交叉核验。</div></details>"
+        "body": "<p>拿第 11 块试一次。Table 4 图注的检测框分数高达 0.9695，裁图也完整保留了 <code>Springenberg et al.</code>，最后写出的文字却漏掉了中间两个字母变成 <code>Springberg et al.</code>。这排除了“没框住”，说明定位可信不等于文字零误差。（另：同页第 15 块公式左侧的 <code>x_{l+l}</code> 经查原论文 arXiv:1603.08029 源码本身就是原作者笔误，模型实际忠实还原了原文。）</p><p>再换成样本 01，比较第 9、10 块。右栏开头的文字并进了左栏末段，因此第 10 块为空。判断有没有漏读，要先看看那句话是否出现在合并后的段落里。</p><details class=\"optional-detail\"><summary>从坐标追回原图、读取检测分数与 block_order</summary><p>以后自己跑任何文档解析模型，不能只看漂亮的可视化图，一定要会直接打开它保存的 <code>*_res.json</code>。下面是我们真实产物里最关键的两个列表——注意看清它们<b>到底存了什么、又缺了什么</b>：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>JSON 顶层字段</th><th>存的是哪一阶段结果？</th><th>里面有哪些关键键？</th><th>最容易忽略的真相</th></tr></thead><tbody><tr><td><code>layout_det_res.boxes</code></td><td><b>第一阶段（PP-DocLayoutV2）</b>原始检测输出</td><td><code>cls_id</code>、<code>label</code>、<code>score</code>（检测置信度）、<code>coordinate</code></td><td><b>只有这里有检测置信度 <code>score</code>！</b>过滤阈值按类别配置（本次 PaddleX 中部分类别为 0.4、部分为 0.5），排查时须先读类别再查该类阈值。</td></tr><tr><td><code>parsing_res_list</code></td><td><b>两阶段合并后</b>的最终块列表（含后处理与组装信息）</td><td><code>block_id</code>、<code>block_order</code>、<code>block_label</code>、<code>block_bbox</code>、<code>block_content</code>、<code>group_id</code></td><td><b>当前默认 JSON 不提供 VLM 识别置信度！</b>不能直接指望默认 JSON 告诉你模型对某个字有几成把握。</td></tr><tr><td><code>model_settings</code></td><td>本次运行开关记录</td><td><code>use_layout_detection</code>、<code>use_chart_recognition</code> 等</td><td>复查问题时第一眼查这里（比如确认图表是不是因为开关为 False 才没识别）。</td></tr></tbody></table></div><div class=\"evidence-note\"><span>按类别阈值排查规则</span><b>检测阈值按类别配置（不是全类别统一 0.5）：</b>在本次使用版本的 PaddleX 配置中，PP-DocLayoutV2 的过滤阈值按类别单独设置，部分类别为 0.4，部分类别为 0.5（因此样本 04/05 保留了 score 为 0.407–0.413 的行内公式框）。教学示例或工程排查的正确步骤是：<b>先读取框的类别 <code>label</code> → 再获取该类别实际使用的阈值 → 最后比较 <code>score</code></b>，切勿把某一个示例阈值当成所有类别的统一生产规则。</div><div class=\"evidence-note\"><span>识别置信度边界说明</span><b>VLM 识别置信度与 Token Logprobs 的清晰边界：</b>当前默认 JSON 不提供 VLM 识别置信度，<b>本次实验也没有实现 Token Logprobs 置信度输出</b>。部分底层生成后端可以支持采集 Token Logprobs，但接入前必须核实实际接口是否提供该能力；同时，Token Logprobs 只是生成对数概率，<b>不等于经过校准的识别正确概率</b>，质量复核仍须结合业务字段规则、结构一致性校验和人工抽检。</div><div data-widget=\"output-fields\"></div><p><a href=\"https://github.com/PaddlePaddle/PaddleX/blob/v3.3.12/paddlex/inference/pipelines/paddleocr_vl/result.py\">查看 PaddleX 3.3.12 导出实现</a>。<code>block_id</code> 是最终列表 0 起的索引，网页 <code>#03</code> 是从 1 起的显示编号。<code>block_order</code> 仅给选定类别顺次编号，表格等为 <code>null</code>。</p></details><details class=\"optional-detail\"><summary>跨栏段落合并后，为什么会出现空块？</summary><p>我们在初审全部 8 页原始 JSON 时，曾经吓了一跳：样本 01 的 <code>#10</code>、样本 04 的 <code>#14</code>、样本 05 的 <code>#09</code>，都是标着 <code>text</code> 的正文块，但它们的 <code>block_content</code> 全是空字符串 <code>\"\"</code>！难道是 0.9B 模型随机漏读了？</p><p>顺着坐标一查才恍然大悟：这三个空块<b>全都在右栏最顶部（<code>x ≈ 870</code>）</b>，而且它们的前一块（左栏最底部的正文块）恰好是一句没写完的跨栏长段！翻看 <code>PaddleOCR-VL.yaml</code> 里的配置项 <code>merge_layout_blocks: True</code>，真相大白：<b>后处理程序自动把跨栏续段拼进了左栏末尾的 <code>#09</code> 块里（长度 698 字符，完整收尾于“...major research focus.”），同时把被吸收掉的 <code>#10</code> 内容清空，避免在最终 Markdown 里重复输出同一段话！</b></p><div class=\"evidence-note\"><span>真实排错复盘</span>这个核查过程非常有科研含金量：<b>永远不要只凭 JSON 里某个字段为空就匆忙下“模型漏识”的结论</b>，必须对照相邻块内容和最终 Markdown 交叉核验。</div></details>"
       }
     ],
     "takeaway": "把抽象架构落回真实 JSON 和可视化图后，每一步接口一目了然：layout_det_res 管检测框与检测置信度，parsing_res_list 管排好序的结构化内容，merge_layout_blocks 负责跨栏续段自动衔接。",
@@ -993,7 +993,7 @@ const modules = [
       "能解释样本 01 中 #10 内容为空是跨栏段落自动合并，而非 VLM 漏读。",
       "能诚实说明局部裁图是由真实 bbox 确定性重建，不伪造未保存的中间特征。"
     ],
-    "bridge": "同一页上为什么表头能还原，小下标却会认错？先看模型如何从参考答案中学习。",
+    "bridge": "同一页上为什么表头能还原，高分框里的人名却会漏字？先看模型如何从参考答案中学习。",
     "quiz": [
       {
         "q": "在本次 RTX 3090 实测产出的真实 JSON 文件中，关于置信度（score）字段的准确说法是？",
@@ -1049,12 +1049,12 @@ const modules = [
     "slides": [
       16
     ],
-    "lead": "拿一个下标误读当训练示例，先区分训练与推理，再区分模型在学的两类任务。",
+    "lead": "拿一次漏字错例当训练示例，先区分训练与推理，再区分模型在学的两类任务。",
     "goal": "能分清 VRFM 和 VLM 各自的训练阶段与监督目标，讲清伪标注精修与难例定向合成的思路，并避免把 29M/2.7M 相加或混淆三套“两阶段”。",
     "sections": [
       {
-        "title": "把一个错下标变成一道练习题",
-        "body": "<p>假设正确下标是 1，模型却更倾向写 l。给正确答案的概率越低，惩罚就越大，这个惩罚叫损失。反向传播算出每个参数会怎样影响损失（梯度），优化器据此把参数往减小损失的方向调一点。推理处理新页时直接使用已学好的参数。</p><div data-widget=\"training-example\"></div><p>拿上面的模拟数据来说，给正确符号的概率从 0.2 提高到 0.8，单个位置的损失就从 1.609 降到 0.223。这里用负对数，猜得越离谱，罚得越重。</p><details class=\"optional-detail\"><summary>可能追问 · 发现这个错字，模型下次会自己改过来吗？</summary><p>推理结束后，模型参数仍是原值。想让它学到这类规律，可以收集带正确答案的难例做训练，再用没参加训练的样本检查。只在文档里手动纠错，改变的是这份文档。</p></details>"
+        "title": "把一次漏字变成一道练习题",
+        "body": "<p>假设样本 08 第 11 块正确人名是 <code>Springenberg</code>，模型却漏掉了 <code>en</code> 写成 <code>Springberg</code>。给正确答案的概率越低，惩罚就越大，这个惩罚叫损失。反向传播算出每个参数会怎样影响损失（梯度），优化器据此把参数往减小损失的方向调一点。推理处理新页时直接使用已学好的参数。</p><div data-widget=\"training-example\"></div><p>拿上面的模拟数据来说，给正确符号的概率从 0.2 提高到 0.8，单个位置的损失就从 1.609 降到 0.223。这里用负对数，猜得越离谱，罚得越重。</p><details class=\"optional-detail\"><summary>可能追问 · 发现这个错字，模型下次会自己改过来吗？</summary><p>推理结束后，模型参数仍是原值。想让它学到这类规律，可以收集带正确答案的难例做训练，再用没参加训练的样本检查。只在文档里手动纠错，改变的是这份文档。</p></details>"
       },
       {
         "title": "两边分别学什么",
@@ -1063,7 +1063,7 @@ const modules = [
     ],
     "example": "",
     "takeaway": "VRFM（先检测后冻结训排序）与 VLM（先 29M 对齐再 2.7M 微调）完全解耦训练，高质量数据来自“伪标注 → 大模型精修 → 幻觉过滤 → 难例定向合成”循环。",
-    "talk": "用一个下标错例解释训练答案和损失。再区分检测核心冻结与 0.9B 两阶段适配。",
+    "talk": "用一次漏字示例解释训练答案和损失。再区分检测核心冻结与 0.9B 两阶段适配。",
     "bridge": "训练让模型学会一项任务。它在没见过的页面上表现如何，还要看独立评测。",
     "facts": "CVPR 2026 正文 §3.2–3.3, Table 1；补充材料 §I, Figure S1：四类数据构建与自动精修",
     "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
@@ -1109,7 +1109,7 @@ const modules = [
         ]
       }
     ],
-    "practice": "要教模型把下标 1 读对，需要给它什么？再说说只训练排序网络时，检测器还做不做事。",
+    "practice": "要教模型把漏掉的字母读对，需要给它什么？再说说只训练排序网络时，检测器还做不做事。",
     "slidesData": [
       {
         "n": 8,
@@ -1124,7 +1124,7 @@ const modules = [
       {
         "n": 14,
         "title": "模型如何获得这些能力？",
-        "cue": "先区分两个训练对象，再用一个下标错例讲模型如何从参考答案中学习。",
+        "cue": "先区分两个训练对象，再用一次漏字示例讲模型如何从参考答案中学习。",
         "img": null
       }
     ],
@@ -1164,7 +1164,7 @@ const modules = [
     "sections": [
       {
         "title": "漏字、错下标和读乱顺序，各扣在哪里？",
-        "body": "<p>按四个按钮比较标注和预测。在样本 08，小下标读错影响公式指标，合并表头读错影响表格指标。双栏接错由阅读顺序单独统计。</p><div data-widget=\"metrics\"></div><p>文字看改几个字能改对，公式看符号及位置，表格看内容和结构。先把归一化编辑距离 Text Edit 换成正向分，再平均三项。阅读顺序单独报告。</p><p>例如，参考答案是「区域识别」，模型只写了「区域别」。补一个字就能改对。把这一次修改除以两串中较长的长度 4，得到 0.25，换成百分制就是 75 分。这是单个文本片段的算例。</p><p>用论文 Table 2 展示的分项复算。文字得分为 100 × (1 − 0.035) = 96.5。与公式 90.90、表格 90.48 一起平均，约为 92.63。表中分项精度有限，复算会差约 0.01 分。论文公布的 Overall 为 <b>92.62</b>。</p><details class=\"optional-detail\"><summary>可能追问 · 92.62 能读成 92.62% 的页面都正确吗？</summary><p>一页可能只错一个下标，其他内容仍然得分。如果要知道多少页完全正确，需要把每页单独判为全对或有错，再统计比例。</p></details>"
+        "body": "<p>按四个按钮比较标注和预测。在样本 08，第 11 块人名漏字影响文字指标（Text Edit），合并表头读错影响表格指标，双栏接错由阅读顺序单独统计。</p><div data-widget=\"metrics\"></div><p>文字看改几个字能改对，公式看符号及位置，表格看内容和结构。先把归一化编辑距离 Text Edit 换成正向分，再平均三项。阅读顺序单独报告。</p><p>例如，参考答案是「区域识别」，模型只写了「区域别」。补一个字就能改对。把这一次修改除以两串中较长的长度 4，得到 0.25，换成百分制就是 75 分。这是单个文本片段的算例。</p><p>用论文 Table 2 展示的分项复算。文字得分为 100 × (1 − 0.035) = 96.5。与公式 90.90、表格 90.48 一起平均，约为 92.63。表中分项精度有限，复算会差约 0.01 分。论文公布的 Overall 为 <b>92.62</b>。</p><details class=\"optional-detail\"><summary>可能追问 · 92.62 能读成 92.62% 的页面都正确吗？</summary><p>一页可能只错一个下标，其他内容仍然得分。如果要知道多少页完全正确，需要把每页单独判为全对或有错，再统计比例。</p></details>"
       },
       {
         "title": "主实验：92.62 是怎样的领先？",
@@ -1460,9 +1460,9 @@ const modules = [
     "slidesIs": [
       {
         "n": 19,
-        "title": "一处成功的还原与一个识错的下标",
-        "cue": "指出哪一个 1 变成了 l。追问原因时，说出先核对裁图、再控制像素预算的检查方法。",
-        "img": "assets/experiment/crops/08_real_mixed_page_b15.jpg"
+        "title": "一处成功的还原与一个漏认的人名",
+        "cue": "指出第 11 块把 Springenberg 漏认成了 Springberg（检测分高达 0.9695），说明检测高分不保证文字认对；并补充第 15 块公式的 x_{l+l} 经核对原论文源码本身如此。",
+        "img": "assets/experiment/crops/08_real_mixed_page_b11.jpg"
       },
       {
         "n": 20,
@@ -1477,13 +1477,13 @@ const modules = [
         "img": "assets/slides/p14.jpg"
       }
     ],
-    "title": "从一个错下标，讲清方法的价值与局限",
-    "lead": "同一套流程能还原合并表头，也会读错小字符。先观察错在哪里，再决定该追问哪个阶段。",
-    "goal": "能严谨复盘本次实测抓到的真实错误、讲清论文原版/本地实测/v1.5 三方条件差异、合理评估向工业喷码与档案系统的迁移边界，并独立应对 8 道高频实验答辩追问。",
+    "title": "从一个漏认的人名，讲清方法的价值与局限",
+    "lead": "同一套流程能还原合并表头，也会在高分框里漏掉英文人名字母。先核对原论文真值，再决定该追问哪个阶段。",
+    "goal": "能严谨复盘经原论文源码核验的真实错误、讲清论文原版/本地实测/v1.5 三方条件差异、合理评估向工业喷码与档案系统的迁移边界，并独立应对 8 道高频实验答辩追问。",
     "sections": [
       {
         "title": "同一页上的成功与失败",
-        "body": "<div data-widget=\"formula-evidence\"></div><p>第 3 块表格保留了合并关系，第 15 块公式仍有字符误读。定位原因时先查原图与裁片，再固定同一裁片改变像素预算，观察识别结果是否随之改变。</p><details class=\"optional-detail\"><summary>在真实错例里练一次排查</summary><p>先比较样本 08 的公式裁图片段与 LaTeX 输出，再走一次反向检查。先查框，再查输入尺寸和笔画，最后用同一裁图做受控识别。复述时要带上已知信息和缺失证据。</p><div data-widget=\"error-inspector\"></div></details>"
+        "body": "<div data-widget=\"formula-evidence\"></div><p>第 3 块表格保留了合并关系，第 11 块图注在检测分高达 0.9695 的前提下仍漏认了 <code>Springenberg</code> 中的 <code>en</code>。排查原因时先回到原论文确认真值（比如同页第 15 块 <code>x_{l+l}</code> 实为原论文笔误），再检查裁片与识别条件。</p><details class=\"optional-detail\"><summary>在真实错例里练一次排查</summary><p>先比较样本 08 第 11 块图注与实际输出，再走一次反向检查：先核原论文真值与检测框，再查输入分辨率和生成过程。复述时要带上已知信息和缺失证据。</p><div data-widget=\"error-inspector\"></div></details>"
       },
       {
         "title": "把结论接回开场",
@@ -1491,7 +1491,7 @@ const modules = [
       },
       {
         "title": "20 分钟汇报路线",
-        "body": "<ol class=\"handoff-list\"><li><a href=\"#m0a\"><b>开场与问题</b></a><span class=\"talk-time\">0–4 分钟 · P01–P06</span><p>为什么认完字，还是读不回一页论文？</p></li><li><a href=\"#m3\"><b>方法</b></a><span class=\"talk-time\">4–12 分钟 · P07–P14</span><p>沿一块表格，从找框走到拼回整页。</p></li><li><a href=\"#m8\"><b>论文实验</b></a><span class=\"talk-time\">12–16 分钟 · P15–P17</span><p>分别回答分数、布局对照和速度能说明什么。</p></li><li><a href=\"#m11\"><b>实测与收束</b></a><span class=\"talk-time\">16–20 分钟 · P18–P20</span><p>对照同页输出，用一个错下标交代局限。</p></li></ol><details class=\"optional-detail\"><summary>四张隐藏备用页对应的知识点</summary><ul><li><a href=\"#reading-order-math\">B1 · 阅读顺序的计算细节</a></li><li><a href=\"#training-settings\">B2 · 训练超参数与数据规模</a></li><li><a href=\"#paper-extra\">B3 · 分辨率预算与补充实验</a></li><li><a href=\"#m9\">B4 · 3090 配置与完整八页数据</a></li></ul></details>",
+        "body": "<ol class=\"handoff-list\"><li><a href=\"#m0a\"><b>开场与问题</b></a><span class=\"talk-time\">0–4 分钟 · P01–P06</span><p>为什么认完字，还是读不回一页论文？</p></li><li><a href=\"#m3\"><b>方法</b></a><span class=\"talk-time\">4–12 分钟 · P07–P14</span><p>沿一块表格，从找框走到拼回整页。</p></li><li><a href=\"#m8\"><b>论文实验</b></a><span class=\"talk-time\">12–16 分钟 · P15–P17</span><p>分别回答分数、布局对照和速度能说明什么。</p></li><li><a href=\"#m11\"><b>实测与收束</b></a><span class=\"talk-time\">16–20 分钟 · P18–P20</span><p>对照同页输出，用一个漏认人名交代局限。</p></li></ol><details class=\"optional-detail\"><summary>四张隐藏备用页对应的知识点</summary><ul><li><a href=\"#reading-order-math\">B1 · 阅读顺序的计算细节</a></li><li><a href=\"#training-settings\">B2 · 训练超参数与数据规模</a></li><li><a href=\"#paper-extra\">B3 · 分辨率预算与补充实验</a></li><li><a href=\"#m9\">B4 · 3090 配置与完整八页数据</a></li></ul></details>",
         "anchor": "report-plan"
       },
       {
@@ -1500,14 +1500,14 @@ const modules = [
       }
     ],
     "takeaway": "把论文原版、本地实测与 v1.5 版本边界厘清，学会对真实错例做“观察与假设分离”的逆向排查，再把粗到细思路理性迁移到工业喷码与真实智能信息系统，这篇论文才算真正学成自己的能力。",
-    "talk": "先指出真实错下标，再说明需要什么证据才能判断原因。最后把两阶段的资源分配接回工业喷码。",
+    "talk": "先指出第 11 块高分框里漏认的 Springenberg，再说明检测分高不等于文字认对，最后把两阶段资源分配接回工业喷码。",
     "practice": "合上网页，用 90 秒完成一次完整收尾复述：讲清你的 3090 实测范围与边界、一个真实成功案例、一个真实错例及待查根因，以及对工业喷码或档案系统的两条启发。",
     "refs": [
       "本次 RTX 3090 实测样本 01/04/05/08 原始 JSON 与局部裁图",
       "CVPR 2026 正文 Fig. 3 与 PaddleOCR-VL-1.5 公开演进说明"
     ],
     "rehearsalRubric": [
-      "能举出至少 1 个亲手抓到的真实错例（如 x_{l+1}→x_{l+l} 或 LaTeX 漏字）且不武断下单一根因结论。",
+      "能举出至少 1 个经原论文核验的真实错例（如样本 08 第 11 块 Springenberg→Springberg 或样本 04 花体 LaTeX 漏字）且不武断下单一根因结论。",
       "能清晰区分 CVPR 论文原版、本次本地实测（含像素预算/默认关闭图表/原生 batch=1）与 v1.5。",
       "能说清为什么 8 页跑通不等于高准确率、无 GT 不能算 92.62。",
       "能理性分析工业喷码项目“哪些思想能迁移、为什么不能照搬 0.9B 跑产线在线”。",
@@ -1516,18 +1516,18 @@ const modules = [
     "bridge": "换一页没见过的文档，把找框、排序、识别、重建这四步自己走一遍。",
     "quiz": [
       {
-        "q": "在样本 08 的实测中，独立公式里的 x_{l+1} 被识别成了 x_{l+l}。在没有额外中间特征消融的情况下，最严谨的科研表述是？",
+        "q": "在样本 08 第 11 块的实测中，检测框分数高达 0.9695，但模型仍把 Springenberg 漏认成了 Springberg。在没有额外中间消融的情况下，最严谨的科研表述是？",
         "opts": [
           "这 100% 证明是 NaViT 视觉编码器分辨率不够造成的",
-          "观察到极小斜体数字 1 与字母 l 发生细粒度混淆，但根因究竟偏向裁剪边距、缩放分辨率还是解码语言先验，需进一步检验中间裁图与不同像素预算对照",
-          "说明整个 0.9B 模型的公式识别能力不可用"
+          "经原论文核验确认为高分框内漏字错误，说明检测置信度不能代表文字识别正确；至于根因偏向裁图缩放还是解码先验，需进一步做受控对照验证",
+          "说明整个 0.9B 模型的英文文本识别能力不可用"
         ],
         "a": 1,
-        "why": "严格区分“确凿的错误观察”与“待验证的根因推测”是做模型错误分析的基本功；同条公式右侧的 r_{l+1} 识别正常，更需要受控验证而非拍脑袋归因。",
+        "why": "严格区分“经一手来源核验的错误观察”与“待验证的根因推测”是做模型错误分析的基本功；同时也印证了上游检测高分不等于下游字符零误差。",
         "wrongReasons": [
           "未做不同分辨率对比或裁剪检查前，不能武断归因于单一子模块。",
           "",
-          "同页其余复杂矩阵结构大多还原正确，单字符下标误识不代表整体不可用。"
+          "同页其余正文与复杂表格大多还原正确，单处人名漏字不代表整体不可用。"
         ],
         "displayOrder": [
           0,
@@ -1615,7 +1615,7 @@ const modules = [
       },
       {
         "prompt": "【V4 新增 · 完整实验复述挑战】脱离网页，用 90 秒向老师汇报你的 RTX 3090 实测：环境怎么搭、版本怎么锁、跑了什么、发现了哪项性能规律、对比普通 OCR 看到了什么、亲手抓到哪处真实错误？",
-        "answer": "可按四段收束：① 独立 Conda 隔离环境（Paddle 3.2.1 + PaddleOCR 3.3.2 + NumPy 1.26.4，切 BOS 源），经 YAML 与权重哈希确认原版 PP-DocLayoutV2 + 0.9B；② 8 页公开文档全部跑通，峰值显存 5.6 GB，原生均值 16.1 秒，输出长度和非空块数是可能的影响因素，需分阶段计时验证；③ 同页对比 PP-OCRv5（1.27s 碎文本 vs 26.5s 25×10 HTML 合并表）点出任务差异；④ 主动亮出样本 08 公式 x_{l+1}→x_{l+l}、样本 04 LaTeX 花体漏字和默认关图表的边界，严守“小样本推理验证、无 GT 不算精度”的口径。",
+        "answer": "可按四段收束：① 独立 Conda 隔离环境（Paddle 3.2.1 + PaddleOCR 3.3.2 + NumPy 1.26.4，切 BOS 源），经 YAML 与权重哈希确认原版 PP-DocLayoutV2 + 0.9B；② 8 页公开文档全部跑通，峰值显存 5.6 GB，原生均值 16.1 秒，输出长度和非空块数是可能的影响因素，需分阶段计时验证；③ 同页对比 PP-OCRv5（1.27s 碎文本 vs 26.5s 25×10 HTML 合并表）点出任务差异；④ 主动亮出经原论文核验的样本 08 第 11 块人名漏字（Springenberg→Springberg，检测分 0.9695）、样本 04 LaTeX 花体漏字和默认关图表的边界，严守“小样本推理验证、无 GT 不算精度”的口径。",
         "review": [
           "m11",
           "回看 8 页实测与对照"
