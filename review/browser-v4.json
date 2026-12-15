@@ -1,0 +1,39 @@
+{
+  "url": "http://127.0.0.1:8766/",
+  "timestamp": "2026-12-15T12:49:44.647Z",
+  "consoleOrRuntimeErrors": [],
+  "desktop": {
+    "viewport": "1440x900",
+    "modulesChecked": 12,
+    "totalVisibleImgs": 43,
+    "brokenImages": [],
+    "overflows": []
+  },
+  "mobile": {
+    "viewport": "390x844",
+    "modulesChecked": 12,
+    "totalVisibleImgs": 43,
+    "brokenImages": [],
+    "overflows": []
+  },
+  "interactions": {
+    "m10_formula_has_xl": true,
+    "m10_table_rendered_cells": 12,
+    "m11_sample5_has_2650_and_14019": true,
+    "m11_scatter_blocks_mode_ok": true,
+    "m12_error_latex_title": "花体徽标漏掉字母 a，行内定界符丢反斜杠（Block #10）",
+    "m12_defense_questions": 8,
+    "challenge_questions": 8,
+    "rehearsal_is": "脱稿演练 · 智能信息系统（16 页） · MODULE 12 · P15–P16 | coach=1",
+    "rehearsal_ml": "脱稿演练 · 机器学习方法（14 页） · MODULE 12 · P14",
+    "localStorage_persisted_progress": "1 / 12 已完成"
+  },
+  "screenshots": [
+    "review/v4-desktop-home.png",
+    "review/v4-desktop-m10-pipeline.png",
+    "review/v4-desktop-m11-compare.png",
+    "review/v4-desktop-m12-errors.png",
+    "review/v4-desktop-rehearsal.png",
+    "review/v4-mobile-390.png"
+  ]
+}

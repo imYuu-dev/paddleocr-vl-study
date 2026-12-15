@@ -1,55 +1,32 @@
-# PaddleOCR-VL 论文学习课程 V3.1
+# PaddleOCR-VL 论文与实验学习课程 V4
 
-在线入口：[PaddleOCR-VL 论文学习课程](https://imYuu-dev.github.io/paddleocr-vl-study/)。本地入口为 `index.html`。正文、交互、论文图表和 PPT 预览均使用仓库内资源，外部参考链接需要网络。
+在线入口：[PaddleOCR-VL 论文与实验学习课程 V4](https://imyuu-dev.github.io/paddleocr-vl-study/)。本地入口为 `index.html`。全部正文、论文原图、双课程 PPT 预览及脱敏后的 RTX 3090 实测素材均内置于仓库，支持离线学习。
 
-本地预览：在仓库目录运行 `python -m http.server 8766 --bind 127.0.0.1`，打开 `http://127.0.0.1:8766/`。也可直接打开 `index.html`；本轮浏览器验收使用 Edge 的本地 HTTP 页面，未将文件协议访问记为已验收。
+本地预览：在仓库目录运行 `python -m http.server 8766 --bind 127.0.0.1`，打开 `http://127.0.0.1:8766/`。
 
-## 内容与原始材料
+## V4 核心升级（论文精读 + 真机复现 + 课堂演练）
 
-- 保留原 V2 的 9 个模块 ID，与现有 14 页 PPT 的映射不变；课堂 PPT、下载目录中的原 V2 均未改动。
-- 课程按“先看同一页文档，再命名任务，再让方法沿着问题出现”的顺序展开：hero 只做简短课程入口；m1 从人读页面、程序批量整理和跨论文对照的需要讲起，再给文档解析命名；m2–m9 用承接上一模块的导语、图前说明和图后解释推进。学习目标已移到每模块正文之后，作为回看提示。
-- 9 个模块的 ID、14 页 PPT 映射、23 道测验的答案索引和显示顺序沿用 V3。同一张合成文档贯穿区域定位到文档重建，最终挑战使用另一张练习页。
-- 正文与补充材料是技术和数值依据；官方实现、教学简化及分析判断分别标注。原始图表出处、裁剪位置与 SHA256 见 `assets/paper/sources.json`，本轮官方资料记录见 `assets/paper/official-sources.json`。
-- 论文原图包括 Figures 2、3、4（含局部）、S1、S5、S12，以及 Tables 1–5、7、S2。点击可放大。
-- V3.1 在 M3 对照论文中的 VRFM 与官方 v1 的组件名。在 M5 跟着四个区域手算排序，在 M6 跟着同一个公式走到 LaTeX。在 M8 可按需展开元素级评测的 Tables 3–5 原表。
-- 当前没有接入新的 RTX 3090 实测产物。P13 的结果仍待补，网页不声称已完成论文实验复现。
+- **双篇 12 模块连续结构**：
+  - **第一篇 · 理解论文（M1–M8）**：保留 V3.1 成熟教学主线，补齐工业喷码到整页文档/RAG 导入、9 类有效面积与视觉 Token / 耗时概念辨析、P07 阅读顺序编号统一、OTSL→HTML→Markdown 合并单元格保真机制、S/M/L 同权重三档、Table 6 图表、Table S3 多语言与 Table S4 消费级显卡原表。
+  - **第二篇 · 亲手验证论文（M9–M12）**：基于 2026-12-14 实验室 RTX 3090 真实运行产物（全部已脱敏，不含内网 IP、用户名或内部业务数据）构建实操课程：
+    - **M9**：零基础环境栈拆解、锁定原版 v1（`PP-DocLayoutV2` + `PaddleOCR-VL-0.9B`）权重 SHA256 核验、真实踩坑三连（Paddle 3.0 算子错 / BOS 源切换 / NumPy 2.4 降级）与 10 行核心代码；
+    - **M10**：真实可点击区域框 Pipeline 追踪器（样本 08 / 05 / 01）、按真实 `block_bbox` 确定性裁出的局部图、JSON 置信度字段拆解（仅 `layout_det_res` 有检测 `score`，`parsing_res_list` 无 VLM 识别置信度）与跨栏合并真假辨析；
+    - **M11**：补齐全部 8 页公开文档实测交互浏览、8 点耗时多因素散点图（修正“输出字符量强正相关”的简化表述）、以及 `PP-OCRv5`（1.27 s / 298 行纯文本）vs `PaddleOCR-VL`（26.50 s / 25×10 合并单元格 HTML 表）同页对照；
+    - **M12**：5 组真实错误与边界溯源（观察与待验证假设严格分离）、CVPR 原版 / 本地实测 / v1.5 三方条件对照、工业喷码与法律档案系统迁移边界、8 题实验高频答辩训练器，以及升级版 8 题最终挑战。
+- **双课程 PPT 无缝切换与汇报前速通路线**：
+  - 顶栏、右侧参考栏与脱稿演练面板均支持一键切换 **《智能信息系统》16 页新版**（默认，含每页讲解任务、口播参考与高频追问）与 **《机器学习方法》14 页旧版**（原有素材完整保留）。
+  - 顶部增加 4 步「周四汇报前快速学习路线」（共 3 小时 20 分钟），自动同步学习进度。
 
-## 学习记录
+## 学习记录兼容性
 
-继续使用 `paddleocr-vl-study-progress-v2`。已有完成记录和练习文字会保留；新增测验与自检独立保存。测验的显示顺序调整不改变保存的原选项索引。
+继续沿用 `paddleocr-vl-study-progress-v2` 存储键与 `#m1`–`#m9`、`#challenge` 历史链接，原有 V3.1 的完成记录、练习笔记和 M1–M9 测验原始选项索引全部兼容保留，新增 `m10`–`m12`、答辩笔记与 `deckVersion` 偏好自动平滑扩展。
 
-课程末尾的[最终挑战](https://imyuu-dev.github.io/paddleocr-vl-study/#challenge)用一张跨栏表格夹在双栏正文中的合成文档练习定位、排序和错误诊断。7 道题的笔记、完成勾选和演练自评随学习记录保存、导出和导入。
+## 源码维护与重建流程
 
-浏览器会按来源隔离本地记录。跨文件、端口或浏览器学习时，先在原页面导出，再到 V3 的“学习工具”中导入；不能保证浏览器自动迁移不同文件来源的 localStorage。导入采用合并方式，同一模块的导入练习覆盖当前同名练习，导入前建议先导出当前记录。
-
-## 脱稿演练
-
-点击顶栏“脱稿演练”或本节“进入脱稿演练”，会立即打开独立演练面板。面板展示当前模块对应的 PPT 和复述任务，先用自己的话讲，再展开参考要点检查。多页模块可以切换 PPT，图片可放大。卡住的地方可以记在面板中，记录会自动同步到原有模块练习。关闭面板或按 Escape 返回学习。手机端还可从“学习工具”进入。
-
-讲完后可按本章的 5 条标准给自己打分。例如 M5 要能用一对区域算出反向分数，M6 要能说出 Projector 的输入和输出。
-
-## 维护
-
-- `assets/course/modules.js`：课程数据。
-- `assets/course/course.js`：导航、记录、测验与教学交互。
-- `assets/course/course.css`：阅读布局和响应式样式。
-- `maintenance/build_content.py`：文案生成源；依赖 Python 与 BeautifulSoup。修改文案后运行 `python maintenance/build_content.py`，重新生成 `modules.js` 和供审查阅读的文本。
-- `maintenance/base-modules.json`：保留模块 ID、PPT 映射和原始题目结构的基础数据。最终文案与修正以生成脚本为准。
-- `review/`：公开审核摘要、浏览器验收 JSON 与真实截图。9 份模块审查和整站会话保留在本地，由 `.gitignore` 排除。
-- `review/叙事调整说明.md`：本轮开场与 m2–m9 文字引导的改动范围、保留项和验收记录。
-
-## 验收与边界
-
-2026-11-11 完成浏览器验收：1893、1440、1280、390px × 9 模块无整页横向溢出，运行期 JavaScript 错误为 0。1893px 下主阅读容器约 1216px，正文 17px，交互解释 16px，移动端正文 16px。实际检查导航、PPT 面板、原图放大、脱稿、23 道测验错答与重答、进度刷新保存及导入导出。本轮叙事重写后另在 1256px 检查 m1/m2 的导语、目标回看、测验错答与重答，在 390px 检查表格滑动提示、键盘聚焦和文档放大。
-
-生成流程已重跑：`python maintenance/build_content.py` 输出 9 个模块，`node --check assets/course/course.js` 与 `node --check assets/course/modules.js` 均通过；测验仍为 23 题，正确项的显示位置为 8/8/7，原选项索引和 localStorage 键未改。
-
-9 个模块均按“承接上一模块—说明本节看什么—读图/读表—回到问题”的顺序补充了正文引导，技术讲解与原有图表、交互均保留。
-
-脱稿功能随后按实际使用反馈改为独立演练面板，单独完成了四种宽度、PPT 切换与放大、提示展开、记录同步和刷新保存的浏览器检查，见 `review/browser-rehearsal.json`。
-
-移动端使用 390×844 模拟视口；未做真机、Safari、Firefox 或完整读屏验收。打印入口保留，打印排版未专项验收。未测试模型推理，教学交互结果不能作为复现实验结果。
+- `maintenance/prepare_v4_assets.py`：从原始实验目录抽取并脱敏全部 8 页实验数据与裁片，生成 `assets/course/experiment-data.js`、`assets/experiment/`、`assets/slides-is/` 及补充论文原表。
+- `maintenance/build_content.py`（依赖 `build_v4_helpers.py`、`build_v4_m1_m4.py`、`build_v4_m5_m8.py`、`build_v4_m9_m10.py`、`build_v4_m11_m12.py` 与 `base-modules.json`）：运行 `python maintenance/build_content.py` 一键重建 `assets/course/modules.js` 及 `maintenance/review/m1.md–m12.md`。
+- `assets/course/widgets-v4.js`、`assets/course/widgets-v4-part2.js`、`assets/course/course.js`、`assets/course/course.css`：前端交互与响应式样式。
 
 ## 发布
 
-本课程独立仓库为 [imYuu-dev/paddleocr-vl-study](https://github.com/imYuu-dev/paddleocr-vl-study)。GitHub Pages 使用 `main` 分支根目录，`.nojekyll` 让静态文件直接发布。部署时不上传实验环境、模型权重或其他课程资料。
+GitHub Pages 直接从 `main` 分支根目录发布（`.nojekyll`）。仓库仅含公开论文页面与脱敏实测产物，不提交大型模型权重、实验环境、内网地址或内部业务数据。

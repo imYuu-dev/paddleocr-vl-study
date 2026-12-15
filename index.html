@@ -3,18 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="沿一页文档理解 PaddleOCR-VL：从研究问题、区域定位和阅读顺序，到视觉语言识别、训练与实验。对应 14 页课堂汇报，支持离线学习。">
-  <title>PaddleOCR-VL · 论文学习课程 V3.1</title>
+  <meta name="description" content="PaddleOCR-VL 完整学习课程 V4：从工业 OCR 与论文原理精读，到实验室 RTX 3090 真机复现、PP-OCRv5 同页对照、错误溯源与课堂答辩演练。">
+  <title>PaddleOCR-VL · 论文与实验学习课程 V4</title>
   <link rel="icon" href="assets/course/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/course/course.css?v=3.1">
-  <script defer src="assets/course/modules.js?v=3.1"></script>
-  <script defer src="assets/course/course.js?v=3.1"></script>
+  <link rel="stylesheet" href="assets/course/course.css?v=4.0">
+  <script defer src="assets/course/experiment-data.js?v=4.0"></script>
+  <script defer src="assets/course/modules.js?v=4.0"></script>
+  <script defer src="assets/course/widgets-v4.js?v=4.0"></script>
+  <script defer src="assets/course/widgets-v4-part2.js?v=4.0"></script>
+  <script defer src="assets/course/course.js?v=4.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar">
-  <a class="brand" href="#m1"><span class="brand-mark">P</span><span>PaddleOCR-VL<small>论文学习课程 / V3.1</small></span></a>
+  <a class="brand" href="#m1"><span class="brand-mark">P</span><span>PaddleOCR-VL<small>论文精读与实验复现 / V4</small></span></a>
   <div class="top-actions">
+    <div class="deck-switch" role="group" aria-label="切换对照 PPT 版本">
+      <button type="button" data-deck="is" aria-pressed="true">智能信息系统 16页</button>
+      <button type="button" data-deck="ml" aria-pressed="false">机器学习 14页</button>
+    </div>
     <button class="quiet-button mobile-menu" id="navToggle" aria-expanded="false" aria-controls="sidebar">学习目录</button>
     <button class="quiet-button" id="rehearsalToggle" aria-haspopup="dialog" aria-controls="rehearsalModal">脱稿演练</button>
     <button class="quiet-button" id="referenceToggle" aria-expanded="true" aria-controls="reference">PPT 参考 <span aria-hidden="true">◧</span></button>
@@ -22,6 +29,7 @@
   </div>
   <div class="study-tools" id="studyTools" hidden>
     <button class="mobile-rehearsal" data-rehearse aria-haspopup="dialog" aria-controls="rehearsalModal">进入脱稿演练</button>
+    <button class="mobile-deck-toggle" id="mobileDeckToggle">切换课程 PPT 版本</button>
     <button id="exportProgress">导出进度与练习</button>
     <label for="importProgress">导入原有进度</label><input type="file" id="importProgress" accept="application/json,.json" hidden>
     <button id="printCourse">打印当前模块</button>
@@ -29,27 +37,35 @@
   </div>
 </header>
 <section class="hero">
-  <div><div class="eyebrow">机器学习方法 · CVPR 2026</div><h1>从一页文档，读懂一套模型</h1><p>一页论文里有公式、表格和双栏正文。跟着同一页看 PaddleOCR-VL 怎样找区域、排顺序、读内容，再用一张陌生页面试一遍。</p><div class="hero-meta"><span>9 个模块</span><span>14 页 PPT 对照</span><span>可离线学习</span></div></div>
-  <div class="hero-route" aria-label="课程路径"><span>页面与任务</span><i>→</i><span>结构与内容</span><i>→</i><span>实验与判断</span></div>
+  <div>
+    <div class="eyebrow">智能信息系统（16 页新版） · 兼容机器学习方法（14 页旧版） · CVPR 2026</div>
+    <h1>从读懂一篇论文，到亲手跑通并解剖一套系统</h1>
+    <p>第一篇沿着同一页文档彻底搞懂 PaddleOCR-VL 的问题、方法与实验；第二篇用实验室 RTX 3090 真实运行记录，带你配环境、点真实区域框、对照普通 OCR、解剖真实错例并练熟答辩。</p>
+    <div class="hero-meta"><span>12 个模块（论文 8 + 实验 4）</span><span>双课程 PPT 切换对照</span><span>RTX 3090 真实产物</span><span>可离线学习</span></div>
+  </div>
+  <div class="hero-route" aria-label="课程两阶段路径"><span>第一篇 · 理解论文（M1–M8）</span><i>↓</i><span>第二篇 · 亲手验证（M9–M12）</span><i>↓</i><span>脱稿演练与最终挑战</span></div>
+</section>
+<section class="sprint-wrap" aria-label="汇报前快速学习路线">
+  <div class="sprint-bar" id="sprintBar"></div>
 </section>
 <div class="layout" id="layout">
   <aside class="sidebar" id="sidebar" aria-label="学习目录">
     <div class="sidebar-top"><b>学习路线</b><button class="quiet-button mobile-menu" id="navClose" aria-label="关闭目录">×</button></div>
-    <div class="progress-label"><span id="progressText">0 / 9 已完成</span><span id="progressPercent">0%</span></div>
-    <div class="progress-track" role="progressbar" aria-label="模块完成进度" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><div id="progressFill"></div></div>
+    <div class="progress-label"><span id="progressText">0 / 12 已完成</span><span id="progressPercent">0%</span></div>
+    <div class="progress-track" role="progressbar" aria-label="模块完成进度" aria-valuemin="0" aria-valuemax="12" aria-valuenow="0"><div id="progressFill"></div></div>
     <nav id="sideNav"></nav>
-    <a class="challenge-entry" href="#challenge">最终挑战</a>
-    <p class="side-note">每节学完，试着画出这一步收到什么，又把什么交给下一步。</p>
-    <a class="sources-shortcut" href="#sources">论文与来源说明 ↗</a>
+    <a class="challenge-entry" href="#challenge">最终挑战（8 题）</a>
+    <p class="side-note">每节学完，试着脱离网页讲清“收到什么、做了什么、交出什么”。</p>
+    <a class="sources-shortcut" href="#sources">论文、实验与来源说明 ↗</a>
   </aside>
   <main class="main" id="main" tabindex="-1"></main>
   <aside class="reference" id="reference" aria-label="当前模块 PPT 参考"></aside>
 </div>
 <div class="drawer-shade" id="drawerShade" hidden></div>
 <section class="sources" id="sources">
-  <h2>论文、代码与评测资料</h2>
-  <p>架构与实验请对照 CVPR 正文和补充材料。运行模型时查官方配置，计算指标时查评测代码。原图直接从论文裁出，演示中的分数和输出是手工编写的示例。</p>
-  <div class="source-legend"><span class="tag fact">论文事实</span><span class="tag implementation">官方实现</span><span class="tag teaching">教学简化</span><span class="tag analysis">分析判断</span></div>
+  <h2>论文、代码与本次 RTX 3090 实验资料</h2>
+  <p>论文架构与指标以 CVPR 2026 正文和补充材料为准；第二篇（M9–M12）全部数据、框图与输出文本均直接取自 2026-12-14 实验室 RTX 3090 真实运行产物（已脱敏，不含内网地址、用户名或内部业务数据），局部裁图由原图按输出坐标确定性裁出。</p>
+  <div class="source-legend"><span class="tag fact">论文事实</span><span class="tag real-exp">RTX 3090 实测</span><span class="tag implementation">官方实现</span><span class="tag teaching">教学简化</span><span class="tag analysis">分析判断</span></div>
   <div class="source-links">
     <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Cui_Boosting_Document_Parsing_Efficiency_and_Performance_with_Coarse-to-Fine_Visual_Processing_CVPR_2026_paper.pdf" target="_blank" rel="noopener">CVPR 2026 正文 ↗</a>
     <a href="https://openaccess.thecvf.com/content/CVPR2026/supplemental/Cui_Boosting_Document_Parsing_CVPR_2026_supplemental.pdf" target="_blank" rel="noopener">补充材料 ↗</a>
@@ -58,9 +74,9 @@
     <a href="https://huggingface.co/PaddlePaddle/PP-DocLayoutV2" target="_blank" rel="noopener">布局组件 ↗</a>
     <a href="https://github.com/opendatalab/OmniDocBench/tree/v1_5" target="_blank" rel="noopener">OmniDocBench v1.5 ↗</a>
   </div>
-  <p class="muted">课程正文、图表、PPT 和练习可离线使用。学习记录保存在当前浏览器。换浏览器或访问地址前，可以从“学习工具”导出记录，再在新页面导入。</p>
+  <p class="muted">学习记录沿用原存储键 <code>paddleocr-vl-study-progress-v2</code>，V3.1 已有完成进度、笔记与测验记录自动保留；换设备前可从“学习工具”导出 JSON 备份。</p>
 </section>
-<footer>PaddleOCR-VL · 学网页里的方法，讲 PPT 上的主线</footer>
+<footer>PaddleOCR-VL V4 · 论文理解 × 真实复现 × 课堂演练</footer>
 <dialog id="imageModal" aria-labelledby="modalCaption"><div class="modal-toolbar"><span id="modalCaption"></span><div><button id="zoomOut" aria-label="缩小原图">−</button><span id="zoomLevel">100%</span><button id="zoomIn" aria-label="放大原图">＋</button><button id="modalClose" aria-label="关闭原图">关闭 ×</button></div></div><div class="modal-canvas" id="modalCanvas"><img id="modalImg" alt=""></div></dialog>
 <dialog id="rehearsalModal" aria-labelledby="rehearsalTitle"><div id="rehearsalContent"></div></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

@@ -2,39 +2,40 @@ const modules = [
   {
     "id": "m1",
     "num": "01",
-    "title": "一页论文，怎样变成可继续使用的内容",
-    "ppt": "P02（P01 为封面）",
+    "title": "从工业喷码到整页文档：为什么认出字还远远不够？",
+    "ppt": "新版 P01–P03（旧版 P01–P02）",
     "duration": "约 10 分钟",
     "slides": [
       1,
-      2
+      2,
+      3
     ],
-    "lead": "读一页论文时，我们会看标题、分栏和表头。程序也需要这些线索，才知道读出来的字和数字该放在哪里。",
-    "goal": "能沿一页论文说明文档解析要恢复哪些内容与关系，并解释三类做法各自把计算放在哪里、要付出什么代价。",
+    "lead": "平时做产线喷码识别，难点是把一行字符找准、认清；可一旦面对一整页包含双栏正文、公式和跨栏表格的文档，计算机还要把版面结构和阅读顺序一起找回来。",
+    "goal": "能用自己的研究背景自然引出整页文档解析，讲清文档解析在智能信息系统（知识库、RAG）中的位置，以及三条旧路线的瓶颈。",
     "sections": [
       {
-        "title": "一页论文，人怎样读，程序收到什么",
-        "body": "<p>翻到一页论文，你大概会先看标题。正文分成两栏时，通常读完左栏才转到右栏。碰到表格，你会沿行找方法，沿列找指标，这样才知道某个分数是谁的。公式也一样，写在右上角的小字和写在下一行的字，意思可能完全不同。</p><p>如果要用程序批量整理几十篇论文，做一张方法与分数的对照表，程序也得知道每个数属于哪一行、哪一列。它还要知道哪里是段落、哪里是公式，以及读完一块之后接哪一块。字都读对了，分数挂错了方法，对照表照样会错。</p><p>这篇论文从页面图像开始。扫描、拍照或把 PDF 页面渲染成图片，都能得到这样的输入。有些 PDF 带可选中的文字。即使有字符和位置，也需要确认段落、表格单元格和阅读顺序是否已被正确记录。</p><p>看下面这张教学页。先从标题往下找左右栏，注意公式放在哪栏，表格和图注又分别跟着什么。</p><div class=\"evidence-note\"><span>教学简化</span>这张页面、区域框和识别示例都由课程手工制作。</div><div data-widget=\"document\" data-stage=\"0\"></div><p>在这页上，可以从跨栏标题读到左栏的正文、公式和表格，再转向右栏的正文、图表和图注。点“只有文字”和“结构化结果”做个对照。比如表格里的 90，保留行列关系后才知道它是 Region model 的分数。</p>"
+        "title": "先聊背景：我在做什么，为什么选这篇论文？",
+        "body": "<p>我的日常研究集中在计算机视觉和 OCR（光学字符识别，也就是让计算机从图片里认字）。目前参与工业喷码检测项目，主要负责把包装或工件上的喷码位置框出来，再把里面的字符认清楚。</p><p>工业喷码看着只有一行字，但真实产线里背景反光、表面粗糙纹理、点阵断墨和轻微模糊都会让字很难辨认。顺着这个问题往前多走一步：如果输入不再是一行喷码，而是一整页密密麻麻的学术论文、财务报表或档案扫描件，计算机该怎么读懂？</p><p>这正好连上了《智能信息系统》的核心场景。企业建内部知识库、给档案做数字化，或者搭大模型问答系统时，最常用的技术叫 <b>RAG（检索增强生成）</b>——通俗说，就是先去文档库里把相关段落查出来，再交给大模型照着原文回答问题，防止大模型瞎编。可绝大多数专业资料都是 PDF 或扫描件，如果最前面这步文档解析把表格拆碎了、把双栏拼乱了，后面检索再准也会答非所问。</p><div class=\"evidence-note\"><span>研究背景衔接</span>此处仅以公开任务原理说明工业文字检测与文档解析的联系，不涉及任何工业项目内部数据。</div>"
       },
       {
-        "title": "把内容和关系一起保存",
-        "body": "<p>把页面转为能检索、对照和重建的资料，就是这里说的文档解析。内容包括文字、公式和表格里的值。结构记录区域的类别和边界，也记录行列、公式上下标和阅读顺序。整理这页表格时，分数和它所在的单元格都要保留。</p><p>保存格式可以不同。Markdown 用简短标记组织标题、段落、列表和表格，适合人读和继续编辑；JSON 用字段与列表保存程序要用的数据，适合检索、对照和入库。两种文件都需要可靠的内容与结构，差别主要在表达方式。</p><p>补充材料给出真实文档的解析案例。先看左侧原页，再看右侧 Markdown：标题、段落、表格和公式在输出里各自落在什么位置。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-s5.png\" data-caption=\"补充材料 Figure S5 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Figure S5\"><img src=\"assets/paper/figure-s5.png\" alt=\"补充材料 Figure S5\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure S5</b>　补充材料展示了书籍、教材与学术论文的布局和 Markdown 输出。先看原页与解析结果如何对应。</figcaption></figure><p>这项任务做到能用的公式和表格就完成了。要判断表格能否支持论文结论，还要读作者的实验设置。</p>"
+        "title": "一页论文，人眼怎么读，程序又收到了什么？",
+        "body": "<p>翻到一页学术论文，人眼几乎不用思考就能分清：最上面是标题，下面分成左右两栏（先读完左栏再看右栏），表格要顺着行头和列头对齐数字，公式里右上角的小字和右下角的下标意思完全不同。</p><p>但计算机拿到一页 PDF 渲染图或扫描件时，看到的只是一张纯像素图片。即使普通 OCR 把每个字都认对了，如果不知道哪个数属于哪一行、左右两栏谁先谁后，这页内容还是没法直接导入知识库。</p><p>看下面这张教学页，切换“只有文字”和“结构化结果”感受一下差别：比如表格里的 90，只有保住了行列结构，程序才知道它是 Region model 的得分。</p><div class=\"evidence-note\"><span>教学简化</span>这张合成页面、区域框和识别示例为教学手工制作；后面第二篇 M10–M11 会用实验室 RTX 3090 跑出的真实文档对照。</div><div data-widget=\"document\" data-stage=\"0\"></div>"
       },
       {
-        "title": "三条路线：把计算放在不同位置",
-        "body": "<p>OCR 从图像里读出文字。要把整页恢复成有结构的文档，还要安排布局、排序和其他内容识别。Pipeline 是把多步串起来的流程。VLM 是视觉语言模型，收到图像和文字指令后能生成文字或带结构的内容。读下表时，留意三种做法分别把这些活交给谁。</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>方法</th><th>处理方式</th><th>论文讨论的困难</th></tr></thead><tbody><tr><td>传统 Pipeline</td><td>布局检测后，分别调用文字、表格、公式等专用模型，再组合结果。</td><td>模块多，前面的漏检或错裁会传到后面。</td></tr><tr><td>通用 VLM</td><td>让视觉语言模型读取整页并生成输出。</td><td>高分辨率输入成本高；复杂页面可能编出原图没有的内容，或识别错误、顺序混乱。</td></tr><tr><td>专用文档 VLM</td><td>为文档任务设计整页生成或先定位再识别的流程。</td><td>整页输出很长时，生成难度与开销增加；让模型直接生成元素坐标时，在密集页面可能把框的位置写偏。</td></tr></tbody></table></div><p>这些做法也能组合。传统 Pipeline 可以先做版面分析再裁图，专用 VLM 也可以作为 Pipeline 的一个环节。论文在正文 §1–2 用代表方法说明各自的困难。</p>"
+        "title": "把内容和关系一起存下来，才叫文档解析",
+        "body": "<p><b>文档解析（Document Parsing）</b>要同时交出三样东西：① 读出每个字和符号；② 分清每块是什么元素（正文、标题、表格、公式、图表）；③ 恢复正确的阅读顺序。</p><p>最终一般保存成两种格式：<b>Markdown</b> 靠简洁符号排版，人看着舒服，也方便大模型按章节切块；<b>JSON</b> 把每块的坐标、类别、顺序和内容装进结构化字段里，方便程序检索和原图溯源高亮。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-s5.png\" data-caption=\"补充材料 Figure S5 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Figure S5\"><img src=\"assets/paper/figure-s5.png\" alt=\"补充材料 Figure S5\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure S5</b>　补充材料给出的真实书籍、教材与论文解析案例：左边是原页和框线，右边是恢复后的 Markdown。</figcaption></figure><div class=\"exp-jump\"><b>实证联动：</b>想知道真实 25 行跨栏大表在普通 OCR 下会碎成什么样？ <a href=\"#m11\">去 M11 看普通 PP-OCRv5 与 PaddleOCR-VL 的真实同页对照 →</a></div>"
       },
       {
-        "title": "问题收窄：精细识别的计算该用在哪里？",
-        "body": "<p>小字、密集公式和表格线都需要足够清楚的图像。一页文档里同时有页边、空白和不需要转录的装饰；如果整页都按最高清晰度处理，大量计算会花在与任务无关的地方。</p><p>作者尝试先找出哪些区域需要读，再对这些区域做精细识别。论文把这种做法叫 Coarse-to-Fine，也就是先粗后细。这样安排能省多少计算，得先看页面上有多少区域需要仔细处理。</p>"
+        "title": "过去的三条老路，各自卡在了哪里？",
+        "body": "<p>论文把过去的做法分成三类，各有各的难处（Pipeline 指把多个小模型串成流水线；VLM 指视觉语言模型，既能看图又能按指令生成文本）：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>路线</th><th>怎么干活</th><th>论文指出的主要痛点</th></tr></thead><tbody><tr><td>传统多模块串联</td><td>先检测版面，再分别调文字、表格、公式等独立小模型，最后硬拼。</td><td>环节太多，前面漏框或裁歪，误差会一路传到最后。</td></tr><tr><td>通用视觉大模型</td><td>把整页高清图直接喂给 GPT-4o / Qwen-VL 这类大模型一次读完。</td><td>高分辨率下视觉计算开销很大；密集页容易乱序或凭空编字（幻觉）。</td></tr><tr><td>专用文档 VLM</td><td>专门为文档训练的模型，有的整页生成，有的让大模型直接吐框坐标。</td><td>整页输出太长会变慢；让语言模型直接写坐标，密集页容易把框写偏。</td></tr></tbody></table></div><p>于是论文把问题收窄成一个很实在的工程抉择：能不能<b>先用轻量模型把真正有内容的区域找出来，再把精细识别算力集中花在这些有效区域上</b>？这就是标题里的 <b>Coarse-to-Fine（由粗到细）</b>。</p>"
       }
     ],
     "example": "",
-    "takeaway": "文档解析既要读对字，也要保留版面关系。表格里的分数放错了行，字再准也没法拿去比较。",
-    "talk": "P02 先从那页合成文档讲起：人读时用了哪些版面线索，程序缺的又是哪些记录。再用 Figure S5 对照真实解析结果，最后把三类路线说成对同一成本问题的不同回答，落到 Coarse-to-Fine。",
-    "bridge": "一页里有多少地方需要精细识别？先看作者的面积统计。",
-    "facts": "正文 §1–2：任务定义、三类方法及其限制；补充材料 Figure S5：真实解析案例",
-    "analysis": "教学图和交互均有单独标记。示例输出未经模型运行；对方法边界的推断不作为论文实测结论。",
+    "takeaway": "传统 OCR 重点在“把字认对”，文档解析还要保住元素类型、表格/公式结构和双栏阅读顺序，它是智能信息系统知识库与 RAG 的上游入口。",
+    "talk": "新版 P02 先用 1 分钟从自己做的工业喷码检测讲起，自然过渡到整页文档和 RAG 知识库入口；P03 指着真实双栏页的 1–4 号框讲清三项输出与三条老路卡点，引出“先粗后细”的思路。",
+    "bridge": "既然想“先找有效区域、再精细识别”，那真实文档页面里到底有多少空白冗余？分辨率一高为什么算力会吃不消？下一页直接看数据。",
+    "facts": "CVPR 2026 正文 §1–2：文档解析定义、RAG/语料动机与三类路线瓶颈；补充材料 Figure S5：真实学术文档解析案例",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
     "quiz": [
       {
         "q": "一页论文中的文字都识别正确，但表格行列关系丢失、左右栏顺序混乱。最准确的判断是什么？",
@@ -97,7 +98,7 @@ const modules = [
         ]
       }
     ],
-    "practice": "不看提示，用这页文档说明：程序要保存哪些内容与关系；为什么只做文字识别不够；三类路线各自把计算放在哪里。",
+    "practice": "不看提示，用 60 秒向没接触过 OCR 的同学讲清：你目前做什么方向？为什么普通 OCR 解决不了整页论文？文档解析对知识库/RAG 有什么用？",
     "slidesData": [
       {
         "n": 1,
@@ -108,54 +109,77 @@ const modules = [
         "img": "assets/slides/p02.jpg"
       }
     ],
-    "refs": [
-      "正文 §1–2：任务定义、三类方法及其限制",
-      "补充材料 Figure S5：真实解析案例"
+    "part": "第一篇 · 理解论文",
+    "shortTitle": "从工业 OCR 到文档解析",
+    "pptIs": "P01–P03",
+    "pptMl": "P01–P02",
+    "slidesIs": [
+      {
+        "n": 1,
+        "img": "assets/slides-is/p01.jpg"
+      },
+      {
+        "n": 2,
+        "img": "assets/slides-is/p02.jpg"
+      },
+      {
+        "n": 3,
+        "img": "assets/slides-is/p03.jpg"
+      }
     ],
-    "shortTitle": "一页论文的任务",
+    "slidesMl": [
+      {
+        "n": 1,
+        "img": "assets/slides/p01.jpg"
+      },
+      {
+        "n": 2,
+        "img": "assets/slides/p02.jpg"
+      }
+    ],
+    "refs": [
+      "CVPR 2026 正文 §1–2：文档解析定义、RAG/语料动机与三类路线瓶颈",
+      "补充材料 Figure S5：真实学术文档解析案例"
+    ],
     "rehearsalRubric": [
-      "能从同一个数值归错表格行的例子讲出需求。",
-      "能区分页面图像、已识别的字符和结构化输出。",
-      "能解释 OCR 之后还缺哪条结构关系。",
-      "能用双栏或公式解释一种可能的错误。",
-      "能说清输出表格无法替代对论文结论的判断。"
+      "能从自己的工业喷码 OCR 背景自然过渡到整页文档解析（不涉密）。",
+      "能用大白话说清 RAG 为什么依赖准确的结构化文档解析。",
+      "能用双栏或表格举例，说明为什么只把字认对还不够。",
+      "能区分 Markdown（人读/切块）和 JSON（程序索引/坐标溯源）的用途。",
+      "能概括传统串联、通用大模型、专用文档模型各自卡在哪里。"
     ]
   },
   {
     "id": "m2",
     "num": "02",
-    "title": "为什么先找区域，能为精细识别腾出计算？",
-    "ppt": "P03",
-    "duration": "约 8 分钟",
+    "title": "分辨率的两难：为什么整页高清很贵，直接缩小又不行？",
+    "ppt": "新版 P04（旧版 P03）",
+    "duration": "约 9 分钟",
     "slides": [
-      3
+      4
     ],
-    "lead": "把整页放大，小字更清楚，空白也会一起变大。我们先看作者量过的面积，再看模型要处理多少图像块。",
-    "goal": "能区分面积、视觉 Token 和计算开销，说明 Coarse-to-Fine 的动机及成立条件。",
+    "lead": "把一整页高清图塞进大模型，空白页边也会跟着吃算力；可如果整页缩小省算力，小号脚注和公式下标又会糊成一团。这里把面积、小块、视觉 Token 和真实耗时的关系一次讲透。",
+    "goal": "能用九类文档有效面积说明冗余分布，并且准确区分“页面面积、图像小块、视觉 Token 与实际推理耗时”四个概念，不把 42.5% 有效面积直接等同于浪费 57.5% 算力。",
     "sections": [
       {
-        "title": "先看论文的观察：有效区域分布不均",
-        "body": "<p>Figure 2 左边标出一页中哪些地方需要读。先把目光移到中间，比较 PPT 和报纸中的比例，再看右边两条路径把哪些图像送入识别模型。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-2.png\" data-caption=\"正文 Figure 2 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Figure 2\"><img src=\"assets/paper/figure-2.png\" alt=\"正文 Figure 2\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 2</b>　先看左侧页面，再看中间各类文档的面积比例，最后看右侧两条处理路径。</figcaption></figure><p>“有效视觉区域”指当前解析任务需要读取的内容所在范围。论文正文说明，PPT 的有效面积约占 39%，报纸约占 60%。即使是内容更密的报纸，仍有约四成面积无需按同样方式精细识别。这项统计为先筛选区域提供了动机。</p><p>图中把有效与冗余部分画成两种颜色。这里采用正文的面积解释：<strong>39.3% 是示例类别的有效面积比例，不能直接当成节省 60.7% 推理时间的测量。</strong>有效区域也由解析任务决定，例如图表中的数据需要识别时，图表就是有效内容。</p>"
+        "title": "论文量过九类文档：有效内容平均还不到一半面积",
+        "body": "<p>看 Figure 2：左边是一页真实 PPT，粉色盖住的文字区只占整页面积的 <b>39.3%</b>；中间对比了九类常见文档的有效面积比例；右边对比了“整页硬塞”和“先框再读”两条路。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-2.png\" data-caption=\"正文 Figure 2 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Figure 2\"><img src=\"assets/paper/figure-2.png\" alt=\"正文 Figure 2\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 2</b>　左：PPT 有效区域占比 39.3%；中：9 类文档有效面积统计（均值 42.5%）；右：整页编码 vs 先框有效区域。</figcaption></figure><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>文档类型（Fig. 2b）</th><th>有效区域面积</th><th>空白与冗余占比</th><th>直观特点</th></tr></thead><tbody><tr><td>杂志（Magazine）</td><td>32.0%</td><td>68.0%</td><td>九类最低，大量插图留白与装饰排版</td></tr><tr><td>彩色教材（Colorful Textbook）</td><td>33.5%</td><td>66.5%</td><td>配图、边距和版式留白多</td></tr><tr><td>书籍（Book）</td><td>38.4%</td><td>61.6%</td><td>页眉页脚与宽页边距占去大半</td></tr><tr><td>演示文稿（PPT2PDF）</td><td>39.3%</td><td>60.7%</td><td>大段留白，论文正文重点举的例子</td></tr><tr><td>试卷 / 研究报告</td><td>41.2% / 41.4%</td><td>58.8% / 58.6%</td><td>留出答题空隙或大块图白</td></tr><tr><td>学术论文（Academic）</td><td>45.1%</td><td>54.9%</td><td>双栏较紧凑，但仍有一半多面积非正文</td></tr><tr><td>笔记（Note）</td><td>51.1%</td><td>48.9%</td><td>手写或满页记录占比偏高</td></tr><tr><td>报纸（Newspaper）</td><td>60.3%</td><td>39.7%</td><td>九类最密，依然有近四成面积无需精读</td></tr></tbody></table></div><p>九类文档算术均值只有 <b>42.48%</b>，没有一类超过三分之二。这里要特别注意一个口径细节：论文正文和图注按<b>页面面积比例</b>统计，但图 2(b) 标题字面写成了 Vision Tokens。课堂上要按正文“有效区域占页面面积”来讲，避免被老师揪口径。</p>"
       },
       {
-        "title": "空白为什么也会占计算：从图像块到视觉 Token",
-        "body": "<p>模型收到的是像素。为了让网络处理图像，可以先把图像切成小块，把每块变成一串数字，也就是向量。视觉 Token 是模型用来处理图像的表示单位。下面先按一块对应一个 Token 来画。图块即使都是空白，只要留在输入里，也占一个位置。</p><div data-widget=\"tokens\"></div><p>上图只演示输入面积与图像块数量的关系。真实模型还会缩放、合并表示并受预算限制，实际 Token 数要看预处理结果。</p><details class=\"optional-detail\"><summary>进阶：哪些量会随分辨率增长？</summary><p>固定图像块大小时，宽高各放大 2 倍，面积与块数约变为 4 倍。如果一层要让每个 Token 都参考其他所有 Token，就需要计算两两关系：Token 数变为 4 倍，关系数量约变为 4×4＝16 倍。这说明整页提高分辨率可能迅速增加计算。真实耗时还包含解码与调度，不能照这个倍数直接换算。</p></details>"
+        "title": "大白话拆解：像素 → 小块（Patch）→ 视觉 Token → 计算成本",
+        "body": "<p>大模型没法直接看整张照片，它看图要走三步：① 先把图片切成整齐的小方块（叫做 <b>patch</b>）；② 把每个小方块压成一串数字向量，再经过压缩或合并，变成模型里真正参与计算的<b>视觉 Token</b>（就像文字大模型里的一个个“词元”）；③ 让这些视觉 Token 彼此交流提取特征。</p><div data-widget=\"tokens\"></div><p><b>关键纠偏（上台防被问倒）：</b></p><p>1. <b>Patch 不一定和最终视觉 Token 一一对应</b>：很多视觉编码器还会把相邻的 2×2 个 patch 合并成一个视觉 Token，同时受输入像素预算上限控制，所以不能简单拿面积直接除以固定块大小。</p><p>2. <b>有效面积 42.5% ≠ 浪费了 57.5% 算力</b>：面积空白多，只是说明整页高清输入会夹带大量无用背景 Token；但实际推理耗时还包括第一阶段布局检测、裁图调度，以及语言模型一个字一个字往外吐（自回归解码）的时间。</p><p>3. <b>标准自注意力的 O(n²) 不等于整套系统耗时规律</b>：如果只看视觉编码器内部两两比对，Token 数翻倍确实会让注意力计算变 4 倍；但到整条 Pipeline 上，我们后面 <a href='#m11'>M11 实测</a>会亲眼看到，长表格的语言解码耗时甚至比视觉编码更占大头。</p><div class=\"evidence-note\"><span>同步修正提醒（对应新版 P04）</span>PPT P04 标题为了简短写成了“浪费过半算力”，上台口播时请主动补一句：“准确说是过半页面面积是空白冗余，整页高清会让大量视觉 Token 花在空白上，不能直接换算成节省一半推理时间。”</div>"
       },
       {
-        "title": "粗阶段找范围，细阶段保留内容细节",
-        "body": "<p>整页缩得太小，公式下标可能先看不清。整页保留高分辨率，识别器又得处理空白。作者让布局模块先从整页找到有效区域，给出位置、类别和阅读顺序。系统拿着框回到原图裁剪，再把裁图交给识别模型。这样，像下标这样的细节能留在裁图里，页边空白则不用跟着送入识别器。</p><div data-widget=\"pipeline\" data-selected=\"0\"></div><p>这样做同时缩短了单个识别任务需要生成的内容。多个区域可以组织成批量输入，但并行程度和收益取决于后端、区域数量及显存，不是裁图后自然得到的固定加速。</p>"
-      },
-      {
-        "title": "这项选择也带来一个必须检查的前提",
-        "body": "<p>如果第一阶段漏掉表格，表格图像就不会进入后续识别。裁剪若切掉公式下标，后面的模型拿到的信息也已经不完整。因此目标是减少无关输入，同时尽可能找全、裁准有效内容。接下来把整套流程接起来，看看这些信息如何传递。</p><div class=\"evidence-note\"><span>分析判断</span>漏检与错裁的风险由架构推得；论文没有逐项给出这些错误造成的损失比例。</div>"
+        "title": "所以怎么解决？粗阶段框范围，细阶段保细节",
+        "body": "<p>如果为了省计算把整页强行缩成小图，公式里的 <code>x_{l+1}</code> 和小号脚注会先糊掉；如果整页保持超高分辨率，空白又跟着膨胀。作者的解法很朴素：先用轻量的布局模块在常规分辨率下扫一眼整页，框出有内容的块；再拿着框回原图把那几块高清裁下来，单独送给识别模型。</p><div data-widget=\"pipeline\" data-selected=\"0\"></div><p>当然，这条路也有硬前提：<b>第一阶段必须找全、裁准</b>。如果第一步把表格漏框了，或者把公式下标切掉半边，后面识别模型再强也没法凭空变出没看见的内容。</p>"
       }
     ],
     "example": "",
-    "takeaway": "先定位的价值来自信息分布不均；它能否有效，取决于筛选后保留的内容与结构。",
-    "talk": "P03 沿 Figure 2 先交代面积观察，再解释整页缩小与高分辨率输入的矛盾。不要把有效面积比例直接换算成 Token 节省率或速度提升。",
-    "bridge": "框找到了，表格还没读出来。下一节跟着它走到整页输出。",
-    "facts": "正文 Figure 2、§1、§3.1：区域冗余与两阶段动机；图像块演示：教学简化，不代表模型实测",
-    "analysis": "教学图和交互均有单独标记。示例输出未经模型运行；对方法边界的推断不作为论文实测结论。",
+    "takeaway": "有效区域平均只占页面面积 42.5%，先定位再细读能把高分辨率预算集中在有字有表的区域；但面积比例、视觉 Token 和最终耗时是三层不同的量，不能直接画等号。",
+    "talk": "新版 P04 先指左侧 39.3% PPT 图和右侧三组数字讲清“内容不到一半”，再用“切小块看图”解释视觉 Token，最后落到“整页高清太贵、直接缩小会糊”，务必主动说明面积冗余不直接等于节省同样比例的时间。",
+    "bridge": "想清楚为什么要分两步后，下一节沿着论文总架构图走完整条数据流，把每个模块的名字和职责一次对上号。",
+    "facts": "CVPR 2026 正文 §1, Fig. 2(a)(b)：9 类文档有效面积统计；V4 实证联动：M11 真实 RTX 3090 耗时拆解",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
     "quiz": [
       {
         "q": "Figure 2 中 PPT 约 39.3% 的含义是什么？",
@@ -218,65 +242,72 @@ const modules = [
         ]
       }
     ],
-    "practice": "解释为什么“有效面积只有 39.3%”不能推出“速度必然提高 60.7%”。用一句具体的漏检例子补充方法前提。",
+    "practice": "不看页面，用大白话回答老师的追问：“PPT 上说九类文档有效面积均值 42.5%，这能说明原方案浪费了 57.5% 的推理时间吗？为什么？”",
     "slidesData": [
       {
         "n": 3,
         "img": "assets/slides/p03.jpg"
       }
     ],
-    "refs": [
-      "正文 Figure 2、§1、§3.1：区域冗余与两阶段动机",
-      "图像块演示：教学简化，不代表模型实测"
+    "part": "第一篇 · 理解论文",
+    "shortTitle": "先找区域的动机",
+    "pptIs": "P04",
+    "pptMl": "P03",
+    "slidesIs": [
+      {
+        "n": 4,
+        "img": "assets/slides-is/p04.jpg"
+      }
     ],
-    "shortTitle": "先定位的动机",
+    "slidesMl": [
+      {
+        "n": 3,
+        "img": "assets/slides/p03.jpg"
+      }
+    ],
+    "refs": [
+      "CVPR 2026 正文 §1, Fig. 2(a)(b)：9 类文档有效面积统计",
+      "V4 实证联动：M11 真实 RTX 3090 耗时拆解"
+    ],
     "rehearsalRubric": [
-      "能说出为什么小字需要足够清楚的输入。",
-      "能解释什么是视觉 Token，并用网格变化举例。",
-      "能交代区域筛选怎样影响下游识别的输入。",
-      "能用 Figure 2 的 39.3% 说明作者观察了什么。",
-      "能说出面积比例为何不能直接换算成节省时间。"
+      "能准确说出 PPT 39.3%、论文 45.1%、报纸 60.3% 与九类均值 42.5%。",
+      "能用大白话解释什么是图像小块（patch）和视觉 Token。",
+      "能指出 patch 与最终视觉 Token 未必一一对应（存在合并与预算限制）。",
+      "能明确区分“有效面积 42.5%”与“节省 57.5% 推理耗时”，不混为一谈。",
+      "能用一句具体的漏框/裁切下标例子，交代粗到细路线的前提风险。"
     ]
   },
   {
     "id": "m3",
     "num": "03",
-    "title": "沿着同一页文档，走完整套解析流程",
-    "ppt": "P04",
+    "title": "先建立全局地图：两阶段架构里每个模块各管什么？",
+    "ppt": "新版 P05（旧版 P04）",
     "duration": "约 8 分钟",
     "slides": [
-      4
+      5
     ],
-    "lead": "这次拿同一张表格走完整套系统。留意什么时候拿到的是框，什么时候才读到了表里的数值。",
-    "goal": "能沿数据流解释整套系统，并把位置、类别、顺序和识别内容分别交给正确的模块。",
+    "lead": "先别急着钻进网络层细节。这一节沿着论文 Figure 3 从左走到右，盯住同一张表格，看它什么时候还是图块，什么时候才变成可读数据。",
+    "goal": "能沿着完整数据流说出每个环节的输入与输出，分清论文里的 VRFM、官方代码里的 PP-DocLayoutV2、以及 0.9B 识别模型各自的边界。",
     "sections": [
       {
-        "title": "论文整体图：先认两类工作，再追踪箭头",
-        "body": "<p>从 Figure 3 左边的整页图像出发。第一段箭头通向布局分析，下一段把裁出的区域交给识别模型。图下方写着各类区域的任务指令。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-3.png\" data-caption=\"正文 Figure 3 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Figure 3\"><img src=\"assets/paper/figure-3.png\" alt=\"正文 Figure 3\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 3</b>　看最右侧：识别出的各块内容按页面顺序重新组织。</figcaption></figure><p>VRFM，即有效区域聚焦模块，负责位置、类别和阅读顺序。右边的元素识别模型叫 PaddleOCR-VL-0.9B，是一套视觉语言模型，后文简称 VLM。它接收裁剪区域与任务指令，读出元素内容。这里的 0.9B 是参数规模，不是版本号。组装时再使用 VRFM 保存的顺序，将各区域内容组织成整页结果。</p><p>例如表格在左栏中部，这是 VRFM 给出的定位。表格里写着哪些方法和分数，要等识别模型读过裁图才知道。</p>"
+        "title": "沿着 Figure 3 走一遍：左粗右细，最后拼装",
+        "body": "<p>从 Figure 3 最左边的整页文档出发，整条链路干脆地分成两大阶段：</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-3.png\" data-caption=\"正文 Figure 3 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Figure 3\"><img src=\"assets/paper/figure-3.png\" alt=\"正文 Figure 3\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 3</b>　左边①粗阶段 VRFM 负责定位、分类和排顺序；中间②细阶段 PaddleOCR-VL-0.9B 逐块读内容；右边③按顺序拼成 Markdown / JSON。</figcaption></figure><p><b>粗阶段（VRFM）</b>收整页图，交出“每块在哪、是什么类型、排第几个读”，顺手把空白背景扔掉。<b>细阶段（PaddleOCR-VL-0.9B）</b>只收裁出来的一块块小图和对应的任务指令，把图块翻译成纯文本、LaTeX 公式或表格结构。最后组装程序按第一阶段排好的顺序把各块拼回去。</p><div data-widget=\"pipeline\"></div>"
       },
       {
-        "title": "点击模块，看它收到了什么、交出了什么",
-        "body": "<p>整体图只画了模块边界。点击任意节点，可以看到它收到什么、交出什么；先沿表格这条线走一遍，再回到整页。</p><div data-widget=\"pipeline\"></div><p>例如表格框的坐标让系统从原图裁出表格，类别 table 指示需要执行表格识别。元素识别模型接收表格图像和对应指令，返回表格内容。组装环节再按 VRFM 先前预测的阅读顺序，把这段内容放到正确位置。</p><div class=\"evidence-note\"><span>教学简化</span>粗阶段由 VRFM 在整页上确定区域位置、类别与顺序；细阶段由元素识别模型读取裁剪图像。教学图将裁剪和组装单独展开，方便追踪接口。</div>"
+        "title": "避坑必记：论文名和官方开源代码名怎么对应？",
+        "body": "<p>读论文和自己跑代码最容易晕的地方就在命名：CVPR 2026 论文正文从头到尾叫粗阶段为 <b>VRFM</b>（Valid Region Focus Module），但你去跑 PaddleOCR v1 官方代码时，配置文件里写的是 <b>PP-DocLayoutV2</b>——它们在系统分工上是同一个模块！</p><div data-widget=\"component-map\"></div><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>名称</th><th>准确指什么</th><th>常见误解提醒</th></tr></thead><tbody><tr><td>PaddleOCR-VL</td><td>整套两阶段文档解析系统</td><td>包含布局排序 + 裁剪 + 0.9B 识别 + 组装，不只是单个大模型。</td></tr><tr><td>VRFM / PP-DocLayoutV2</td><td>粗阶段布局与阅读顺序模块</td><td>论文称 VRFM，官方 v1 开源代码对应 PP-DocLayoutV2（v1.5 才换 V3）。</td></tr><tr><td>PaddleOCR-VL-0.9B</td><td>细阶段元素识别视觉语言模型</td><td>0.9B 是视觉编码器 + 投影器 + 0.3B 语言模型的总参数量，不含 VRFM。</td></tr><tr><td>ERNIE-4.5-0.3B</td><td>0.9B 内部的轻量语言大脑</td><td>只占 0.9B 中的约 3 亿参数，负责结合视觉特征与指令生成文本。</td></tr></tbody></table></div><div class=\"exp-jump\"><b>实证联动：</b>想跳过教学示意，直接看真实 17 块学术页怎么一步步变成 JSON 和 HTML 表格？ <a href=\"#m10\">直接去 M10 点击真实文档框，追踪 RTX 3090 实际输出 →</a></div>"
       },
       {
-        "title": "论文写 VRFM，运行官方代码时该找谁？",
-        "body": "<p>如果你用官方代码复现 Figure 3，打开 v1 的配置找布局模型，会看到 PP-DocLayoutV2。把它放回论文的流程看，就知道该在哪一步调用它。</p><div data-widget=\"component-map\"></div><p>这张图对照两者的架构和分工。具体跑的是哪套权重和代码，要看这一次运行的版本与配置。复现时怎么记录，见 <a href=\"#m9\">M9</a>。</p><details class=\"optional-detail\"><summary>核对论文和官方文档</summary><p><a href=\"https://www.paddleocr.ai/latest/en/version3.x/module_usage/layout_analysis.html\">官方布局模块说明</a>给出了 PP-DocLayoutV2 的检测器和排序网络。<a href=\"https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/PaddleOCR-VL.html\">官方 Pipeline 说明</a>列出了 v1 的布局和识别组件。论文对应正文 §3.1.1、Figure 3 和 Figure 4。</p></details>"
-      },
-      {
-        "title": "让示例页面逐步变成结构化结果",
-        "body": "<p>用“下一步”推进示例页。每次暂停一下，说出这一阶段多了哪项信息。</p><div data-widget=\"document\" data-stage=\"0\"></div><p>走到“区域裁剪”时，表格仍是一张图。到“内容识别”才会出现方法名和分数。最终文件按区域顺序排列，也可以把原来的页面坐标一并保存。</p>"
-      },
-      {
-        "title": "给系统中的名称找到各自的位置",
-        "body": "<p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>名称</th><th>指什么</th><th>本课程怎样使用</th></tr></thead><tbody><tr><td>PaddleOCR-VL</td><td>论文提出的完整解析方案</td><td>包括布局、区域识别及结果重建。</td></tr><tr><td>PaddleOCR-VL-0.9B</td><td>负责元素识别的视觉语言组件</td><td>包含视觉编码器、Projector 和语言模型。</td></tr><tr><td>ERNIE-4.5-0.3B</td><td>VLM 内部的语言模型</td><td>结合视觉信息与指令生成输出序列。</td></tr></tbody></table></div><p>0.9B 约为 9 亿参数，0.3B 约为 3 亿参数。二者描述模型规模；一页有多少视觉 Token、运行需要多少显存，是另外的问题。</p><details class=\"optional-detail\"><summary>复习路线：从一个问题找到对应章节</summary><ul class=\"knowledge-links\"><li><a href=\"#m1\">M1 要恢复什么？</a> → <a href=\"#m2\">M2 为什么先找区域？</a></li><li><a href=\"#m4\">M4 框和类别怎么来？</a> → <a href=\"#m5\">M5 谁先读？</a> → <a href=\"#m6\">M6 区域里写了什么？</a></li><li><a href=\"#m7\">M7 靠什么学会？</a> → <a href=\"#m8\">M8 实验验证了什么？</a> → <a href=\"#m9\">M9 怎样自己验证？</a></li></ul></details>"
+        "title": "再点一遍教学页，确认每一步多出了什么信息",
+        "body": "<div data-widget=\"document\" data-stage=\"0\"></div><p>注意看第 5 步“区域裁剪”和第 6 步“内容识别”的分界：裁下来的时候表格还是像素图片，直到 0.9B VLM 读完它，单元格里的数字才真正变成文字和结构。</p>"
       }
     ],
     "example": "",
-    "takeaway": "前一阶段给出“处理哪里、什么类型、放在何处”，后一阶段读出“里面是什么内容”。",
-    "talk": "P04 只沿 Figure 3 走一遍，始终追踪同一个表格。每经过一个箭头，都说出传递的是图像、坐标、类别、顺序还是识别内容。",
-    "bridge": "要裁准表格，先得找准它的边界。下一节从页面像素追到边界框。",
-    "facts": "正文 Figure 3、§3.1：整体流程；正文 §3.1.2：VLM 组成与规模；PaddleOCR 官方布局模块与 v1 Pipeline 说明：公开组件名称与分工",
-    "analysis": "教学图和交互均有单独标记。示例输出未经模型运行；对方法边界的推断不作为论文实测结论。",
+    "takeaway": "粗阶段 VRFM（PP-DocLayoutV2）定下“在哪、是什么、先读谁”，细阶段 0.9B VLM 负责读懂“里面写了什么”，最后按顺序拼回整页。",
+    "talk": "新版 P05 顺着 Figure 3 从左指到右，60 秒内把三大块分工讲清，并主动提醒听众两点：论文 VRFM 就是开源代码里的 PP-DocLayoutV2；0.9B 仅指右侧识别器，不含左侧布局模块。",
+    "bridge": "全局地图看清了，接下来把放大镜对准粗阶段的第一半：RT-DETR 到底是怎么在整页图像里找框和分类的？",
+    "facts": "CVPR 2026 正文 §3.1, Figure 3；官方 PaddleOCR-VL.yaml v1 配置：PP-DocLayoutV2 + PaddleOCR-VL-0.9B",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
     "quiz": [
       {
         "q": "VRFM 输出区域框、类别和阅读顺序后，下一步最直接的动作是什么？",
@@ -319,62 +350,72 @@ const modules = [
         ]
       }
     ],
-    "practice": "指着整体图讲 60 秒。讲到“表格”时，说明在哪一步才知道它的内部数值。",
+    "practice": "指着 Figure 3 用 60 秒走完一遍，盯住里面的表格说清：哪一步拿到坐标？哪一步拿到类别？哪一步才真正读出表格数字？",
     "slidesData": [
       {
         "n": 4,
         "img": "assets/slides/p04.jpg"
       }
     ],
-    "refs": [
-      "正文 Figure 3、§3.1：整体流程",
-      "正文 §3.1.2：VLM 组成与规模",
-      "PaddleOCR 官方布局模块与 v1 Pipeline 说明：公开组件名称与分工"
+    "part": "第一篇 · 理解论文",
+    "shortTitle": "完整 Pipeline 与分工",
+    "pptIs": "P05",
+    "pptMl": "P04",
+    "slidesIs": [
+      {
+        "n": 5,
+        "img": "assets/slides-is/p05.jpg"
+      }
     ],
-    "shortTitle": "整套系统的数据流",
+    "slidesMl": [
+      {
+        "n": 4,
+        "img": "assets/slides/p04.jpg"
+      }
+    ],
+    "refs": [
+      "CVPR 2026 正文 §3.1, Figure 3",
+      "官方 PaddleOCR-VL.yaml v1 配置：PP-DocLayoutV2 + PaddleOCR-VL-0.9B"
+    ],
     "rehearsalRubric": [
-      "能先交代为什么把布局和内容识别拆开。",
-      "能画出从整页到重建的流程，并标注每条箭头传什么。",
-      "能说出 VRFM、PP-DocLayoutV2 和 0.9B 各指什么。",
-      "能追踪一个表格框直到整页输出。",
-      "能解释单跑 0.9B 只能测哪一段。"
+      "能用大白话说清粗阶段与细阶段分别负责什么。",
+      "能准确说出 VRFM 与 PP-DocLayoutV2 是论文名与官方 v1 实现名的对应关系。",
+      "能分清 0.9B（整套识别 VLM）与 0.3B（内部语言模型），不把 0.9B 说成整套系统。",
+      "能沿表格追踪“图像 → 框+类+顺序 → 裁图+指令 → 表格结构 → 拼回整页”。",
+      "能说明单跑 0.9B 识别模型不等于跑通整页文档解析。"
     ]
   },
   {
     "id": "m4",
     "num": "04",
-    "title": "先找到元素：检测框和类别怎样产生？",
-    "ppt": "P05",
-    "duration": "约 10 分钟",
+    "title": "第一步找位置与类别：RT-DETR 怎么把页面划成一块块？",
+    "ppt": "新版 P06（旧版 P05）",
+    "duration": "约 9 分钟",
     "slides": [
-      5
+      6
     ],
-    "lead": "程序要裁下表格，得先知道它占哪一块。我们回到刚才的页面，看框和类别怎样从图像里得出来。",
-    "goal": "理解检测的输入输出，并能解释区域表示、候选框与类别各有什么用。",
+    "lead": "想把公式、表格分别裁出来，程序得先知道它们落在页面什么坐标、分别属于哪一类。RT-DETR 一次扫过整页，就能同时交出这两样东西。",
+    "goal": "能用通俗语言讲清 RT-DETR 的输入、处理和两路输出，说明边界框与类别分别交给后续哪一步，并理解此时尚未读字也尚未排序。",
     "sections": [
       {
-        "title": "检测框是“去哪里裁图”的地址",
-        "body": "<p>点选示例页里的表格。右边的四个数字分别标记了左上角和右下角。</p><div data-widget=\"document\" data-stage=\"2\"></div><p>这四个坐标圈出的矩形叫边界框，程序用它从原图取出相应像素。类别 table 指出接下来可以做表格识别。到此为止，单元格里的文字和分数还在那张图里。</p><div class=\"evidence-note\"><span>教学简化</span>交互框和坐标为课程手工设定，用于说明接口，没有实际运行检测模型。</div>"
+        "title": "边界框是裁图地址，类别是下游任务开关",
+        "body": "<p>先把概念讲成大白话：<b>边界框（Bounding Box）</b>就是左上角和右下角四个像素坐标 <code>[x1, y1, x2, y2]</code>，相当于告诉裁图程序“顺着这个矩形把图切下来”。<b>类别（Category）</b>就是给这块贴个标签——比如正文、标题、表格、公式、图表（在官方 PP-DocLayoutV2 里细分到 25 类）。</p><div data-widget=\"document\" data-stage=\"2\"></div><p>为什么一定要同时判类别？因为后面 0.9B 视觉语言模型是靠指令干活的：看到 <code>table</code> 就发表格指令，看到 <code>display_formula</code> 就发公式指令；如果是 <code>image</code> 或页眉页脚，就可以按需跳过或直接裁图保存。</p>"
       },
       {
-        "title": "RT-DETR 怎样把像素变成候选元素",
-        "body": "<p>RT-DETR 是一种目标检测模型，在这里负责寻找页面元素的位置与类别。它先把图像变成能够计算的特征。特征是模型从像素中提取的数字表示，例如某个位置附近存在文字纹理或表格边线。保留空间排列的一组特征通常称为特征图。它尚未给出最终答案，却让后续网络能依据页面信息寻找元素。</p><div class=\"process-strip\"><div><b>整页图像</b><span>像素与空间位置</span></div><i>→</i><div><b>页面特征</b><span>可学习的数字表示</span></div><i>→</i><div><b>候选元素</b><span>框坐标与类别分数</span></div></div><p>RT-DETR 的检测解码器用一组查询向量来汇总候选元素的信息。“查询”在这里也是一串数字，作用是从页面特征中选择和汇集相关线索。网络再根据候选表示预测一个框的位置与类别。训练会调整这些计算中的参数，让预测逐渐接近标注；查询并不是提前写好的“正文框”或“表格框”。</p><div class=\"evidence-note\"><span>教学简化</span>这是帮助理解 RT-DETR 的过程概述。PaddleOCR-VL 正文未展开其骨干与检测解码器的全部细节；课程不据此补造具体层数、查询数量或筛选阈值。</div>"
+        "title": "RT-DETR 一次前向怎么同时出框和类别？",
+        "body": "<p><b>RT-DETR</b> 是一种实时目标检测网络（本文用百度现有的 <code>PP-DocLayout Plus-L</code> 权重做初始化，起手就会认常见版面）。输入整页图像后，骨干网络先提取包含文字纹理和线条边界的特征图，再由检测解码器用一组可学习的“查询向量”去整页里搜集线索，<b>一次前向推理同时吐出每个候选框的坐标、类别和检测置信度分数（score）</b>。</p><div class=\"process-strip\"><div><b>整页图像</b><span>像素与空间布局</span></div><i>→</i><div><b>RT-DETR 检测器</b><span>一次前向提特征、搜候选</span></div><i>→</i><div><b>两路输出 + 置信度</b><span>边界框 + 25 类标签 + score</span></div></div><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-4-detection.png\" data-caption=\"正文 Figure 4 检测局部 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Figure 4 检测局部\"><img src=\"assets/paper/figure-4-detection.png\" alt=\"正文 Figure 4 检测局部\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 4 检测局部</b>　RT-DETR 输出候选框与类别后，还要经过 Coordinate Embedding 和 Class Embedding 转成同维度向量相加，才能送给下一步的排序网络。</figcaption></figure><p>注意图中的符号：<code>M</code> 是检测器最初找出的候选框总数，去掉背景或过滤低置信框后剩下 <code>N</code> 个有效区域，才送进后面的阅读顺序网络。</p><div class=\"evidence-note\"><span>实测 JSON 核验</span>实际运行 PP-DocLayoutV2 时，输出 JSON 的 layout_det_res.boxes 里确实会为每个框记录检测置信度 score（如我们在样本 04/05 里测到 0.407–0.990），低于类别阈值（默认 0.4–0.5）的框会被过滤掉。</div>"
       },
       {
-        "title": "回到 Figure 4：哪些信息进入排序网络",
-        "body": "<p>排序网络既要知道区域在哪里，也要区分标题和正文。看 Figure 4 中检测器右边的两条箭头：一条传坐标，另一条传类别。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-4-detection.png\" data-caption=\"正文 Figure 4 检测局部 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Figure 4 检测局部\"><img src=\"assets/paper/figure-4-detection.png\" alt=\"正文 Figure 4 检测局部\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 4 检测局部</b>　看 RT-DETR 后的框坐标与类别，再看 Coordinate Embedding 和 Class Embedding 如何相加。</figcaption></figure><p>框坐标是数值，类别是标签，不能直接相加。图中的两个映射模块分别把它们变成相同长度的向量：坐标映射称为 Coordinate Embedding，类别映射称为 Class Embedding。两个向量逐项相加，形成同时含位置与类型信息的区域表示，交给排序网络使用。</p><p>M 是检测候选数，N 是待排序的元素数。图里出现了 background 和顺序未定的候选。筛选后数量可以变化，正文没有列出完整规则。</p>"
-      },
-      {
-        "title": "两个输出，通向不同的后续工作",
-        "body": "<p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>已有信息</th><th>后续用途</th><th>尚未得到的内容</th></tr></thead><tbody><tr><td>区域边界框</td><td>裁剪元素图像；为排序提供位置信息</td><td>文字、单元格内容、公式符号</td></tr><tr><td>元素类别</td><td>参与排序；选择合适识别任务</td><td>元素内部的详细结构</td></tr><tr><td>坐标与类别的向量表示</td><td>交给阅读顺序网络建模关系</td><td>整页最终阅读排列</td></tr></tbody></table></div><p>这些框已经告诉我们“去哪里看”，但双栏页面仍有多种排列方式。</p>"
+        "title": "走到这一步结束，我们手里有什么、还缺什么？",
+        "body": "<p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>此刻已经拿到</th><th>马上交给谁用</th><th>此刻还没解决</th></tr></thead><tbody><tr><td>边界框 [x1, y1, x2, y2]</td><td>回原图精确裁剪；也送进排序网络当空间线索</td><td>框里具体写了什么字、什么公式</td></tr><tr><td>元素类别（25 类标签）</td><td>决定发给 0.9B VLM 哪条识别指令；也辅助排序</td><td>表格里有多少行、有没有合并单元格</td></tr><tr><td>检测置信度 score</td><td>阈值过滤背景；工程上可标出低置信可疑框</td><td>多个区域之间先读哪块、后读哪块</td></tr></tbody></table></div><div class=\"exp-jump\"><b>实证联动：</b>想看看真实跑出来的 layout_det_res 里每个框的分数长什么样？ <a href=\"#m10\">去 M10 查看真实页面 17 个检测框的 bbox 与置信度 score →</a></div>"
       }
     ],
     "example": "",
-    "takeaway": "检测阶段把图像变成位置和类型；内容识别与阅读顺序仍需后续模块完成。",
-    "talk": "P05 先指框坐标，再指类别，分别说明裁图和任务选择的用途。补充解释特征时只讲“像素变成可学习的数字表示”，随后回到 Figure 4。",
-    "bridge": "框找到以后，左栏的第二段该接在谁后面？下一节专门看顺序。",
-    "facts": "正文 Figure 4、§3.1.1：检测、嵌入及排序关系；RT-DETR 通用机制：教学概述，未补充未披露配置",
-    "analysis": "教学图和交互均有单独标记。示例输出未经模型运行；对方法边界的推断不作为论文实测结论。",
+    "takeaway": "RT-DETR 只负责回答“内容在哪里、分别是什么”，一次前向给出框、类别和检测分数；此时一个字都还没读，顺序也还没排。",
+    "talk": "新版 P06 顺着左到右流程讲清 RT-DETR 的两路输出（框用来裁图、类别用来选指令），再指右侧真实四类框图收口：“到这里为止，框里的字一个都还没认，顺序也还没定，那是下一页的事。”",
+    "bridge": "页面上所有区域都框出来、贴好标签了，可双栏论文该先读左栏下段还是右栏上段？下一节看 Pointer Network 怎么排顺序。",
+    "facts": "CVPR 2026 正文 §3.1.1, Figure 4, §3.3.1；官方 PP-DocLayoutV2 配置文件（25 类阈值与 layout_nms）",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
     "quiz": [
       {
         "q": "检测模型输出一个 table 框和类别 table，能否说明表格内容已经识别？",
@@ -417,65 +458,72 @@ const modules = [
         ]
       }
     ],
-    "practice": "同学说“检测出 table，就已经读懂表格”。请说明检测器接收什么、返回什么，以及读出单元格内容还需要哪一步，再画出从页面图像到表格内容的路径。",
+    "practice": "如果同学问“RT-DETR 已经标出 table 了，是不是说明表格已经识别完了？”，请用 30 秒讲清它还缺哪两步。",
     "slidesData": [
       {
         "n": 5,
         "img": "assets/slides/p05.jpg"
       }
     ],
-    "refs": [
-      "正文 Figure 4、§3.1.1：检测、嵌入及排序关系",
-      "RT-DETR 通用机制：教学概述，未补充未披露配置"
+    "part": "第一篇 · 理解论文",
+    "shortTitle": "VRFM 区域检测与分类",
+    "pptIs": "P06",
+    "pptMl": "P05",
+    "slidesIs": [
+      {
+        "n": 6,
+        "img": "assets/slides-is/p06.jpg"
+      }
     ],
-    "shortTitle": "区域检测与分类",
+    "slidesMl": [
+      {
+        "n": 5,
+        "img": "assets/slides/p05.jpg"
+      }
+    ],
+    "refs": [
+      "CVPR 2026 正文 §3.1.1, Figure 4, §3.3.1",
+      "官方 PP-DocLayoutV2 配置文件（25 类阈值与 layout_nms）"
+    ],
     "rehearsalRubric": [
-      "能解释为什么裁图前要找框。",
-      "能举出一个框和一个类别的输出例子。",
-      "能说清位置和类别怎样分别用于裁剪、选任务与排序。",
-      "能用一个表格说明找到区域后还缺什么。",
-      "能解释框切掉一行会怎样影响后面的识别。"
+      "能用大白话解释边界框和类别分别有什么用途。",
+      "能说清 RT-DETR 是由 PP-DocLayout Plus-L 初始化的目标检测器。",
+      "能说明一次前向同时输出坐标和类别，减少多模型串联开销。",
+      "能讲清坐标和类别都要转成向量（Embedding）相加，再交给排序网络。",
+      "能明确指出这一步结束后既未读字也未排阅读顺序。"
     ]
   },
   {
     "id": "m5",
     "num": "05",
-    "title": "区域都找到了，为什么还要学习阅读顺序？",
-    "ppt": "P06",
-    "duration": "约 14 分钟",
+    "title": "第二步排阅读顺序：两两比较怎么替代易错的横向扫描？",
+    "ppt": "新版 P07（旧版 P06）",
+    "duration": "约 12 分钟",
     "slides": [
-      6
+      7
     ],
-    "lead": "同一页的框都找到了，拼起来还是可能读不通。先比较双栏的两种读法，再看 Pointer Network 怎样给区域排顺序。",
-    "goal": "能用四区域示例解释成对顺序预测，并说明关系矩阵怎样经过后处理得到排列。",
+    "lead": "框和类别都有了，但如果按从上到下、从左到右死板扫描，双栏论文就会左右串句。这一节把 Pointer Network 的“两两比高低、统计压在前面几块”彻底讲顺。",
+    "goal": "能用统一编号的四区域双栏案例讲清横向扫描为什么错，手算一对区域的反向分数，并分清论文 0/1 示意与开源连续分数累加的区别。",
     "sections": [
       {
-        "title": "用同一页双栏文档，试一次按高度排序",
-        "body": "<p>下面有四块正文，每栏两块。试着按高度读：读完左栏上段，很快就跳到了右栏上段。再点一次“按栏连续读”，看哪两块原本应该接在一起。</p><div data-widget=\"order\"></div><p>按栏读能让左栏两段接在一起。真实页面还可能有跨栏标题或表格，一条固定的坐标规则很难覆盖这些情况。作者用位置和类别来判断区域之间的关系。</p><div class=\"evidence-note\"><span>教学示例</span>四区域与两种读法均为教学示例，没有实际运行排序模型。</div>"
+        "title": "先统一编号：为什么不能按坐标横向扫？",
+        "body": "<p>为了防止讲着讲着把自己绕晕，我们先给双栏四块正文定死一套<b>空间身份编号</b>：<b>1＝左栏上段、2＝左栏下段、3＝右栏上段、4＝右栏下段</b>。</p><p>如果程序笨拙地按纵坐标从上到下、横向扫描，它会先读左栏上段（1），紧接着跳去同一高度的右栏上段（3），再跳回左栏下段（2），最后读右栏下段（4）——读出来的顺序是 <b>1 → 3 → 2 → 4</b>，左右两栏的句子彻底交叉扯断！只有按栏连续读 <b>1 → 2 → 3 → 4</b>，语义才是通的。</p><div data-widget=\"order\"></div><div class=\"evidence-note\"><span>同步修正提醒（对应新版 P07）</span>同步修正提醒（对应新版 PPT P07 演讲备注）：PPT 画面上左下角把错误顺序的圆标画成了横向 1、2、3、4，而正确顺序的圆标是左栏 1、2 与右栏 3、4；备注口播时请统一说清：“固定四块身份为 1 左上、2 左下、3 右上、4 右下，横向扫描会读成 1→3→2→4 把两栏串在一起，按栏正确顺序才是 1→2→3→4”，避免把“空间编号”和“阅读名次”混着念。</div>"
       },
       {
-        "title": "先把每个区域写成网络能处理的表示",
-        "body": "<p>论文把 VRFM 里负责判断先后的部分叫 Pointer Network，也就是指针网络。它给成对的区域打分。后处理再把这些分数变成整页的排列，正文里的文字留给识别模型读取。</p><p>Figure 4 中，坐标嵌入告诉网络区域的位置与范围，类别嵌入告诉网络它是标题、正文还是图表。嵌入就是把离散标签或坐标数值转换成一串可学习的数字。两种嵌入相加后，每个区域都有一个表示。</p><p>这些表示经过 6 层 Transformer。理解这里的用途，只需要知道：每个区域可以参考其他区域的信息，再更新自己的表示。这个“选择参考谁、参考多少”的过程称为注意力。层层处理后，区域表示包含了与页面其他元素的关系线索。</p><p>同在顶部的两个区域，若一个是通栏标题、另一个是正文，它们需要的关系不同。把类别与位置一起提供给网络，正是让它学习这种区别。</p>"
+        "title": "Pointer Network 的大白话直觉：像全班两两比高矮",
+        "body": "<p>论文没有手写一堆脆弱的坐标规则，而是在 VRFM 里接了一个 6 层 Transformer 构成的 <b>Pointer Network（指针网络）</b>。它的聪明之处在于：<b>不直接猜每一块“是第几名”，而是让所有区域两两配对比较“谁该排在谁前面”</b>。</p><p>打个生活比喻：给全班同学排身高，不用站在讲台上目测每个人第几名，只要让同学两两站一起比高矮；最后数一数每个人“比他矮的同学有几个”——谁前面压着的人最少（0 个），谁就排第一；压在他前面的人越多，他就越靠后。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-4.png\" data-caption=\"正文 Figure 4 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Figure 4\"><img src=\"assets/paper/figure-4.png\" alt=\"正文 Figure 4\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 4</b>　上排：坐标嵌入 + 类别嵌入 → 6 层 Transformer 让区域互相参考 → 关系头 Head；下排绿框：Q/K 点积得 N×N 矩阵；粉框：Sigmoid → 补全 → 按列求和 → ArgSort 排名。</figcaption></figure><p>为什么要把<b>坐标</b>和<b>类别</b>一起送进 6 层 Transformer？举个例子：同样贴在页面顶部，如果一块是“跨栏大标题”，另一块是“左栏正文”，标题当然要先读；如果都是正文，就要看分栏位置。有了类别和位置两重线索，网络才能学出符合人眼习惯的版面逻辑。</p>"
       },
       {
-        "title": "从区域表示，得到“谁在谁前面”的矩阵",
-        "body": "<p>沿 Figure 4 的上排往右看。Transformer 更新各区域的表示，后面的 Head 再用这些表示给区域对打分。绿色框展开了打分过程，粉色框说明怎样排顺序。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-4.png\" data-caption=\"正文 Figure 4 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Figure 4\"><img src=\"assets/paper/figure-4.png\" alt=\"正文 Figure 4\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 4</b>　上排先看 Transformer ×6 与 Head；下排绿色框解释 Head，粉色框解释排序后处理。</figcaption></figure><p>关系头是专门给区域对打分的小模块。它对每个区域的向量各做两种可学习的数值变换，这一步叫投影，结果记为 Q 和 K。将第 i 个区域的 Q 与第 j 个区域的 K 逐项相乘再求和，即点积，得到一项关系分数。对 N 个区域两两计算，就形成 N×N 的矩阵。</p><p>掩码决定哪些格子参与这次计算；Sigmoid 将分数变为 0 到 1 之间的值，用于预测相对阅读关系。随后还需要后处理，才能得到区域排列。</p><div class=\"evidence-note\"><span>教学简化</span>读矩阵时，固定一行一列。“行 i、列 j”代表区域 i 应在区域 j 之前的分数。Figure 4 的粉色框通过补全、列和与 ArgSort 得到排列。</div>"
-      },
-      {
-        "title": "让四块正文从候选框走到阅读路径",
-        "body": "<p>回到刚才的双栏页面。第 1 块在左栏上方，第 3 块在右栏上方，两块差不多高。点到“成对打分”，看看这对区域的先后判断怎样写进矩阵。</p><div data-widget=\"matrix\"></div><p>走到“按列排序”，再打乱候选列表。区域 3 换到了第一行；现在上三角里的同一对分数读作“3 在 1 前”。这次只换了矩阵的索引，所以结尾仍是同一条阅读路径。</p><details class=\"optional-detail\"><summary>进阶：Figure 4 的 0／1 和开源代码的分数</summary><p>Figure 4 用 0 和 1 演示补全、求列和与排序。<a href=\"https://www.paddleocr.ai/latest/en/version3.x/module_usage/layout_analysis.html\">官方文档</a>将这步解码称为 win-accumulation。<a href=\"https://github.com/huggingface/transformers/blob/4ddf4957e25c59dd7be7c1c68ae0ef674a50a93b/src/transformers/models/pp_doclayout_v2/image_processing_pp_doclayout_v2.py#L91-L117\">公开的 Transformers 实现</a>在 Sigmoid 后保留连续分数，再把上三角的分数和补出的反向分数按列相加，最后升序排序。列和是累计分。当各对的分数都是 0 或 1 时，才等于排在前面的块数。</p><p>演示用手工设定的分数走通这几步。实际预测可能有并列，也可能出现 1 在 2 前、2 在 3 前、3 又在 1 前的冲突。</p><p>Transformer 内部的注意力让每个区域参考其他区域；关系头另外使用 Q、K，为每一对区域打顺序分。</p></details>"
-      },
-      {
-        "title": "顺序预测交给识别与重建怎样使用",
-        "body": "<p>等各块内容识别完成，组装程序按这一阶段保存的名次拼接正文。比如左栏两段虽然分别识别，最后仍会按 1、2 连在一起。</p><details class=\"optional-detail\"><summary>对照真实页面：补充材料的阅读顺序案例</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-s12.png\" data-caption=\"补充材料 Figure S12 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Figure S12\"><img src=\"assets/paper/figure-s12.png\" alt=\"补充材料 Figure S12\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure S12</b>　先找页面上的区域编号，再沿编号检查跨栏与图文之间的转移。它展示论文结果，不等于上方四区域示例。</figcaption></figure></details>"
+        "title": "动手走一遍：从 N×N 打分矩阵到最终阅读路径",
+        "body": "<p>读下面这个交互矩阵时，记住一句话就不会乱：<b>行 i 代表“先读的一方”，列 j 代表“后读的一方”</b>。格子 (i, j) 的数越大，说明网络越确信“区域 i 应该排在区域 j 前面”。点“打乱候选列表”试试——即便检测器吐出来的框顺序是乱的，最终算出来的阅读路径依然稳稳指向 <code>1 → 2 → 3 → 4</code>。</p><div data-widget=\"matrix\"></div><details class=\"optional-detail\"><summary>进阶：论文 Figure 4 的 0/1 示意 vs 官方代码连续概率累加</summary><p>论文正文只一句话交代了预测 N×N 相对顺序矩阵，Figure 4 粉框为了好懂画成了 0 和 1 的整数示例。查看官方 <code>PP-DocLayoutV2</code> 开源实现（<code>win-accumulation</code>），它在 Sigmoid 之后保留的是 0 到 1 之间的连续概率（比如 0.82，反向就补成 1 − 0.82 = 0.18），再把每一列的数加起来做升序排列（ArgSort）。列和越小，说明压在它前面的区域越少，就越先读。真实页面有时还可能出现极少数并列或循环冲突，需要后处理规则打破。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-s12.png\" data-caption=\"补充材料 Figure S12 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Figure S12\"><img src=\"assets/paper/figure-s12.png\" alt=\"补充材料 Figure S12\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure S12</b>　补充材料给出的真实复杂文档阅读顺序结果，可放大检查跨栏和图文之间的编号跳转。</figcaption></figure></details><div class=\"exp-jump\"><b>实证联动：</b>想看看真实双栏论文和混排页上，PP-DocLayoutV2 排出的阅读序号长什么样？ <a href=\"#m10\">去 M10 看 RTX 3090 真实跑出的 17 块阅读顺序图与 JSON block_order →</a></div>"
       }
     ],
     "example": "",
-    "takeaway": "阅读顺序依赖区域关系；关系网络给出先后证据，后处理再把证据变成排列。",
-    "talk": "P06 先让听众看到按行交叉读的错误，再沿 Figure 4 讲坐标与类别表示、关系建模、矩阵及后处理。四区域矩阵只解释排序直觉，明确它是无冲突教学示例。",
-    "bridge": "有了顺序，裁下来的公式还需要识别。下一节看模型怎样写出 LaTeX。",
-    "facts": "正文 Figure 4、§3.1.1：6 层 Transformer、Q/K 关系头及后处理；正文 §3.3.1：排序训练；PP-DocLayoutV2 Transformers 实现：Sigmoid 分数、反向补分、列和、升序排序；四区域矩阵：教学示例数据，未运行模型",
-    "analysis": "教学图和交互均有单独标记。示例输出未经模型运行；对方法边界的推断不作为论文实测结论。",
+    "takeaway": "Pointer Network 通过“区域两两比先后 + 反向补全 + 按列求和升序排名”推导出阅读顺序，记录的是版面逻辑先后而非死板坐标远近。",
+    "talk": "新版 P07 先用左下对比图说清“固定四块位置后，横向扫会读成 1→3→2→4 串行”，再打“全班两两比高矮”的比喻带过四步流程与矩阵列和 Σ，并坦诚说明 0/1 矩阵是教学示意、开源代码用连续概率累加。",
+    "bridge": "位置、类别、顺序全都齐了，现在终于轮到真正“认字、读公式、解表格”的主角——0.9B 视觉语言模型登场。",
+    "facts": "CVPR 2026 正文 §3.1.1, Figure 4：6 层 Transformer 与 Pointer Network；官方 PP-DocLayoutV2 开源实现：win-accumulation 连续分数按列求和",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
     "quiz": [
       {
         "q": "为什么复杂双栏页面不能简单按 y 坐标（上下方向的位置）从上到下排序？",
@@ -518,71 +566,72 @@ const modules = [
         ]
       }
     ],
-    "practice": "合上演示，说出框和类别为什么要一起用。试着从 0.82 算出反向分数，再解释为什么列和小的区域排在前面。",
+    "practice": "合上页面，固定 1 左上、2 左下、3 右上、4 右下，讲清横向扫描为什么错；再算一下如果行 1 列 3 是 0.82，行 3 列 1 补成多少？为什么列和越小越先读？",
     "slidesData": [
       {
         "n": 6,
         "img": "assets/slides/p06.jpg"
       }
     ],
-    "refs": [
-      "正文 Figure 4、§3.1.1：6 层 Transformer、Q/K 关系头及后处理",
-      "正文 §3.3.1：排序训练",
-      "PP-DocLayoutV2 Transformers 实现：Sigmoid 分数、反向补分、列和、升序排序",
-      "四区域矩阵：教学示例数据，未运行模型"
+    "part": "第一篇 · 理解论文",
+    "shortTitle": "Pointer Network 阅读顺序",
+    "pptIs": "P07",
+    "pptMl": "P06",
+    "slidesIs": [
+      {
+        "n": 7,
+        "img": "assets/slides-is/p07.jpg"
+      }
     ],
-    "shortTitle": "阅读顺序预测",
+    "slidesMl": [
+      {
+        "n": 6,
+        "img": "assets/slides/p06.jpg"
+      }
+    ],
+    "refs": [
+      "CVPR 2026 正文 §3.1.1, Figure 4：6 层 Transformer 与 Pointer Network",
+      "官方 PP-DocLayoutV2 开源实现：win-accumulation 连续分数按列求和"
+    ],
     "rehearsalRubric": [
-      "能用双栏内容交叉说明按高度排序的问题。",
-      "能说出排序网络收到框和类别，产出成对分数。",
-      "能用一对区域手算反向分数，再说明如何按列排序。",
-      "能沿一条路径说明顺序如何用于组装。",
-      "能区分演示里的清晰顺序和实际可能出现的并列或冲突。"
+      "能统一四区域编号（1 左上、2 左下、3 右上、4 右下），讲清横向扫 1→3→2→4 为何串行。",
+      "能解释为什么排序网络同时需要边界框坐标和元素类别。",
+      "能用“两两比高矮”通俗解释 N×N 相对先后矩阵。",
+      "能说清“行＝先读、列＝后读”，并解释列和 Σ 越小为何越靠前。",
+      "能区分论文 0/1 教学示意与官方开源连续分数累加。"
     ]
   },
   {
     "id": "m6",
     "num": "06",
-    "title": "区域图像怎样经过 VLM，变成文字与结构？",
-    "ppt": "P07",
-    "duration": "约 14 分钟",
+    "title": "第三步细读内容：0.9B 视觉语言模型怎么看图写代码？",
+    "ppt": "新版 P08（旧版 P07）",
+    "duration": "约 13 分钟",
     "slides": [
-      7
+      8
     ],
-    "lead": "裁到的公式还是一张图。要把它放进能编辑的文档，我们得先把上标、下标和符号的关系读出来。",
-    "goal": "能区分视觉编码、表示映射和语言解码，并解释动态分辨率与任务指令的作用。",
+    "lead": "裁出来的公式、表格还只是像素图片。PaddleOCR-VL-0.9B 就像一位同时懂中英文、LaTeX 和表格语法的轻量级专家，用同一套权重、靠切换指令完成四类识别任务。",
+    "goal": "能用大白话讲清 NaViT 视觉编码器、2 层 MLP 投影器和 ERNIE-4.5-0.3B 各自的角色，并说清 OTSL、HTML、Markdown 转换时的结构保真边界。",
     "sections": [
       {
-        "title": "先跟着一个公式走，别急着记三个名字",
-        "body": "<p>从示例页裁下公式，能看到求和符号旁边的小字和括号右上方的平方。我们需要把这些位置关系写进 LaTeX，这样公式重排后仍显示正确。点下面的步骤，追踪右上角的 2 到了哪里。</p><div data-widget=\"vlm\"></div><p>试试把“公式”换为“表格”。前两步仍传向量，到了语言模型，表格指令要求它把单元格和行列结构写出来。输出形式的变化发生在生成这一步。</p><div class=\"evidence-note\"><span>教学简化</span>裁图来自课程合成页面。方格、向量与输出由课程手工绘制或编写。</div>"
+        "title": "三个零件怎么接力？先跟着一条公式走一遍",
+        "body": "<p>把裁出来的公式图送进 PaddleOCR-VL-0.9B，内部其实是三个零件接力干活：</p><p>① <b>眼睛（NaViT 风格动态分辨率视觉编码器，初始化自 Keye-VL）</b>：按图块原本的长宽比例切小块（patch）提取笔画和空间特征——比如一条细长公式不会硬被压成正方形，小字和上下标更不容易糊。但要记住：<b>它仍会切小块，也受像素预算上限约束</b>，不是无限高清无损输入。</p><p>② <b>翻译桥（2 层 MLP + GELU 投影器）</b>：眼睛输出的图像特征向量和语言模型需要的向量空间“语言不通”，这两层神经网络负责把图像向量翻译成语言模型能直接消化的格式。</p><p>③ <b>语言大脑（ERNIE-4.5-0.3B + 3D-RoPE）</b>：只有约 3 亿参数，加上 3D-RoPE 增强图文位置感知，一边看翻译过来的图像特征，一边读任务指令，一个词一个词生成最终文本、LaTeX 或表格语法。</p><div data-widget=\"vlm\"></div><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-3-vlm.png\" data-caption=\"正文 Figure 3 局部：0.9B 元素识别组件 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Figure 3 局部：0.9B 元素识别组件\"><img src=\"assets/paper/figure-3-vlm.png\" alt=\"正文 Figure 3 局部：0.9B 元素识别组件\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 3 局部：0.9B 元素识别组件</b>　总览图画出了视觉编码器和语言模型，中间两层 MLP 投影器由正文 §3.1.2 补充说明。</figcaption></figure>"
       },
       {
-        "title": "对照原图：三个步骤在论文里画在哪里？",
-        "body": "<p>回到 Figure 3，找 Vision Encoder 和 LLM Decoder 两个框。总览没有单独画 Projector，它的两层结构由正文 §3.1.2 说明。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-3-vlm.png\" data-caption=\"正文 Figure 3 局部：元素识别模型 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Figure 3 局部：元素识别模型\"><img src=\"assets/paper/figure-3-vlm.png\" alt=\"正文 Figure 3 局部：元素识别模型\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure 3 局部：元素识别模型</b>　上方 Vision Encoder 对应视觉编码，下方 LLM Decoder 对应语言生成。中间的 Projector 未在这张整体图中单列，其两层 MLP 结构由正文 §3.1.2 说明。</figcaption></figure><p>裁剪好的区域和任务指令进入识别分支。结果向右传给文档重建，刚才的公式会在那一步按阅读位置放回去。</p>"
+        "title": "同一套权重，换条指令切换四类文档任务",
+        "body": "<p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>区域类型</th><th>给模型的任务指令</th><th>输出格式与要点</th></tr></thead><tbody><tr><td>正文（Text）</td><td>OCR 识别</td><td>支持 109 种语言，输出纯文本（含行内公式符号）。</td></tr><tr><td>数学公式（Formula）</td><td>Formula Recognition</td><td>输出标准 LaTeX，区分行内 \\(...\\) 与独立公式 \\[...\\]。</td></tr><tr><td>复杂表格（Table）</td><td>Table Recognition</td><td>训练时输出紧凑的 OTSL 标记，再解码还原为 HTML 表格。</td></tr><tr><td>统计图表（Chart）</td><td>Chart Recognition</td><td>把柱状图/折线图里的数据提取成 Markdown 数据表（注意默认 Pipeline 可开关）。</td></tr></tbody></table></div>"
       },
       {
-        "title": "视觉编码器：让图像细节进入可计算的表示",
-        "body": "<p>图像先划分成小块，每块变成一组数字，再通过视觉网络结合周围信息。这样，模型能利用字符笔画、表格边线和空间位置等线索。编码后得到一串视觉特征，也就是按位置排列的向量；它们作为视觉 Token 参与后续处理，还不是可读的转录文字。实际序列长度也受缩放与特征合并影响。</p><p>论文采用 NaViT 风格的原生动态分辨率编码器，初始化自 Keye-VL。它支持不同长宽比和分辨率的输入，避免把所有区域强行变成同一方形尺寸。注意：<strong>动态分辨率仍包含图像块划分，也可能为适配预算调整图像尺寸。</strong>它不承诺所有原始像素都无损进入模型。</p><details class=\"optional-detail\"><summary>进阶：裁区域与动态分辨率各解决什么？</summary><p>VRFM 先决定哪些页面区域值得识别；动态分辨率再决定这些区域怎样进入视觉编码器。前者减少无关空间内容，后者适应不同形状与细节需求。长条正文与近方形表格不必采用同一种强制尺寸。输入预算仍需限制，推理时要记录 min_pixels、max_pixels 及实际预处理。</p></details>"
-      },
-      {
-        "title": "Projector：把视觉特征接到语言模型",
-        "body": "<p>视觉编码器已经把图像写成一串向量。语言模型有自己的输入尺寸和表示方式，需要先把这串向量转换过去。论文为此接了一个 Projector，由两层 MLP 和 GELU 激活组成。</p><p>MLP 是多层感知机，这里负责可训练的数值变换。它交给下一步的仍是一串向量，公式的 LaTeX 会由语言模型生成。</p>"
-      },
-      {
-        "title": "语言模型：结合指令，逐步生成内容",
-        "body": "<p>ERNIE-4.5-0.3B 接收映射后的视觉信息和任务指令，逐步预测输出序列。文字区域需要转录正文，公式需要 LaTeX，表格需要表达单元格及结构，图表识别则可提取数据为 Markdown 表格。同一识别模型通过任务指令处理不同元素。</p><p>指令是一条说明任务的短提示。完整 Pipeline 根据区域类型选择对应任务，例如“识别公式并输出 LaTeX”；这句中文只解释指令含义，不是官方提示词的逐字复刻。OTSL 则是一套用标签表达表格单元格及连接关系的序列格式，帮助模型生成表格结构。</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>输入区域</th><th>论文训练目标／任务</th><th>容易混淆的地方</th></tr></thead><tbody><tr><td>正文</td><td>不同粒度的 OCR 转录</td><td>识别内容与页面顺序分别来自对应阶段。</td></tr><tr><td>公式</td><td>LaTeX，区分行内与独立公式</td><td>不同源码可能渲染成相同公式。</td></tr><tr><td>表格</td><td>OTSL 结构表示</td><td>OTSL 是表格任务表示；整页 Markdown／JSON 是输出组织格式。</td></tr><tr><td>图表</td><td>提取数据为 Markdown 表格</td><td>图表数据提取不同于为图表写一段描述。</td></tr></tbody></table></div><p>0.9B 描述完整 VLM 组件的规模，0.3B 描述其中语言模型的规模。参数量不会随某页的区域数增加；输入 Token、激活与解码缓存会变化，因此显存不能只按参数量推算。</p><details class=\"optional-detail\"><summary>进阶：3D-RoPE 在哪里起作用？</summary><p>论文正文还说明，语言模型使用 3D-RoPE 进行位置表示，让网络利用多模态序列中的位置信息。论文没有独立实验量化它的贡献；页面区域顺序仍由 VRFM 预测。</p></details>"
-      },
-      {
-        "title": "再把内容放回页面",
-        "body": "<p>识别完成后，每个区域有了可读内容，但输出文件还需要顺序和类别。组装程序把这些内容与 VRFM 的布局结果结合，得到整页文档。语言模型的逐步解码顺序与页面区域的阅读顺序属于不同层次。</p>"
+        "title": "关键技术追问：OTSL → HTML → Markdown 能保住全部表格结构吗？",
+        "body": "<p>很多同学容易把 OTSL、HTML 和 Markdown 混成一团。这里结合我们 <a href='#m11'>M11 实测样本 05</a> 的真实产物把转换链路一次讲清：</p><p>1. <b>为什么训练用 OTSL 而不是直接学 HTML？</b>传统 HTML 表格满屏都是重复的 <code>&lt;tr&gt;&lt;td rowspan=&quot;3&quot;&gt;...&lt;/td&gt;&lt;/tr&gt;</code>，序列特别长、括号配对极容易漏。<b>OTSL（优化表格标记语言）</b>只用几个单字符控制符（如新单元格、空单元格、向左合并、向上合并、换行）就能精准表达任意行列合并，输出长度大幅缩短，模型学得更稳。</p><p>2. <b>OTSL 转 HTML 能保住全部结构吗？</b>对于常规二维网格及跨行（<code>rowspan</code>）、跨列（<code>colspan</code>）合并单元格，OTSL 到标准 HTML <code>&lt;table&gt;</code> <b>可以无损恢复行列拓扑</b>（只要模型预测的 OTSL 网格本身行列对齐、没有少格）。</p><p>3. <b>HTML 转纯 Markdown 管道表能保住全部结构吗？</b><b>不能！</b>标准 Markdown 管道表格（<code>| 列1 | 列2 |</code>）天生不支持跨行合并和跨列合并。所以你看我们实测生成的 <code>05_complex_table_main.md</code> 就会发现：<b>PaddleOCR-VL 并没有把复杂表格硬压成 Markdown 管道表，而是直接在 .md 文件里内嵌完整的 HTML <code>&lt;table&gt;</code> 代码</b>，这样既兼容 Markdown 阅读器渲染，又完整保住了 <code>rowspan</code> 和 <code>colspan</code>！</p><div class=\"evidence-note\"><span>实测产物核验</span>上述结论已通过本次 RTX 3090 实测样本 05（Table 2 含 3 处 rowspan）与样本 08（Figure 2 关系表含 colspan='3' 与 rowspan='3'）的真实 .md 输出直接验证。</div>"
       }
     ],
     "example": "",
-    "takeaway": "视觉编码保留图像线索，Projector 映射表示，语言解码生成内容；页面顺序仍由 VRFM 提供。",
-    "talk": "P07 沿一个公式区域讲完整条链，讲到每个模块都说明输入和输出。需要主动修正 PPT 备注中“不切固定图块”和“小字不会被重采样抹掉”的绝对表述，改为动态适配仍受预算限制。",
-    "bridge": "框、顺序和 LaTeX 都能由模型给出。训练时，这三步各需要怎样的答案？",
-    "facts": "正文 §3.1.2：NaViT 风格、Keye-VL、两层 MLP、GELU、ERNIE、3D-RoPE；正文 §3.3.2：OCR、OTSL、LaTeX 与图表训练任务",
-    "analysis": "教学图和交互均有单独标记。示例输出未经模型运行；对方法边界的推断不作为论文实测结论。",
+    "takeaway": "NaViT 按原比例保留细节，2 层 MLP 当视觉到语言的翻译桥，ERNIE-4.5-0.3B 按指令输出四类结构；复杂合并表格通过 OTSL → HTML 保住拓扑，最终直接内嵌在 Markdown 文件中。",
+    "talk": "新版 P08 顺着五步流程讲清“眼睛—翻译桥—轻量大脑”的分工，举正文/公式/表格三张真实裁图说明同一权重切换指令，并提醒 NaViT 仍受像素预算约束、OTSL 是为了短序列好学。",
+    "bridge": "整套推理流水线已经全看懂了，那检测、排序和 0.9B 识别这一身本领是怎么训出来的？3000 万级数据又从哪来？",
+    "facts": "CVPR 2026 正文 §3.1.2, §3.3.2：NaViT, Keye-VL, 2-layer MLP, ERNIE-4.5-0.3B, 3D-RoPE, OTSL；实测核验：样本 05 / 08 真实 .md 中的内嵌 HTML <table>",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
     "quiz": [
       {
         "q": "MLP Projector 最主要的作用是什么？",
@@ -642,65 +691,72 @@ const modules = [
         ]
       }
     ],
-    "practice": "不看提示，解释“裁剪公式、视觉 Token、Projector、LaTeX”各处于哪个步骤。再说明动态分辨率为什么仍可能调整图像。",
+    "practice": "请用大白话回答：“为什么要引入 OTSL？最终生成的 .md 文件里，复杂合并表格还是 Markdown 管道语法吗？”",
     "slidesData": [
       {
         "n": 7,
         "img": "assets/slides/p07.jpg"
       }
     ],
-    "refs": [
-      "正文 §3.1.2：NaViT 风格、Keye-VL、两层 MLP、GELU、ERNIE、3D-RoPE",
-      "正文 §3.3.2：OCR、OTSL、LaTeX 与图表训练任务"
+    "part": "第一篇 · 理解论文",
+    "shortTitle": "0.9B VLM 区域识别",
+    "pptIs": "P08",
+    "pptMl": "P07",
+    "slidesIs": [
+      {
+        "n": 8,
+        "img": "assets/slides-is/p08.jpg"
+      }
     ],
-    "shortTitle": "区域内部的识别",
+    "slidesMl": [
+      {
+        "n": 7,
+        "img": "assets/slides/p07.jpg"
+      }
+    ],
+    "refs": [
+      "CVPR 2026 正文 §3.1.2, §3.3.2：NaViT, Keye-VL, 2-layer MLP, ERNIE-4.5-0.3B, 3D-RoPE, OTSL",
+      "实测核验：样本 05 / 08 真实 .md 中的内嵌 HTML <table>"
+    ],
     "rehearsalRubric": [
-      "能从公式上下标说明为什么需要保留图像位置线索。",
-      "能标出像素、视觉向量、映射后向量和 LaTeX 在哪一步。",
-      "能解释为什么把视觉向量交给 Projector，再送进语言模型。",
-      "能指出本例的平方怎样写进 LaTeX，并换一个任务举例。",
-      "能说出动态分辨率仍可能缩放，以及漏裁上标后会缺什么。"
+      "能用大白话解释 NaViT 动态分辨率，且不说“绝不缩放、绝不切块”的绝对话。",
+      "能说清 2 层 MLP Projector 是视觉向量到语言模型输入空间的翻译桥。",
+      "能分清 0.9B（整个识别 VLM）与 0.3B（内部 ERNIE 语言模型）。",
+      "能说出同一套权重通过指令切换正文、公式、表格、图表四类任务。",
+      "能解释 OTSL 的作用，并说明纯 Markdown 管道表不支持合并单元格，故 .md 中内嵌 HTML 表格。"
     ]
   },
   {
     "id": "m7",
     "num": "07",
-    "title": "模型怎样从标注中学会定位、排序和识别？",
-    "ppt": "P08",
-    "duration": "约 11 分钟",
+    "title": "模型是怎么训出来的？两条解耦链路与多源精修数据管线",
+    "ppt": "新版 P09（旧版 P08）",
+    "duration": "约 10 分钟",
     "slides": [
-      8
+      9
     ],
-    "lead": "推理时，框、顺序和文字是模型给出的答案。训练时，这三类答案从标注来，模型才能知道自己错在哪里。",
-    "goal": "能把检测、排序、内容识别对应到监督目标，并区分三套“两阶段”说法。",
+    "lead": "推理时框、顺序和内容都是模型给的答案；训练时这三件事必须分别给参考答案。而且 VRFM 和 0.9B VLM 是完全分开训练的，中间没有权重串行传递。",
+    "goal": "能分清 VRFM 和 VLM 各自的训练阶段与监督目标，讲清伪标注精修与难例定向合成的思路，并避免把 29M/2.7M 相加或混淆三套“两阶段”。",
     "sections": [
       {
-        "title": "先说明监督信息：模型预测与什么比较",
-        "body": "<p>以找表格为例。训练页上有参考框，检测器可以比较自己的框偏了多远。换成一页新文档做推理时，它用学好的参数直接给出位置。</p><div data-widget=\"training\"></div><p>训练样本同时提供输入和参考答案。模型先预测，再计算与参考答案的差异，这个差异称为损失。优化器根据损失更新可训练参数。推理则使用已经得到的参数处理新输入，通常没有参考答案参与，也不在这个过程中更新权重。</p><p>检测用框和类别作参考。排序要知道哪块先读，识别则要有与裁图对应的文字、LaTeX 或表格结构。给错一种答案，就学不到那一步需要的能力。</p>"
+        "title": "先搞清训练 vs 推理：每一步需要什么参考答案？",
+        "body": "<div data-widget=\"training\"></div><p>训练就是“做题—对答案算误差（损失）—改参数”；推理就是“考场用学好的参数直接答题，不再改权重”。检测需要框和类别答案，排序需要两两先后矩阵答案，VLM 需要裁图配正确文字/公式/表格答案。</p>"
       },
       {
-        "title": "数据先经过标注、检查与补充",
-        "body": "<p>Figure S1 画出了制作文字数据的两条路径。一条给已有图像加标注，另一条直接合成内容。读图时，留意生成的标注在哪里会再被检查。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-s1.png\" data-caption=\"补充材料 Figure S1 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Figure S1\"><img src=\"assets/paper/figure-s1.png\" alt=\"补充材料 Figure S1\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure S1</b>　文字数据由自动标注和合成等路径构建，并覆盖不同语言、场景与粒度。</figcaption></figure><p>论文列出公开数据、合成数据、网络文档和内部积累四类来源。自动标注先由文档解析系统 PP-StructureV3 产生初步标签，再让更强 VLM 结合原图修正，之后过滤可能凭空生成的内容，这类错误称为幻觉。模型生成的参考答案叫伪标签，仍需检查质量。</p><p>对于手写、模糊密集文字或特殊表格等难例，作者先分析薄弱点，再有针对性地合成补充数据。正文与补充材料介绍了流程，但没有公开足以完整重建所有内部数据的清单。</p>"
+        "title": "30M+ 高质量数据怎么造？靠旧系统打草稿 + 大模型批改",
+        "body": "<p>这么大规模的版面、公式、表格和 109 语种标注不可能全靠人工画。论文汇总了<b>公开开源集、合成数据、网页爬取、内部积累</b>四类来源，搭了一条自动化提纯流水线：</p><p>① 先让旧版 <b>PP-StructureV3</b> 自动跑一遍出初稿（业内叫<b>伪标签</b>）；② 请更强的多模态大模型（如 ERNIE-4.5-VL、Qwen2.5-VL）对照原图精修纠错；③ 专门过滤掉大模型凭空瞎编的内容（<b>幻觉过滤</b>），表格还会配判别器复查、公式会用 XeLaTeX 真实渲染筛查；④ 在手工评测集上找出模型最弱的题型（比如手写、模糊、密集特殊表格），<b>定向合成难例</b>反哺训练。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/figure-s1.png\" data-caption=\"补充材料 Figure S1 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Figure S1\"><img src=\"assets/paper/figure-s1.png\" alt=\"补充材料 Figure S1\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Figure S1</b>　补充材料展示的文本数据构建流程：整合多来源、多语言与多粒度，并经自动标注与质量筛选。</figcaption></figure>"
       },
       {
-        "title": "VRFM：先把元素找出来，再学习相对顺序",
-        "body": "<p>检测部分从 PP-DocLayout Plus-L 权重初始化，在 20k+ 样本上训练 100 epochs。一个 epoch 表示按训练安排遍历一轮数据。随后冻结检测核心，也就是停止更新这部分参数，只训练 Pointer Network 200 epochs。</p><p>排序网络学习的是每对区域谁先谁后，监督答案记录在相对顺序矩阵中。预测与参考关系产生损失，再更新排序参数。冻结检测部分，使这一阶段的参数更新集中在排序网络；论文没有单独给出“冻结优于不冻结”的对照。</p><details class=\"optional-detail\"><summary>进阶：排序训练的优化配置</summary><p>论文采用广义交叉熵损失，以提高对噪声标签的耐受性；用 AdamW 优化器更新参数，学习率保持 2e-4。损失规定怎样衡量差异，优化器规定怎样据此调整参数，学习率控制每次调整的步长。</p></details>"
-      },
-      {
-        "title": "VLM：先进行图文对齐，再适配文档任务",
-        "body": "<p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>训练阶段</th><th>数据与轮次</th><th>这个阶段在学什么</th></tr></thead><tbody><tr><td>图文对齐预训练</td><td>29M 图文对，1 epoch</td><td>让视觉表示与语言生成配合，建立图像内容与输出序列的联系。</td></tr><tr><td>指令微调</td><td>2.7M 样本，2 epochs</td><td>在 OCR、表格、公式、图表等任务指令下生成所需表示。</td></tr></tbody></table></div><p>Table 1 写明两个阶段都训练全部组件，包括视觉编码器、Projector 和语言模型。两个阶段都将训练序列长度设为 16384；序列会涉及图像表示和文字，不能将这个上限读成“每页固定有 16384 个视觉 Token”。具体分辨率与学习率留在下方原表中核对。</p><details class=\"optional-detail\"><summary>核对原表：学习率、批量与训练组件</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-1.png\" data-caption=\"正文 Table 1 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Table 1\"><img src=\"assets/paper/table-1.png\" alt=\"正文 Table 1\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 1</b>　两个阶段的可训练组件均为 All。学习率第二阶段更小，batch size 均为 128。</figcaption></figure><p>29M 与 2.7M 是两个训练阶段使用的样本规模，论文没有说明它们完全不重叠。不能相加后断言有 31.7M 个互不重复样本。</p></details>"
-      },
-      {
-        "title": "把三种“阶段”放回正确位置",
-        "body": "<p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>说法</th><th>前一阶段</th><th>后一阶段</th></tr></thead><tbody><tr><td>系统推理</td><td>定位、分类和顺序</td><td>区域内容识别</td></tr><tr><td>VRFM 训练</td><td>训练检测核心</td><td>冻结检测，训练排序网络</td></tr><tr><td>VLM 训练</td><td>图文对齐预训练</td><td>文档任务指令微调</td></tr></tbody></table></div><p>本课程计划验证预训练权重在指定数据上的表现，训练部分按论文讲解。P13 的推理和评测结果仍待补。</p>"
+        "title": "两条独立训练线 + 避开三处高频混淆",
+        "body": "<p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>训练链路</th><th>第一阶段</th><th>第二阶段</th><th>关键细节</th></tr></thead><tbody><tr><td>VRFM（布局与排序）</td><td>20k+ 版面样本，RT-DETR 训 100 epochs</td><td><b>冻结检测核心</b>，只训 Pointer Network 200 epochs</td><td>用噪声鲁棒的 GCE 损失 + AdamW（lr=2e-4），防练排序把找框练坏。</td></tr><tr><td>0.9B VLM（内容识别）</td><td><b>29M</b> 图文对，跨模态对齐预训练 1 epoch</td><td><b>2.7M</b> 四类任务样本，指令微调 2 epochs</td><td>两阶段均为全参可训（All），二阶段把最大分辨率从 1280 提到 2048 个基础块。</td></tr></tbody></table></div><details class=\"optional-detail\"><summary>核对论文原表 Table 1（学习率、批量与序列长度）</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-1.png\" data-caption=\"正文 Table 1 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table 1\"><img src=\"assets/paper/table-1.png\" alt=\"正文 Table 1\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 1</b>　Stage 1 lr: 5e-5→5e-6；Stage 2 lr: 5e-6→5e-7；两阶段 batch size 均为 128，序列上限 16384。</figcaption></figure></details><p><b>汇报防踩坑三连提醒：</b></p><p>1. <b>两条链路完全独立训练</b>，VRFM 训完只给下游提供裁图坐标和顺序，不往 VLM 传权重。</p><p>2. <b>29M 和 2.7M 不能相加</b>说成“31.7M 个互不重复的样本”，论文未声明两阶段数据完全无重叠。</p><p>3. <b>分清三套“两阶段”</b>：系统推理的两阶段（定位排序→识别）、VRFM 训练的两阶段（检测→冻结训排序）、VLM 训练的两阶段（对齐→微调），千万别混着讲。</p><div class=\"exp-jump\"><b>实证联动：</b>想明确区分“跑通官方权重推理”与“复现论文 29M 训练”的界线？ <a href=\"#m9\">去第二篇 M9 看本次实验边界：为什么我们做的是原版权重推理验证而非重训 →</a></div>"
       }
     ],
     "example": "",
-    "takeaway": "检测、排序和识别各有监督目标；训练阶段的划分与推理阶段的分工应分别说明。",
-    "talk": "P08 先解释框、类别、顺序和内容各需要什么参考答案，再沿两条训练线讲关键数字。回到课堂时只保留最重要的阶段与数据规模，细配置留作追问。",
-    "bridge": "知道训练目标之后，再看作者用什么实验检查识别、布局和运行效率。",
-    "facts": "正文 §3.2–3.3、Table 1：数据与训练；补充材料 §I、Figure S1：数据构建细节",
-    "analysis": "教学图和交互均有单独标记。示例输出未经模型运行；对方法边界的推断不作为论文实测结论。",
+    "takeaway": "VRFM（先检测后冻结训排序）与 VLM（先 29M 对齐再 2.7M 微调）完全解耦训练，高质量数据来自“伪标注 → 大模型精修 → 幻觉过滤 → 难例定向合成”循环。",
+    "talk": "新版 P09 照着上下两条泳道 60 秒讲清各阶段目的，顺手用一句话讲透数据提纯流水线；超参数（lr/batch size）不必全念，留在脑子里等老师追问再答。",
+    "bridge": "训练讲完了，论文怎么考这份模型的成绩单？主实验 92.62 分、消融实验和 A100 效率表各自证明了什么、又没证明什么？",
+    "facts": "CVPR 2026 正文 §3.2–3.3, Table 1；补充材料 §I, Figure S1：四类数据构建与自动精修",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
     "quiz": [
       {
         "q": "VRFM 第二阶段训练时，论文冻结了什么？",
@@ -743,68 +799,83 @@ const modules = [
         ]
       }
     ],
-    "practice": "画出三行“两阶段”表，并说出 VRFM 排序训练时哪些参数会更新、哪些不会。再解释为什么预训练权重推理不能证明已复现训练。",
+    "practice": "画出“三套两阶段”对照，并说明 VRFM 为什么要冻结检测核心再训排序，以及为什么 29M 和 2.7M 不能直接相加。",
     "slidesData": [
       {
         "n": 8,
         "img": "assets/slides/p08.jpg"
       }
     ],
-    "refs": [
-      "正文 §3.2–3.3、Table 1：数据与训练",
-      "补充材料 §I、Figure S1：数据构建细节"
+    "part": "第一篇 · 理解论文",
+    "shortTitle": "训练过程与数据构建",
+    "pptIs": "P09",
+    "pptMl": "P08",
+    "slidesIs": [
+      {
+        "n": 9,
+        "img": "assets/slides-is/p09.jpg"
+      }
     ],
-    "shortTitle": "数据与训练",
+    "slidesMl": [
+      {
+        "n": 8,
+        "img": "assets/slides/p08.jpg"
+      }
+    ],
+    "refs": [
+      "CVPR 2026 正文 §3.2–3.3, Table 1",
+      "补充材料 §I, Figure S1：四类数据构建与自动精修"
+    ],
     "rehearsalRubric": [
-      "能说明为什么训练需要参考答案。",
-      "能分别说出检测、排序和识别要用什么监督。",
-      "能区分训练时更新参数与推理时使用参数。",
-      "能举一个伪标签需要检查的例子。",
-      "能交代哪些数据或配置仍无法从论文完整重建。"
+      "能说清 VRFM 两阶段训练顺序，以及为什么要冻结检测核心。",
+      "能说清 VLM 两阶段（29M 对齐 + 2.7M 微调）分别解决什么问题。",
+      "能用大白话解释伪标注、大模型精修、幻觉过滤和难例定向合成。",
+      "能主动避免把 29M 和 2.7M 相加，也能分清三套不同的“两阶段”。",
+      "能明确说明本次课程实验使用官方预训练权重做推理验证，未重跑论文训练。"
     ]
   },
   {
     "id": "m8",
     "num": "08",
-    "title": "读实验：每组数字究竟在回答什么？",
-    "ppt": "P09–P12",
-    "duration": "约 18 分钟",
+    "title": "怎么读懂论文成绩单？指标、主表、消融、多语言与效率边界",
+    "ppt": "新版 P10–P13（旧版 P09–P12）",
+    "duration": "约 16 分钟",
     "slides": [
-      9,
       10,
       11,
-      12
+      12,
+      13
     ],
-    "lead": "分数更高，可能是文字少漏了，也可能是公式或表格认得更准。先分清这些错误，再看论文怎样比较系统、布局和运行效率。",
-    "goal": "能解释指标、读懂主实验与消融，并在报告速度和显存时说明比较对象与限制。",
+    "lead": "不要只会背 92.62 分！这一节把四类指标、S/M/L 同权重三档、独有图表与 109 语种、消融实验的归因边界，以及 A100 与消费级显卡的效率条件一次看清。",
+    "goal": "能讲透每项指标在查什么错、S/M/L 档位的权衡、Table S2 能证明与不能证明的边界，以及为什么 A100 批处理吞吐不能直接类比 RTX 3090 单页耗时。",
     "sections": [
       {
-        "title": "评测前先把四类错误分开",
-        "body": "<p>同一个“2”被读成下标，和整段正文读错顺序，是两种问题。切换下面的例子，看看每个指标在查哪种错误。</p><div data-widget=\"metrics\"></div><p>OmniDocBench v1.5 包含 1,355 页、9 类文档，提供文字、公式、表格和阅读顺序标注。页面级评测让完整系统处理整页，再将结果与标注匹配；元素级评测先用标注框裁好区域，重点检查识别能力。</p><p>文字 Edit 统计把预测改成标注需要插入、删除和替换多少个字符，再用长度归一化。官方代码对匹配文本使用预测与标注长度的较大值作分母，先在每页内累计，再跨页平均。它与把全部字符合并计算的字符错误率（CER）口径不同，不能直接替代。</p><p>公式 CDM 将预测和标注的 LaTeX 渲染成图像，比较字符与空间位置，减少不同 LaTeX 写法的影响；它不负责证明两个式子在数学上等价。TEDS 检查表格结构和内容，TEDS-S 侧重结构；阅读顺序 Edit 比较匹配元素的排列。</p><div class=\"formula-block\">Overall = [100 × (1 − Text Edit) + Formula CDM + Table TEDS] ÷ 3</div><p>此处 CDM 与 TEDS 使用百分制，三项等权平均。阅读顺序与 TEDS-S 单独报告，不进入这个 Overall。92.62 因此是综合得分，不能解释为 92.62% 的页面全部正确。</p>"
+        "title": "一、考卷怎么打分？四类指标分别抓四种错",
+        "body": "<p>文档解析不能只算一个字准率：如果表格数字全对但合并表头串列了，只算字准率照样高分。切换下面标签，看四类指标分别抓什么错：</p><div data-widget=\"metrics\"></div><div class=\"formula-block\">Overall = [ 100 × (1 − Text Edit) + Formula CDM + Table TEDS ] ÷ 3</div><p><b>两个必记口径：</b>① <b>Reading Order Edit（阅读顺序）单独报告，不计入 Overall</b>；② 92.62 是文字、公式、表格三项的百分制平均分，<b>绝不能说成“92.62% 的页面完全正确”</b>。</p>"
       },
       {
-        "title": "主实验：完整系统在同一基准上表现怎样？",
-        "body": "<p>先记住 Overall 再切到分项。一个系统可能在表格上拉开差距，在阅读顺序上却只领先一点。</p><div data-widget=\"results\"></div><p>Table 2 比较多种整页解析系统。图上三种方法 PP-StructureV3、MinerU2.5、PaddleOCR-VL-L 的 Overall 分别为 86.73、90.67、92.62。L 配置比表中最强的对照 MinerU2.5 高 1.95 分。</p><p>PaddleOCR-VL-L 的文字、公式与表格分项更好；阅读顺序 Edit 为 0.043，MinerU2.5 为 0.044，差距较小。实验支持论文所列条件下的整体竞争力，但系统之间还有训练数据、实现和配置差异，主表不能单独确定每个模块贡献了多少。</p><details class=\"optional-detail\"><summary>查看 Table 2 原表与 S／M／L 配置</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-2.png\" data-caption=\"正文 Table 2 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Table 2\"><img src=\"assets/paper/table-2.png\" alt=\"正文 Table 2\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 2</b>　原表同时列出参数量、视觉 Token 和各项成绩。</figcaption></figure><p>S／M／L 是同一权重的不同输入分辨率预算，最大像素数分别为 235200、392000、627200，最低为 3136。对应视觉 Token 数 1898、2259、2561 是表中报告量，不是每个区域的固定上限。官方榜单另有 92.86 记录；与正文 92.62 的具体差异原因尚未确认，本课程以正文为主。</p></details>"
+        "title": "二、主实验（Table 2）与同权重 S / M / L 三档预算",
+        "body": "<div data-widget=\"results\"></div><p>在 OmniDocBench v1.5（1,355 页、9 类文档）上，<b>PaddleOCR-VL-L 拿到 92.62 分</b>，领先传统流水线最强 PP-StructureV3（86.73）接近 6 分、领先 72B 通用大模型 Qwen2.5-VL-72B（87.02）超过 5.5 分、领先同赛道最强专有模型 MinerU2.5（90.67）<b>1.95 分</b>。不过阅读顺序上 0.043 对 0.044 只领先了一点点，汇报时要如实说。</p><p><b>重要问题：S / M / L 三档是不是训了三个不同的模型？</b><b>不是！它们共用同一套 0.9B 权重</b>，区别仅仅在于推理预处理时允许输入的最高像素上限不同——像素预算越高，单页视觉 Token 越多，成绩越精细：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>配置档位</th><th>是否同一权重</th><th>单区像素预算范围</th><th>整页平均视觉 Token</th><th>OmniDocBench v1.5 Overall ↑</th></tr></thead><tbody><tr><td>PaddleOCR-VL-S</td><td>同一套 0.9B</td><td>[3,136, 235,200]</td><td>1,898</td><td>91.55（已超 MinerU2.5 的 90.67）</td></tr><tr><td>PaddleOCR-VL-M</td><td>同一套 0.9B</td><td>[3,136, 392,000]</td><td>2,259</td><td>92.17</td></tr><tr><td>PaddleOCR-VL-L</td><td>同一套 0.9B</td><td>[3,136, 627,200]</td><td>2,561</td><td><b>92.62</b>（CVPR 正文 Table 2 主结果）</td></tr></tbody></table></div><details class=\"optional-detail\"><summary>查看 Table 2 原表 & 92.62 vs 92.86 口径说明</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-2.png\" data-caption=\"正文 Table 2 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table 2\"><img src=\"assets/paper/table-2.png\" alt=\"正文 Table 2\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 2</b>　原表对比了 Pipeline、通用 VLM 和专用 VLM 共三大类方法。</figcaption></figure><p>官方榜单后来记录过 92.86，与 CVPR 2026 正文 Table 2 的 92.62 属不同版本或口径，课堂上统一报论文原表的 92.62，不混用。</p></details>"
       },
       {
-        "title": "VRFM 对照：固定识别模型后，布局方案还重要吗？",
-        "body": "<p>主实验比较的是完整系统，分不清布局方案的单独作用。下面固定同一个识别模型，只换布局方案；先看分数和 Token 各变了多少，再判断这组对照能支持什么。</p><div data-widget=\"ablation\"></div><p>Table S2 固定 PaddleOCR-VL-0.9B，比较 PP-DocLayout 与 VRFM。原表的 Acc.(%) 从 89.96 变为 92.62，同时视觉 Token 从 2347 增为 2561。这支持 VRFM 整体方案在该对照中更有效；得分提升没有伴随更少 Token，因此不能只用“压得更短”解释。</p><p>同表还给出 Qwen3-VL-8B 为 89.60、DocKylin 裁剪后为 87.75、VRFM 配合为 90.37。它说明一种 Token 缩减方式可能损失性能，结构处理方式需要验证。不同识别模型的对照还有训练和适配差异，不能归纳为小模型普遍优于大模型。</p><div class=\"evidence-note\"><span>论文事实与证据边界</span>Table S2 只写了 Acc.(%)，没有详述计算口径。它与 Table 2 的 Overall 都出现 92.62，课堂上仍应按各自的表头引用。这个对照换的是整套布局方案，无法分出 Pointer Network 的单独贡献。两张表也没有独立检验 3D-RoPE 或 Projector。</div><details class=\"optional-detail\"><summary>查看真实消融表</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-s2.png\" data-caption=\"补充材料 Table S2 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Table S2\"><img src=\"assets/paper/table-s2.png\" alt=\"补充材料 Table S2\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table S2</b>　比较时先固定识别模型，再读布局方案、视觉 Token 和得分。</figcaption></figure></details>"
+        "title": "三、超出主表的两大亮点（图表 + 109 语种）与一处坦诚短板",
+        "body": "<p>旧版汇报漏讲了论文两项非常有说服力的元素级与多语言实验（Tables 3–6 & Table S3），但也顺带暴露了一处诚实的短板：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>实验表</th><th>测什么</th><th>核心结果与亮/短板</th></tr></thead><tbody><tr><td>Table 3（表格块）</td><td>OmniDocBench-Table-block</td><td>综合 TEDS <b>0.9046</b> 第一；但<b>纯结构 Structural TEDS 0.9420 略低于 MinerU2.5 的 0.9539</b>（坦诚短板）。</td></tr><tr><td>Table 4（文字块）</td><td>17,148 块、9 类文档</td><td>9 类全部第一或并列第一（学术文献 0.021，最难的是试卷 0.115）。</td></tr><tr><td>Table 5（公式块）</td><td>1,050 张公式裁图</td><td>Overall CDM <b>0.9404</b>（英 0.9773 / 中 0.9035），显著领先 MinerU2.5（0.9187）。</td></tr><tr><td>Table 6（图表块）</td><td>1,801 张内部人工核验图表</td><td>RMS-F1 <b>0.8440</b> > PP-StructureV3（0.8060）> Qwen2.5-VL-72B（0.7300）；<b>MinerU2.5 / dots.ocr / MonkeyOCR 均缺图表解析能力</b>。</td></tr><tr><td>Table S3（多语言）</td><td>10 种代表文字（共支持 109 语种）</td><td>复杂低资源文字优势悬殊：泰卢固语 0.011（竞品 0.758–0.937）、阿拉伯语 0.122、日语 0.086。</td></tr></tbody></table></div><details class=\"optional-detail\"><summary>展开核对 Tables 3–6 与 Table S3 论文原表</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-3.png\" data-caption=\"正文 Table 3 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table 3\"><img src=\"assets/paper/table-3.png\" alt=\"正文 Table 3\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 3</b>　注意 Structural TEDS 一列 MinerU2.5 为 0.9539。</figcaption></figure><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-4.png\" data-caption=\"正文 Table 4 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table 4\"><img src=\"assets/paper/table-4.png\" alt=\"正文 Table 4\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 4</b>　9 类文档文字块编辑距离（越低越好）。</figcaption></figure><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-5.png\" data-caption=\"正文 Table 5 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table 5\"><img src=\"assets/paper/table-5.png\" alt=\"正文 Table 5\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 5</b>　1,050 块公式 CDM 对比。</figcaption></figure><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-6.png\" data-caption=\"正文 Table 6 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table 6\"><img src=\"assets/paper/table-6.png\" alt=\"正文 Table 6\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 6</b>　1,801 张中英文内部图表基准 RMS-F1。</figcaption></figure><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-s3.png\" data-caption=\"补充材料 Table S3 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table S3\"><img src=\"assets/paper/table-s3.png\" alt=\"补充材料 Table S3\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table S3</b>　10 种代表语种编辑距离对比（越低越好）。</figcaption></figure></details>"
       },
       {
-        "title": "效率实验：吞吐提高，是否也更省显存？",
-        "body": "<p>比较同样的两个系统。先看它们一秒能处理几页，再切到平均显存，看速度差有没有伴随显存变化。</p><div data-widget=\"efficiency\"></div><p>Table 7 中，PaddleOCR-VL-L 每秒处理 1.6192 页，MinerU2.5 为 1.0574 页，相对提高约 53.1%。平均显存分别为 42.1 GB 和 41.9 GB，二者接近。论文约 46% 的显存降低是相对 dots.ocr；速度和显存结论各有自己的比较对象。</p><p>正文描述单张 A100、vLLM 0.10.2，按 512 的批量处理 PDF。文中没有充分展开这与服务并发、区域批量的对应关系，因此不应把它直接抄成自己的所有 batch 参数。605.2 秒乘 1.6192 pages/s 约为 980 页，是根据表格推算，论文未说明它与 1,355 页精度评测集的关系。</p><details class=\"optional-detail\"><summary>查看 Table 7 原表</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-7.png\" data-caption=\"正文 Table 7 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Table 7\"><img src=\"assets/paper/table-7.png\" alt=\"正文 Table 7\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 7</b>　阅读单位：总时间、页／秒、Token／秒与平均显存。</figcaption></figure><p>参数量只描述权重规模。运行显存还包含激活、缓存、并发及服务预留，0.9B 不等于系统只需存下 0.9B 个权重。RTX 3090 上的吞吐与显存必须实测。</p></details>"
+        "title": "四、消融实验（Table S2）：能证明什么，不能证明什么？",
+        "body": "<div data-widget=\"ablation\"></div><p>把下游 0.9B 识别模型完全锁死，只换布局模块：旧版 PP-DocLayout 是 89.96 分，换成 VRFM 涨到 <b>92.62 分（+2.66）</b>，同时视觉 Token 还从 2,347 涨到 2,561（+214）——说明提分不是靠硬砍像素偷懒，而是找得更全、排得更顺。另一组里把识别器换成大得多的 <b>Qwen3-VL-8B</b>，配 VRFM 反倒只有 <b>90.37 分</b>（低于配 0.9B 的 92.62），而盲目裁剪的 DocKylin 更跌到 87.75 分。</p><div class=\"evidence-note\"><span>证据边界提醒</span><b>严谨边界：</b>① 消融在补充材料 Table S2（正文未单列）；② 这组对照一次替换了整套布局模块，<b>不能单独剥离出 Pointer Network 或 RT-DETR 微调各自贡献了多少分</b>；③ 论文未对 3D-RoPE、GCE 损失或 2 层 MLP 做单项消融。</div><details class=\"optional-detail\"><summary>查看 Table S2 原表</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-s2.png\" data-caption=\"补充材料 Table S2 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table S2\"><img src=\"assets/paper/table-s2.png\" alt=\"补充材料 Table S2\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table S2</b>　完整 6 组控制变量对照（含 Qwen3-VL-8B 与 DocKylin）。</figcaption></figure></details>"
       },
       {
-        "title": "元素级实验补充什么，留下什么问题？",
-        "body": "<p>整页得分低时，可能是框没找准，也可能是区域里的内容读错。作者让模型直接接收裁好的表格、文字或公式图像，分开看每类内容认得怎样。</p><p>例如 Table 3 中，PaddleOCR-VL-L 的 Overall TEDS 为 0.9046，在表中最高。只看表格结构，MinerU2.5 的 Structural TEDS 是 0.9539，高于 PaddleOCR-VL-L 的 0.9420。同一组表格里，换一个指标，领先的模型就变了。</p><details class=\"optional-detail\"><summary>Table 3：表格块怎样评分？</summary><p>输入来自 OmniDocBench-Table-block。Overall TEDS 同时考虑表格结构和单元格内容，Structural TEDS 只评价结构。如果要单独查合并单元格识别，从 Structural TEDS 入手。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-3.png\" data-caption=\"正文 Table 3 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Table 3\"><img src=\"assets/paper/table-3.png\" alt=\"正文 Table 3\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 3</b>　先看 Overall TEDS 和 Structural TEDS 两列。原表同时给出 Overall Edit Distance。</figcaption></figure></details><details class=\"optional-detail\"><summary>Table 4：哪些文档的文字块仍难读？</summary><p>作者按布局标注从 OmniDocBench v1.5 裁出 17,148 张有文字标注的图像，再按文档类型报告平均归一化编辑距离。Table 4 中，PaddleOCR-VL-L 在学术文献上是 0.021，与 MonkeyOCR-pro-3B 并列；考试卷一列是 0.115。比较模型时要看同一列。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-4.png\" data-caption=\"正文 Table 4 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Table 4\"><img src=\"assets/paper/table-4.png\" alt=\"正文 Table 4\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 4</b>　同一列对应同一种文档类型。编辑距离越低越好。</figcaption></figure></details><details class=\"optional-detail\"><summary>Table 5：裁出公式后还能保住符号与位置吗？</summary><p>作者用 OmniDocBench v1.5 的公式标注框裁出 1,050 张图像。PaddleOCR-VL-L 的公式块 Overall CDM 为 0.9404，按百分制写成 94.04。页面级的 90.90 来自整页输入和相应的匹配流程，两数之差无法单独衡量布局定位的影响。</p><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-5.png\" data-caption=\"正文 Table 5 · 仅裁剪，未修改图内内容\" aria-label=\"放大 Table 5\"><img src=\"assets/paper/table-5.png\" alt=\"正文 Table 5\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 5</b>　看 Overall CDM。原表也分开报告英文和中文列。</figcaption></figure></details><div class=\"evidence-note\"><span>论文事实</span>图表识别使用作者的内部基准。对照这些结果时，需要知道实际评测用的是哪些样本。</div>"
+        "title": "五、效率实验（Table 7 & Table S4）：为什么 A100 速度不能直接套到 RTX 3090？",
+        "body": "<div data-widget=\"efficiency\"></div><p>在单张 <b>A100 + vLLM 0.10.2 + PDF batch=512</b> 条件下，PaddleOCR-VL-L 吞吐 <b>1.6192 pages/s</b>，比 MinerU2.5（1.0574）快 <b>53.1%</b>；但平均显存 <b>42.1 GB vs 41.9 GB</b> 基本持平——论文所谓“显存降 46%”是相对 78.5 GB 的 dots.ocr 说的！另外 Table 7 没写测试页数，各行 <code>总耗时 × pages/s ≈ 980 页</code>，属于表格反推，不是论文声明。</p><p>补充材料 <b>Table S4</b> 给出了消费级单卡（配合 vLLM 推理引擎）的实测，说明 0.9B 确实能在 12–24 GB 单卡上跑起来：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>显卡型号（Table S4, vLLM）</th><th>吞吐（pages/s）</th><th>峰值/平均显存</th><th>对本地实验的启示</th></tr></thead><tbody><tr><td>RTX 4090D</td><td>1.1597</td><td>16.7 GB</td><td>消费级旗舰配 vLLM 批处理可超 1 页/秒</td></tr><tr><td>NVIDIA A10</td><td>0.7921</td><td>14.1 GB</td><td>数据中心中端推理卡可流畅部署</td></tr><tr><td>RTX 5070</td><td>0.7584</td><td>8.9 GB</td><td>不到 9 GB 显存即可运行</td></tr><tr><td>RTX 3060</td><td>0.3568</td><td>11.9 GB</td><td>入门 12 GB 消费卡也能跑通</td></tr></tbody></table></div><p><b>为什么不能拿 A100 的 1.62 pages/s 直接和我们 RTX 3090 实测的 16.1 秒/页硬比？</b>原因有四条：① 显卡算力与显存带宽不同（A100 vs RTX 3090）；② 推理引擎不同（vLLM 专门做了连续批处理与 KV Cache 算子优化，我们本地跑的是原生 Paddle <code>batch_size=1</code> 串行逐块解码）；③ 批大小不同（PDF batch 512 满载 GPU vs 单页串行）；④ 像素预算不同（官方权重默认 <code>max_pixels=2,822,400</code> 高于论文 L 档 <code>627,200</code>）。</p><details class=\"optional-detail\"><summary>查看 Table 7 与 Table S4 原表</summary><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-7.png\" data-caption=\"正文 Table 7 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table 7\"><img src=\"assets/paper/table-7.png\" alt=\"正文 Table 7\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table 7</b>　A100 上四种方法效率与显存对比。</figcaption></figure><figure class=\"paper-figure\"><button class=\"zoom-image\" data-zoom=\"assets/paper/table-s4.png\" data-caption=\"补充材料 Table S4 · 论文原图裁剪，未修改图内内容\" aria-label=\"放大 Table S4\"><img src=\"assets/paper/table-s4.png\" alt=\"补充材料 Table S4\" loading=\"lazy\"><span>点击查看高清原图 ↗</span></button><figcaption><b>论文原图 · Table S4</b>　多硬件（A100/A10/4090D/5070/3060）与 vLLM/SGLang 对比。</figcaption></figure></details><div class=\"exp-jump\"><b>实证联动：</b>第一篇论文精读全部完成！接下来亲眼看看它在真实显卡上怎么搭环境、怎么跑出结果、又在哪里翻车。 <a href=\"#m9\">进入第二篇（M9）：亲手把这套模型在实验室 RTX 3090 上跑起来！ →</a></div>"
       }
     ],
     "example": "",
-    "takeaway": "先明确每组实验的问题和条件，再读指标；整体领先、模块有效和运行更快需要分别举证。",
-    "talk": "P09 先解释四类错误。P10 只讲三种代表方法和分项趋势。P11 固定识别模型读 Table S2。P12 只突出吞吐优势，并明确显存对照与硬件条件。",
-    "bridge": "换到自己的机器和数据，先想清楚哪些条件需要对齐，再决定要跑多大范围。",
-    "facts": "正文 Tables 2–7、§4：页面级、元素级与效率实验；补充材料 Table S2、§III.1：VRFM 对照；OmniDocBench v1_5：Overall、匹配与统计口径",
-    "analysis": "教学图和交互均有单独标记。示例输出未经模型运行；对方法边界的推断不作为论文实测结论。",
+    "takeaway": "92.62 分领先最强对照 1.95 分且兼顾 109 语种与独有图表能力，但读实验必须守住四条边界：Overall 不含顺序、纯表结构略逊 MinerU2.5、Table S2 不能单独归因排序网络、A100 批处理吞吐不能直接类比本地单页推理。",
+    "talk": "新版 P10–P13 节奏要明快：P10 讲四错与总分不含顺序；P11 讲 92.62 + S/M/L + 图表/多语言并坦诚纯结构短板；P12 讲 Table S2 净增益与归因边界；P13 讲 A100 速度与消费级单卡，自然把话筒交给 P14 自己的 RTX 3090 实测。",
+    "bridge": "第一篇“读懂论文”全部打通！从下一节 M9 开始进入第二篇“亲手验证论文”：带你看懂实验室 RTX 3090 的真实环境搭建、完整数据流、8 页实测对照和亲手抓到的错误。",
+    "facts": "CVPR 2026 正文 §4, Tables 2–7；补充材料 §III, Tables S2–S4：消融、多语言与消费级 GPU 实测",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
     "quiz": [
       {
         "q": "OmniDocBench v1.5 的 Overall 是否包含 Reading Order Edit？",
@@ -887,7 +958,7 @@ const modules = [
         ]
       }
     ],
-    "practice": "选主实验、VRFM 对照、效率实验各一项，分别说出验证目标、比较对象、观测结果和结论边界。",
+    "practice": "用 90 秒回答三个追问：① S/M/L 是三个不同模型吗？② Table S2 能证明 Pointer Network 贡献了 2.66 分吗？③ 论文说 1.62 页/秒，为什么你本地跑一页要十几秒？",
     "slidesData": [
       {
         "n": 9,
@@ -906,60 +977,101 @@ const modules = [
         "img": "assets/slides/p12.jpg"
       }
     ],
-    "refs": [
-      "正文 Tables 2–7、§4：页面级、元素级与效率实验",
-      "补充材料 Table S2、§III.1：VRFM 对照",
-      "OmniDocBench v1_5：Overall、匹配与统计口径"
+    "part": "第一篇 · 理解论文",
+    "shortTitle": "评价指标与论文实验",
+    "pptIs": "P10–P13",
+    "pptMl": "P09–P12",
+    "slidesIs": [
+      {
+        "n": 10,
+        "img": "assets/slides-is/p10.jpg"
+      },
+      {
+        "n": 11,
+        "img": "assets/slides-is/p11.jpg"
+      },
+      {
+        "n": 12,
+        "img": "assets/slides-is/p12.jpg"
+      },
+      {
+        "n": 13,
+        "img": "assets/slides-is/p13.jpg"
+      }
     ],
-    "shortTitle": "怎样读实验",
+    "slidesMl": [
+      {
+        "n": 9,
+        "img": "assets/slides/p09.jpg"
+      },
+      {
+        "n": 10,
+        "img": "assets/slides/p10.jpg"
+      },
+      {
+        "n": 11,
+        "img": "assets/slides/p11.jpg"
+      },
+      {
+        "n": 12,
+        "img": "assets/slides/p12.jpg"
+      }
+    ],
+    "refs": [
+      "CVPR 2026 正文 §4, Tables 2–7",
+      "补充材料 §III, Tables S2–S4：消融、多语言与消费级 GPU 实测"
+    ],
     "rehearsalRubric": [
-      "能说清主实验、布局对照、效率实验各问什么。",
-      "能为漏字、错公式、表格错列或错序分别挑指标。",
-      "能用表格块结果解释为什么整页评测还需要补充证据。",
-      "能指出 Table 3 中整体表格分数与结构分数的排名变化。",
-      "能说明速度与显存各比较了谁，以及为何需要在自己的机器上再测。"
+      "能准确说出 Overall 公式并强调 Reading Order 单独报告、不进总分。",
+      "能说明 S/M/L 共用同一套 0.9B 权重，差别只在像素预算。",
+      "能补充 109 语种与独有图表解析，并坦诚纯表格结构略逊 MinerU2.5。",
+      "能解释 Table S2 不能单独证明 Pointer Network 贡献多少分。",
+      "能列出至少 3 条原因，解释为何 A100 vLLM 批处理吞吐不能直接比 RTX 3090 原生单页耗时。"
     ]
   },
   {
     "id": "m9",
     "num": "09",
-    "title": "把论文结论落到一次有证据的复现",
-    "ppt": "P13–P14",
-    "duration": "约 10 分钟",
+    "title": "从零把论文模型跑起来：环境搭建、真实踩坑与原版验真",
+    "ppt": "新版 P14（旧版 P13）",
+    "duration": "约 15 分钟",
     "slides": [
-      13,
       14
     ],
-    "lead": "换到自己的机器，先固定模型和数据。跑完要留下证据，这样遇到分数差异时，才能找到是哪一步出了问题。",
-    "goal": "能准确命名复现范围、列出必要证据，并从具体错误回到方法边界。",
+    "lead": "看懂论文只是第一步，真正把模型在实验室 RTX 3090 上装起来、解决报错、亲眼看着它吐出结构化结果，这套能力以后复现任何计算机视觉论文都用得上。",
+    "goal": "能用大白话讲清 Conda 隔离环境、驱动/框架/权重各自管什么、如何确认跑的是论文原版 v1 且真用了 GPU，并复盘本次遇到的三个真实环境坑。",
     "sections": [
       {
-        "title": "先确认版本，再讨论是否复现成功",
-        "body": "<p>按 <a href=\"#m3\">M3 的组件图</a>检查配置。v1 的布局模型是 PP-DocLayoutV2，区域识别模型是 PaddleOCR-VL-0.9B。官方默认版本可能更新，运行时显式选 v1。把两套权重的修订版或哈希、PaddleOCR／PaddleX 版本、后端和预处理配置都记下来。</p><p>Transformers 是加载模型的软件库，与模型内部的 Transformer 网络结构要分开。通过这个库直接调用识别组件，也需要另外接齐前后的页面处理步骤，才能评测完整 Pipeline。</p><p>评测数据和代码都选择 OmniDocBench v1_5，模型版本与评测集版本分别记录。若对齐上一模块介绍的 L 配置，要核查正文、表格、公式实际收到的图像尺寸和对应像素上限，确认配置没有被任务级参数覆盖。只在代码中填写 max_pixels，还不足以证明预处理已对齐。</p><div class=\"evidence-note\"><span>当前材料状态</span>P13 的推理、耗时、显存和评测结果仍待补。已有记录用于确认环境。</div>"
+        "title": "一、为什么要自己动手跑？这次实验打算验证到哪一步？",
+        "body": "<p>在课堂汇报里，最容易显得虚的是“全程只念论文表格”。自己把模型跑通至少有三层真实价值：① 验证论文原版流水线在消费级单卡上到底能不能跑、吃多少显存、一页要等多久；② 亲眼看到原始 JSON 和 Markdown 输出长什么样，而不是只看论文挑出来的漂亮样例；③ 亲手抓出模型在真实页面上的失败边界，上台回答老师追问才硬气。</p><p>同时我们必须<b>先划清实验边界</b>：本次在单张 RTX 3090 上，使用官方发布的原版 v1 权重，对 <b>8 页覆盖 5 类典型版面的公开文档</b>（全部来自公开论文页面，不含任何内部业务数据）运行完整推理，并增加普通文字识别模型 <b>PP-OCRv5</b> 作同页对照。这属于<b>原版模型小样本推理验证</b>，<b>不是</b>重新训练模型，也<b>没有</b>人工标注真值（GT），因此不宣称复现论文的 92.62 精度分。</p>"
       },
       {
-        "title": "怎样判断该跑全量，还是固定子集",
-        "body": "<p>先用少量页面测出平均每页用时。把实测值填进下面的输入框，就能估算跑完全部页面和一个子集分别要多久。</p><div data-widget=\"reproduction\"></div><p>先用覆盖不同文档类型的少量页面，打通完整推理、Markdown 输出和官方评测，尤其提前验证公式 CDM。再测每页耗时，据此估算 1,355 页的工作量。时间不足时使用预先冻结的 180 页分层子集，覆盖 9 类文档并检查表格、公式和布局多样性。</p><p>跑 180 页时，汇报里称为局部推理复现，注明抽样方法。比较论文分数时要考虑样本构成。用同一指标评完整测试集，可以称为全量推理和评测复现。训练过程仍按原论文报告。</p><p>上一模块的公式评分指标 CDM 也要提前跑通。评测配置中的 CDM_plain 只导出预测公式与参考公式的匹配对；导出后还需实际计算 CDM 得分。有文字与表格成绩，却没有公式 CDM，就缺少 Overall 综合分的一项。</p>"
+        "title": "二、零基础看懂这套软件栈：每个零件负责什么？",
+        "body": "<p>很多同学一配深度学习环境就头大，其实把每一层的分工想成“盖房子”，就一点不神秘了：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>层级</th><th>本次实测版本（脱敏记录）</th><th>用大白话讲它在干嘛</th><th>怎么确认它装对了？</th></tr></thead><tbody><tr><td>GPU 显卡与驱动</td><td>RTX 3090（24 GB）· 驱动 550.163.01</td><td>干重活的算力车间；驱动负责让系统认出显卡，支持最高 CUDA 12.4。</td><td>终端敲 <code>nvidia-smi</code> 能看到 RTX 3090 和 24576 MiB 显存。</td></tr><tr><td>独立 Conda 环境</td><td>新建隔离环境 · Python 3.11.16</td><td>给自己单独隔出一间实验室，装删包绝不会把师兄师姐正在跑的旧环境弄坏。</td><td>敲 <code>which python</code> 指向自己的新环境目录，而非系统或他人环境。</td></tr><tr><td>深度学习框架</td><td>PaddlePaddle-GPU 3.2.1（cu118）</td><td>把矩阵乘法和神经网络送进显卡算的底层引擎（CUDA 12.4 驱动向下兼容 cu118）。</td><td>Python 里 <code>paddle.is_compiled_with_cuda()</code> 返回 <code>True</code>。</td></tr><tr><td>流水线与上层 API</td><td>PaddleX 3.3.12 + PaddleOCR 3.3.2</td><td>把“加载布局模型 → 裁图 → 调 0.9B 识别 → 拼 Markdown”串好的管家。</td><td>查 <code>PaddleOCR-VL.yaml</code> 确认默认加载原版两阶段组件。</td></tr><tr><td>模型权重文件</td><td>PP-DocLayoutV2 + PaddleOCR-VL-0.9B</td><td>真正学过海量文档的“大脑参数”，代码只是骨架，权重才是本领。</td><td>核对本地缓存目录里的文件体积与 SHA256 指纹，确认完整无损。</td></tr></tbody></table></div>"
       },
       {
-        "title": "保留哪些文件，别人才能检查结论",
-        "body": "<p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>证据</th><th>为什么需要</th></tr></thead><tbody><tr><td>版本、配置、命令与模型哈希</td><td>确认实际跑的是哪个系统。</td></tr><tr><td>数据清单、种子和成功／失败页数</td><td>确认评测范围，避免只报告成功页面。</td></tr><tr><td>逐页 JSON、Markdown 和错误日志</td><td>核对内容、结构及异常，不能只看截图。</td></tr><tr><td>耗时、吞吐、显存记录</td><td>明确是否包含预热、GPU 缓存和完整输出生成。</td></tr><tr><td>官方指标 JSON、匹配对和评测日志</td><td>检查评分来源和统计口径。</td></tr></tbody></table></div><p>等每页的预测真正生成后再停表。运行失败、漏页或输出截断时，把页号和原因留下来，并计入测试记录。</p>"
+        "title": "三、如何证明跑的是论文原版 v1，而不是最新版默认 Pipeline？",
+        "body": "<p>这是答辩里极容易被追问的问题：百度官方仓库一直在更新，后续已经推出了 PaddleOCR-VL-1.5（把布局检测换成了多边形实例分割模型 <code>PP-DocLayoutV3</code>）。如果直接装最新版一路默认跑，就会把不同版本的架构混为一谈。</p><p>我们用了三道实证把版本锁死在论文原版 v1：① 锁定 <code>paddleocr==3.3.2</code> 与 <code>paddlex==3.3.12</code>（该发布线默认配置即为原版 v1）；② 实际检查配置 <code>configs/pipelines/PaddleOCR-VL.yaml</code>，确认布局模块为 <code>PP-DocLayoutV2</code>、识别模块为 <code>PaddleOCR-VL-0.9B</code>；③ 记录实际下载并加载的权重文件体积与 SHA256 哈希前 16 位：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>模块角色</th><th>官方模型名</th><th>核心权重文件</th><th>实测体积</th><th>SHA256（前 16 位）</th></tr></thead><tbody><tr><td>粗阶段布局与排序（对应论文 VRFM）</td><td>PP-DocLayoutV2</td><td>inference.pdiparams</td><td>202.34 MB</td><td><code>45404a84c9fdf91d</code></td></tr><tr><td>细阶段视觉语言识别</td><td>PaddleOCR-VL-0.9B</td><td>model.safetensors</td><td>1,828.44 MB</td><td><code>3085f1042e184f68</code></td></tr><tr><td>普通 OCR 基线对照（无版面/表格模块）</td><td>PP-OCRv5_server_det/rec</td><td>官方本地缓存</td><td>—</td><td>官方默认缓存</td></tr></tbody></table></div><div class=\"evidence-note\"><span>原始配置实证</span><b>核验细节（加分发现）：</b>检查已下载的 <code>PaddleOCR-VL/preprocessor_config.json</code> 发现，官方发布权重默认 <code>min_pixels = 147,384</code>、<code>max_pixels = 2,822,400</code>，与 CVPR 论文评测 L 档的 <code>[3,136, 627,200]</code> 并不完全相同。正因为亲手查了配置文件，我们才如实标明这是“原版模型默认推理验证”，而不夸大成“严格对齐论文 L 档评测”。</div>"
       },
       {
-        "title": "沿架构定位错误，再提出改进",
-        "body": "<p>假设表格在最终文件里不见了。用下面的切换演示找一找，哪一步最先缺了信息，以及你会先看哪份输出。</p><div data-widget=\"failures\"></div><p>如果表格完全缺失，先检查是否检测到以及是否进入裁剪；如果框正确但单元格错误，再检查识别结果；如果内容都在却位置交叉，检查排序和组装。这样提出原因有对应证据，避免把所有差异笼统归因于显卡。</p><p>从结构上看，漏检与错裁可能让信息在识别前丢失，区域独立识别也可能缺少跨区域上下文。低置信区域复查和必要的上下文补充是可研究方向，但本论文没有验证这些改进的收益。</p><div class=\"evidence-note\"><span>分析判断</span>交互中的故障开关是机制演示，不是实测错误样本；上述改进属于分析建议。</div>"
+        "title": "四、真实踩过的 3 个工程坑（以及通用排查思路）",
+        "body": "<p>实验室复现很少一路顺风。下面这 3 个都是本次真实遇到的报错，记住排查思路，以后换任何论文都用得上：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>真实报错现象</th><th>为什么会这样？</th><th>怎么解决的？</th><th>可迁移的通用习惯</th></tr></thead><tbody><tr><td><b>坑 1：</b>复用已有 Paddle 3.0.0 环境加载 <code>PP-DocLayoutV2</code> 报错 <code>Type of attribute: strides is not right</code></td><td>新发布的 PIR 静态图模型使用了新版算子属性格式，旧版 Paddle 3.0.0 不认识。</td><td><b>绝不改动已有旧环境</b>，新建独立 Python 3.11 Conda 环境，安装 <code>paddlepaddle-gpu==3.2.1</code>。</td><td>遇算子/序列化报错先看框架版本下限；多人共用服务器永远先建隔离环境。</td></tr><tr><td><b>坑 2：</b>下载权重一直卡住不动，终端没报错也没进度</td><td>跳过源检测后程序默认连向 HuggingFace，服务器直连海外节点卡在 TCP 握手（<code>SYN-SENT</code>）。</td><td>显式指定环境变量 <code>PADDLE_PDX_MODEL_SOURCE=BOS</code>，切回国内百度对象存储官方源高速拉取。</td><td>下载卡死时用网络状态检查确认连向哪个地址，优先切官方国内镜像源。</td></tr><tr><td><b>坑 3：</b>权重加载成功，首帧推理报错 <code>only 0-dimensional arrays can be converted to Python scalars</code></td><td>环境里装了较新的 <code>numpy 2.4.6</code>，移除了对 1 维单元素数组的隐式标量转换，与 PaddleX 3.3.12 冲突。</td><td>在隔离环境里把 NumPy 降级到兼容版本 <code>numpy==1.26.4</code>，全部 8 页一次跑通。</td><td>看到数组转标量/废弃 API 报错，第一时间查 <code>numpy.__version__</code> 是否误升 2.x。</td></tr></tbody></table></div>"
       },
       {
-        "title": "回到 PPT：怎样结束这场报告",
-        "body": "<p>P13 先交代真实完成范围，展示能够追溯的结果，并解释一个具体差异。P14 回到研究问题：先定位有效区域，让紧凑模型集中处理需要识别的内容；与此同时，前级必须尽可能找全、裁准并保留结构。贡献与边界都应沿同一条数据流说明。</p><details class=\"optional-detail\"><summary>准备追问：五个问题及回答要点</summary><p><b>传统 OCR 也先检测再识别，贡献在哪里？</b>面向整页结构解析，将布局检测、学习得到的阅读顺序和统一元素 VLM 配合；不要声称首次提出两阶段 OCR。</p><p><b>排序网络输入什么？</b>按 Figure 4 解释坐标和类别嵌入、关系建模及后处理。</p><p><b>0.9B 为什么可能用到很多显存？</b>区分权重、激活、解码缓存、并发与后端预留。</p><p><b>消融是否证明排序网络独立贡献 2.66 分？</b>Table S2 替换的是布局方案，不能单独归因。</p><p><b>实测低于论文怎么办？</b>依次检查版本、样本范围、分辨率、评测及阶段错误，再用受控对照验证原因。</p></details>"
+        "title": "五、核心代码只有 10 行 + 如何确认程序真在用 GPU？",
+        "body": "<p>别被庞大的仓库吓到，自己动手跑通一页文档并保存全部产物，核心代码其实只有下面这几行。你可以展开直接复制到实验室服务器上亲手跑一遍：</p><details class=\"optional-detail\"><summary>展开：2 分钟亲手跑通命令与 10 行核心代码（可复制）</summary><div class=\"code-card\"><div class=\"code-head\"><span>终端准备与环境自检命令</span><button type=\"button\" class=\"copy-code-btn\" data-copy-code>复制</button></div><pre class=\"code-body\"><code class=\"bash\"># 1. 激活隔离环境并锁定国内官方源\nconda activate &lt;你的隔离环境名&gt;\nexport PADDLE_PDX_MODEL_SOURCE=BOS\nexport PADDLE_PDX_DISABLE_MODEL_SOURCE_CHECK=True\n\n# 2. 一行命令确认 GPU 与环境可用\npython -c \"import paddle, paddleocr, numpy; print(paddle.__version__, paddle.is_compiled_with_cuda(), paddleocr.__version__, numpy.__version__)\"</code></pre></div><div class=\"code-card\"><div class=\"code-head\"><span>最小可运行推理代码（10 行核心）</span><button type=\"button\" class=\"copy-code-btn\" data-copy-code>复制</button></div><pre class=\"code-body\"><code class=\"python\">from paddleocr import PaddleOCRVL\n\n# 实例化原版 v1 流水线（关闭无需的旋转分类与曲面去畸变，聚焦核心两阶段）\npipeline = PaddleOCRVL(\n    use_doc_orientation_classify=False,\n    use_doc_unwarping=False,\n    use_layout_detection=True,   # 开启粗阶段 PP-DocLayoutV2\n    use_chart_recognition=False, # 保持默认配置（M12 会专门分析这项影响）\n    device=\"gpu:0\",\n)\n\n# 对一页文档执行完整解析并保存可视化图、JSON 与 Markdown\nres = list(pipeline.predict(\"samples/08_real_mixed_page.png\"))[0]\nres.save_to_img(\"out\")       # 布局检测框图 + 阅读顺序连线图\nres.save_to_json(\"out\")      # 每块的 bbox、类别、顺序与内容\nres.save_to_markdown(\"out\")  # 可直接阅读或导入知识库的 Markdown</code></pre></div></details><p><b>怎么确认它真在用 RTX 3090，而不是偷偷回退到 CPU？</b>看三处实证就够了：① 启动日志打印 <code>cuda: True</code> 与 <code>gpu_cnt: 1</code>；② 推理期间另开终端跑 <code>nvidia-smi</code>，会看到 GPU 显存占用从空闲约 700 MiB 跃升到 <b>5,528–5,764 MiB</b>（纯 CPU 推理显存不会涨）；③ 单页耗时约 9–26 秒（如果 0.9B VLM 掉到 CPU 跑，一页往往需要几分钟以上）。</p>"
+      },
+      {
+        "title": "六、顺手算一笔时间账：为什么这次选 8 页而不是盲目跑 1,355 页？",
+        "body": "<p>我们用本地实测的原生均值 <b>16.1 秒/页</b> 填进下面估算器就会发现：在原生单页（<code>batch_size=1</code>、未搭 vLLM 服务）模式下，跑完 OmniDocBench v1.5 全量 1,355 页纯推理就要 <b>6 个多小时</b>，且还需另配官方评测环境与 XeLaTeX 算公式 CDM。因此针对课程汇报，优先用 8 页覆盖 5 类典型版面的公开文档跑通整套流程、留全证据并做普通 OCR 对照，是最务实的科研策略。</p><div data-widget=\"reproduction\" data-default-sec=\"16.1\"></div>"
       }
     ],
     "example": "",
-    "takeaway": "复现范围要与实际证据对应；错误分析应追到具体阶段，改进建议应与论文验证分开。",
-    "talk": "P13 只报告已经运行并留证的部分，解释一项差异。P14 以具体错误回扣两阶段设计的前提，贡献与局限都沿定位、识别、组装的过程讲。",
-    "bridge": "做完下面的最终挑战，再回到 P02，试着用陌生页面讲清研究问题。",
-    "facts": "正文 Figure 3、Tables 2、7：方法与对照基准；官方 v1 Pipeline 与模型卡：组件、版本及输出；OmniDocBench v1_5：数据、评测和 CDM 配置",
-    "analysis": "教学图和交互均有单独标记。示例输出未经模型运行；对方法边界的推断不作为论文实测结论。",
+    "takeaway": "复现论文最值钱的不是最后那一行跑通命令，而是隔离环境、锁定原版架构与权重哈希、定位框架/网络/NumPy 冲突，以及用显存和日志证明 GPU 真在干活的整套工程习惯。",
+    "talk": "新版 P14 开场花 20 秒自然带过自己建独立环境、解决 Paddle 3.0 / 国内 BOS 源 / NumPy 2.4 三个小坑的过程，立刻就能让老师听出来“这是学生真自己上手调通的，不是拿网图凑的”。",
+    "bridge": "环境彻底跑通了，权重也稳稳装进了 RTX 3090。下一节 M10，我们拿一张真实混排论文页，亲手点击模型框出来的每一个区域，追踪数据是怎么一步步变成 JSON 和 HTML 表格的。",
+    "facts": "实测原始运行日志 eval_run.log 与 eval_summary.json（2026-12-14）；PaddleOCR 3.3.2 官方配置文件 PaddleOCR-VL.yaml 与权重 preprocessor_config.json",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。",
     "quiz": [
       {
         "q": "只跑了预先抽样的 180 页，最准确的实验名称是什么？",
@@ -969,7 +1081,7 @@ const modules = [
           "重新训练 PaddleOCR-VL"
         ],
         "a": 1,
-        "why": "180 页是从 1,355 页里选出的子集。结果能说明这批页面上的推理表现，汇报时要交代怎么抽样。",
+        "why": "180 页或 8 页都属于小样本/子集推理验证，汇报时必须交代抽样范围，不能说成全量复现或训练复现。",
         "wrongReasons": [
           "没有覆盖完整测试集与训练过程。",
           "",
@@ -1002,7 +1114,7 @@ const modules = [
         ]
       }
     ],
-    "practice": "用 90 秒汇报一次假设中的实验记录框架，不编造数值：交代版本、范围、证据和一项待查问题。再用 40 秒结束整场。",
+    "practice": "不看提示，用 60 秒回答：“你怎么确认自己跑的是论文原版模型而不是新版？配环境时踩了哪几个坑？怎么确认程序真用了 GPU？”",
     "slidesData": [
       {
         "n": 13,
@@ -1013,76 +1125,537 @@ const modules = [
         "img": "assets/slides/p14.jpg"
       }
     ],
-    "refs": [
-      "正文 Figure 3、Tables 2、7：方法与对照基准",
-      "官方 v1 Pipeline 与模型卡：组件、版本及输出",
-      "OmniDocBench v1_5：数据、评测和 CDM 配置"
+    "part": "第二篇 · 亲手验证论文",
+    "shortTitle": "环境配置与原版复现",
+    "pptIs": "P14",
+    "pptMl": "P13",
+    "slidesIs": [
+      {
+        "n": 14,
+        "img": "assets/slides-is/p14.jpg"
+      }
     ],
-    "shortTitle": "复现与方法边界",
+    "slidesMl": [
+      {
+        "n": 13,
+        "img": "assets/slides/p13.jpg"
+      }
+    ],
+    "refs": [
+      "实测原始运行日志 eval_run.log 与 eval_summary.json（2026-12-14）",
+      "PaddleOCR 3.3.2 官方配置文件 PaddleOCR-VL.yaml 与权重 preprocessor_config.json"
+    ],
+    "rehearsalRubric": [
+      "能说清为什么在多人服务器上要建独立 Conda 环境而不改旧环境。",
+      "能说出通过锁定版本、检查 YAML 与核对权重哈希确认运行的是原版 v1。",
+      "能流畅复述 Paddle 3.0 算子错、BOS 源切换、NumPy 2.4 降级中的至少两处真实排查。",
+      "能说明如何用显存跳升（~5.6 GB）和日志确认程序真正跑在 RTX 3090 上。",
+      "能诚实区分“8 页官方权重推理验证”与“完整训练复现 / 全量基准评测”。"
+    ]
+  },
+  {
+    "id": "m10",
+    "num": "10",
+    "part": "第二篇 · 亲手验证论文",
+    "shortTitle": "追踪真实 Pipeline 运行",
+    "duration": "约 16 分钟",
+    "ppt": "新版 P14–P15（旧版 P13）",
+    "pptIs": "P14–P15",
+    "pptMl": "P13",
+    "slides": [
+      14,
+      15
+    ],
+    "slidesIs": [
+      {
+        "n": 14,
+        "img": "assets/slides-is/p14.jpg"
+      },
+      {
+        "n": 15,
+        "img": "assets/slides-is/p15.jpg"
+      }
+    ],
+    "slidesMl": [
+      {
+        "n": 13,
+        "img": "assets/slides/p13.jpg"
+      }
+    ],
+    "title": "点击真实区域框：亲眼追踪一页文档走完整条 Pipeline",
+    "lead": "前面 M3–M6 看的都是教学示意图。这一节换上实验室 RTX 3090 跑出的真实原图、真实检测框、真实坐标和真实识别文件，点哪一块就看哪一块的完整前世今生。",
+    "goal": "能沿着一张真实文档说出从原图到 JSON/Markdown 的每一步数据形态，能自己读懂预测 JSON 字段，并理解为什么跨栏合并会让 JSON 中某些块内容变空。",
+    "sections": [
+      {
+        "title": "一、真实交互查看器：点一个框，看它从像素走到结构化输出",
+        "body": "<p>下面默认加载的是 <b>样本 08（真实图文表公式混排页）</b>——这一页麻雀虽小五脏俱全，同时包含页眉、2 个小标题、3 张表格、2 张曲线图、2 段正文、1 条独立数学公式和 1 个公式编号，共 17 个有效块。你也可以在顶栏切换成 <b>样本 05（25×10 跨栏大表 Table 2）</b> 或 <b>样本 01（双栏学术首页）</b>。</p><p><b>试着这样做：</b>① 先点一下样本 08 里的 <b>#03 表格</b> 或 <b>#10 表格</b>，看看右侧怎么把原始 HTML 渲染成带合并单元格的真表格；② 再点一下 <b>#15 独立公式</b>，提前看看我们亲手抓到的 <code>x_{l+1} → x_{l+l}</code> 小错误；③ 切到 <b>样本 01</b>，对比点击 <b>#09</b> 和 <b>#10</b>，亲眼验证跨栏段落合并！</p><div data-widget=\"real-pipeline\"></div><div class=\"evidence-note\"><span>真实产物与确定性重建标注</span><b>透明说明（不造假）：</b>原图、检测可视化图、阅读顺序图、<code>block_bbox</code>、<code>block_label</code>、<code>block_order</code>、检测置信度 <code>score</code> 及识别文本全部来自 RTX 3090 真实落盘产物。PaddleOCR-VL 推理默认不把中间裁片单独存盘，查看器里的“局部裁图”是由真实原图按输出 JSON 中的 <code>block_bbox</code> 确定性裁出，方便对照检查裁剪边界。</div>"
+      },
+      {
+        "title": "二、手把手教你读懂 PaddleOCR-VL 的真实 JSON 文件",
+        "body": "<p>以后自己跑任何文档解析模型，不能只看漂亮的可视化图，一定要会直接打开它保存的 <code>*_res.json</code>。下面是我们真实产物里最关键的两个列表——注意看清它们<b>到底存了什么、又缺了什么</b>：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>JSON 顶层字段</th><th>存的是哪一阶段结果？</th><th>里面有哪些关键键？</th><th>最容易忽略的真相</th></tr></thead><tbody><tr><td><code>layout_det_res.boxes</code></td><td><b>第一阶段（PP-DocLayoutV2）</b>原始检测输出</td><td><code>cls_id</code>、<code>label</code>、<code>score</code>（检测置信度）、<code>coordinate</code></td><td><b>只有这里有置信度 <code>score</code>！</b>例如样本 04/05 最低框分数降到了 0.413 / 0.407。</td></tr><tr><td><code>parsing_res_list</code></td><td><b>两阶段合并后</b>的最终块列表（按阅读顺序排好）</td><td><code>block_id</code>、<code>block_order</code>、<code>block_label</code>、<code>block_bbox</code>、<code>block_content</code>、<code>group_id</code></td><td><b>默认不含 VLM 识别置信度！</b>不能直接指望 JSON 告诉你“模型对某个字有几成把握”。</td></tr><tr><td><code>model_settings</code></td><td>本次运行开关记录</td><td><code>use_layout_detection</code>、<code>use_chart_recognition</code> 等</td><td>复查问题时第一眼查这里（比如确认图表是不是因为开关为 False 才没识别）。</td></tr></tbody></table></div><details class=\"optional-detail\"><summary>展开查看样本 08 的真实 JSON 片段（脱敏路径，原样保留字段）</summary><div class=\"code-card\"><div class=\"code-head\"><span>08_real_mixed_page_res.json 关键结构节选</span><button type=\"button\" class=\"copy-code-btn\" data-copy-code>复制</button></div><pre class=\"code-body\"><code class=\"json\">{\n  \"width\": 1393, \"height\": 1947,\n  \"layout_det_res\": {\n    \"boxes\": [\n      { \"cls_id\": 21, \"label\": \"table\", \"score\": 0.9612, \"coordinate\": [564.1, 352.3, 1115.4, 479.0] }\n    ]\n  },\n  \"parsing_res_list\": [\n    {\n      \"block_id\": 2, \"block_order\": 3, \"block_label\": \"table\",\n      \"block_bbox\": [564, 352, 1115, 479],\n      \"block_content\": \"&lt;table&gt;&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td colspan=\\\"3\\\"&gt;generalized residual blocks&lt;/td&gt;&lt;/tr&gt;...\"\n    },\n    {\n      \"block_id\": 14, \"block_order\": 15, \"block_label\": \"display_formula\",\n      \"block_bbox\": [427, 1648, 1246, 1719],\n      \"block_content\": \" $$ \\\\mathbf{x}_{l+l}=\\\\sigma(W^{\\\\prime}_{l}\\\\mathbf{x}_{l})... $$ \"\n    }\n  ]\n}</code></pre></div></details>"
+      },
+      {
+        "title": "三、一个真实“假警报”案例：为什么样本 01 的 #10 文本块内容是空的？",
+        "body": "<p>我们在初审全部 8 页原始 JSON 时，曾经吓了一跳：样本 01 的 <code>#10</code>、样本 04 的 <code>#14</code>、样本 05 的 <code>#09</code>，都是标着 <code>text</code> 的正文块，但它们的 <code>block_content</code> 全是空字符串 <code>\"\"</code>！难道是 0.9B 模型随机漏读了？</p><p>顺着坐标一查才恍然大悟：这三个空块<b>全都在右栏最顶部（<code>x ≈ 870</code>）</b>，而且它们的前一块（左栏最底部的正文块）恰好是一句没写完的跨栏长段！翻看 <code>PaddleOCR-VL.yaml</code> 里的配置项 <code>merge_layout_blocks: True</code>，真相大白：<b>后处理程序自动把跨栏续段拼进了左栏末尾的 <code>#09</code> 块里（长度 698 字符，完整收尾于“...major research focus.”），同时把被吸收掉的 <code>#10</code> 内容清空，避免在最终 Markdown 里重复输出同一段话！</b></p><div class=\"evidence-note\"><span>真实排错复盘</span>这个核查过程非常有科研含金量：<b>永远不要只凭 JSON 里某个字段为空就匆忙下“模型漏识”的结论</b>，必须对照相邻块内容和最终 Markdown 交叉核验。</div>"
+      }
+    ],
+    "takeaway": "把抽象架构落回真实 JSON 和可视化图后，每一步接口一目了然：layout_det_res 管检测框与检测置信度，parsing_res_list 管排好序的结构化内容，merge_layout_blocks 负责跨栏续段自动衔接。",
+    "talk": "在课堂上讲 P14–P15 时，如果老师追问“模型实际输出长什么样、JSON 里有没有置信度”，你可以直接讲出 layout_det_res 有框级 score、parsing_res_list 无 VLM 识别置信度，以及跨栏续段自动合并的真实观察。",
+    "practice": "在上面的查看器里选样本 08 的 #03 表格和样本 01 的 #09/#10，合上说明后口述：从原图到最终 Markdown，这个表格一共经历了哪几步？为什么 #10 在 JSON 里是空的？",
+    "refs": [
+      "RTX 3090 真实落盘 JSON：08_real_mixed_page_res.json / 05_complex_table_main_res.json / 01_dual_column_intro_res.json",
+      "官方配置项 merge_layout_blocks: True"
+    ],
+    "rehearsalRubric": [
+      "能对着真实页面说出输入原图 → PP-DocLayoutV2 框+顺序 → 按框裁图 → 0.9B VLM 识别 → 拼装的完整数据变化。",
+      "能区分 layout_det_res.boxes（有检测 score）与 parsing_res_list（无 VLM 识别置信度）。",
+      "能读懂 HTML 表格里的 rowspan 和 colspan 分别代表跨行和跨列合并。",
+      "能解释样本 01 中 #10 内容为空是跨栏段落自动合并，而非 VLM 漏读。",
+      "能诚实说明局部裁图是由真实 bbox 确定性重建，不伪造未保存的中间特征。"
+    ],
+    "bridge": "看完单页从头到尾的运行细节，下一节 M11 我们把视野拉到全部 8 页实验：用真实散点图拆解耗时规律，再拿普通 PP-OCRv5 做同页硬碰硬对照！",
+    "quiz": [
+      {
+        "q": "在本次 RTX 3090 实测产出的真实 JSON 文件中，关于置信度（score）字段的准确说法是？",
+        "opts": [
+          "layout_det_res.boxes 和 parsing_res_list 都有逐字识别置信度",
+          "layout_det_res.boxes 记录了第一阶段检测框的置信度 score，但 parsing_res_list 默认没有 VLM 识别置信度",
+          "整个 JSON 文件里完全没有任何置信度分数"
+        ],
+        "a": 1,
+        "why": "经真实 JSON 核验，检测框在 layout_det_res.boxes 中自带 score（如 0.407–0.990），但 VLM 识别结果列表 parsing_res_list 默认不输出识别置信度。",
+        "wrongReasons": [
+          "VLM 识别阶段默认不输出逐块或逐字置信度，不能把检测框 score 当成识别置信度。",
+          "",
+          "第一阶段 PP-DocLayoutV2 的 layout_det_res.boxes 确实保存了每个框的 score。"
+        ],
+        "displayOrder": [
+          0,
+          2,
+          1
+        ]
+      },
+      {
+        "q": "检查样本 01 的真实 JSON 时发现右栏顶部 #10 文本块的 block_content 为空字符串，核验后的真实原因是？",
+        "opts": [
+          "0.9B 视觉语言模型随机漏读了整个右栏首段",
+          "因为开启了 merge_layout_blocks=True，跨栏续段被自动合并进左栏末段 #09，#10 被清空防重复",
+          "因为默认关闭了图表识别开关"
+        ],
+        "a": 1,
+        "why": "核对 #09 全文与最终 Markdown 后发现，右栏顶部文字已完整接在 #09 末尾，说明是跨栏合并后处理所致，并非漏识。",
+        "wrongReasons": [
+          "未对照相邻块与 Markdown 就判定漏识会得出错误结论。",
+          "",
+          "#10 是正文 text 块，与图表识别开关无关。"
+        ],
+        "displayOrder": [
+          1,
+          0,
+          2
+        ]
+      }
+    ],
+    "example": "",
+    "facts": "RTX 3090 真实落盘 JSON：08_real_mixed_page_res.json / 05_complex_table_main_res.json / 01_dual_column_intro_res.json；官方配置项 merge_layout_blocks: True",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。"
+  },
+  {
+    "id": "m11",
+    "num": "11",
+    "part": "第二篇 · 亲手验证论文",
+    "shortTitle": "8 页实测、性能与 OCR 对照",
+    "duration": "约 16 分钟",
+    "ppt": "新版 P14–P15（旧版 P13）",
+    "pptIs": "P14–P15",
+    "pptMl": "P13",
+    "slides": [
+      14,
+      15
+    ],
+    "slidesIs": [
+      {
+        "n": 14,
+        "img": "assets/slides-is/p14.jpg"
+      },
+      {
+        "n": 15,
+        "img": "assets/slides-is/p15.jpg"
+      }
+    ],
+    "slidesMl": [
+      {
+        "n": 13,
+        "img": "assets/slides/p13.jpg"
+      }
+    ],
+    "title": "全部 8 页实测数据：耗时受谁决定？普通 OCR 为什么快 20 倍却没干同一件事？",
+    "lead": "新版 PPT P14 受版面限制只放了 6 页代表样本；这里补齐全部 8 页原始实测，用真实散点图纠偏耗时规律，并把普通 PP-OCRv5 和 PaddleOCR-VL 放到同一张复杂跨栏大表上硬碰硬对比。",
+    "goal": "能区分初始化、预热、单页耗时与峰值显存，用 8 页散点图讲清耗时是多因素共同作用的结果，并说透普通 OCR 与文档解析的任务边界。",
+    "sections": [
+      {
+        "title": "一、全部 8 页实测交互浏览器（补齐 PPT 未展全的 2 页）",
+        "body": "<p>点击下方任意样本编号，切换查看该页的<b>真实原图、PP-DocLayoutV2 检测框图、阅读顺序连线图、真实类别统计与 Markdown 节选</b>。全部数字均直接取自 RTX 3090 原始运行产物 <code>eval_summary.json</code>。</p><div data-widget=\"exp-gallery\"></div>"
+      },
+      {
+        "title": "二、看懂性能指标 + 修正 PPT P14 的“强正相关”说法",
+        "body": "<p>汇报性能数据时，先分清四个最容易混的数：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>指标名称</th><th>本次实测值</th><th>大白话含义与为什么必须分开报</th></tr></thead><tbody><tr><td>模型初始化耗时</td><td><b>1.73 s</b>（本地缓存）</td><td>把硬盘上的 202 MB + 1.83 GB 权重搬进显卡；服务常驻后只花一次。</td></tr><tr><td>首帧预热耗时</td><td><b>13.62 s</b>（样本 01 首跑）</td><td>首次触发 CUDA 核函数编译与显存分配，通常偏慢，不能算进稳态均值。</td></tr><tr><td>热启动单页耗时</td><td><b>8.60–26.50 s</b>（8 页均值 <b>16.13 s</b>）</td><td>稳态下逐页完成“检测→裁剪→识别→组装”的端到端墙钟时间（原生 batch=1）。</td></tr><tr><td>全局峰值显存</td><td><b>5,764 MiB</b>（约 5.63 GB）</td><td>通过 <code>nvidia-smi</code> 每 0.1 秒采样抓到的最高显存，仅占 3090 总显存约 23%。</td></tr></tbody></table></div><p>再看下面这张<b>真实 8 点散点图</b>——你会立刻发现新版 PPT P14 那句“耗时与输出字符量强正相关”说得太简化了！虽然 8 个点算出来的皮尔逊相关系数是 <code>r = 0.828</code>，但请盯住高高翘在趋势线上方的 <b>样本 07（纯文本双栏参考文献）</b>：</p><div data-widget=\"latency-scatter\"></div><p><b>为什么样本 07 只有 5,710 个字符，却跑了 23.48 秒，比 6,550 字符的样本 04（16.39 秒）还慢了 7 秒？</b>答案藏在<b>非空分块数</b>里：样本 07 把 25 条参考文献切成了 <b>27 个独立非空块</b>，在原生本地 <code>batch_size=1</code> 模式下，模型要串行启动 27 次单独的 VLM 编码与解码循环，单块调度和视觉编码固定开销叠加非常明显；而样本 05 虽然只有 13 个非空块，但一张 25×10 跨栏大表吐出了 14,019 字符（且 HTML 标签拆出的 Token 密度远高于普通英文），解码步数极长，耗时冲到 26.50 秒。</p><div class=\"evidence-note\"><span>同步修正提醒（对应新版 P14）</span><b>同步修正提醒（对应新版 P14）：</b>口播时请不要只说“耗时与输出字符量强正相关”，更严谨的大白话说法是：“单页耗时主要受<b>生成 Token 长度</b>和<b>原生单块串行次数（非空区域数）</b>共同影响——长表格解码步数多，密集参考文献分块多，都会拉长单页耗时；而且样本只有 8 页，仅用来观察规律，不做统计显著性断言。”</div>"
+      },
+      {
+        "title": "三、同页硬碰硬：PP-OCRv5（1.27 秒） vs PaddleOCR-VL（26.50 秒）",
+        "body": "<p>如果只看耗时，普通文字识别模型 <code>PP-OCRv5</code> 处理同一张 Table 2 页面只用了 <b>1.27 秒</b>，比 PaddleOCR-VL（26.50 秒）快了 <b>20.8 倍</b>！那是不是说明 PP-OCRv5 碾压了 PaddleOCR-VL？</p><p><b>绝对不是！两者根本没在干同一件事。</b>PP-OCRv5 只负责找文本行并把每一行认成孤立字符串，压根没有版面分类、双栏阅读顺序和表格结构重建模块。切换下方两个真实对照样本，亲眼看看普通 OCR 吐出的 298 行碎文本，对比 PaddleOCR-VL 还原出的带 <code>rowspan</code> 合并单元格的真 HTML 表格：</p><div data-widget=\"ocr-compare\"></div><p><b>看懂 <code>rowspan</code> 的威力：</b>在 Table 2 第一列里，“Pipeline Tools”覆盖了下面 3 行方法。普通 OCR 只认出一个孤零零的“Pipeline Tools”行，后面的 Marker / MinerU2 / PP-StructureV3 跟它彻底断联；而 PaddleOCR-VL 输出的 HTML 里精准写出了 <code>&lt;td rowspan=&quot;3&quot;&gt;Pipeline Tools&lt;/td&gt;</code>，浏览器或程序一读就知道这三行同属 Pipeline Tools。这就是“多花 25 秒换回整页结构”的真正价值！</p>"
+      }
+    ],
+    "takeaway": "8 页全跑通峰值仅吃 5.6 GB 显存；单页耗时由生成 Token 数与原生 batch=1 串行块数共同决定；PP-OCRv5 快 20.8 倍是因为它只吐散碎文本行，而 PaddleOCR-VL 交付的是保留合并单元格与双栏顺序的结构化文档。",
+    "talk": "讲 P14 时把“快 20 倍”讲成最有说服力的转折：不是谁绝对更好，而是任务目标不同——如果你只要快速扫出几行喷码，普通轻量 OCR 更合适；但如果你要把 25 行复杂论文大表或双栏报告送进知识库，普通 OCR 吐出的 298 行碎字根本没法用。",
+    "practice": "假设老师追问：“你实测 PaddleOCR-VL 比 PP-OCRv5 慢了 20 倍，而且样本 07 字不多为什么反而比样本 04 慢？”请用 60 秒答清楚这两点。",
+    "refs": [
+      "RTX 3090 全部 8 页原始产物 eval_summary.json 与 8 份 *_res.json / *.md",
+      "PP-OCRv5 基线实测产物 baseline_ppocrv5/01 & 05"
+    ],
+    "rehearsalRubric": [
+      "能区分模型初始化（1.73s）、首帧预热（13.62s）、热启动均值（16.13s）与峰值显存（5,764 MiB）。",
+      "能用样本 07（27 块 23.48s）与样本 05（14,019 字 26.50s）说明耗时由生成长度与分块次数共同决定。",
+      "能明确指出 8 页小样本不做“强正相关”的过度统计推断。",
+      "能用样本 05 的 298 行散碎文本 vs 25×10 HTML 合并表解释两类模型完成的是不同任务。",
+      "能结合 HTML 的 rowspan 说明结构化输出相比纯文本行的实际价值。"
+    ],
+    "bridge": "看完了全部 8 页成功表现和性能规律，最后一节 M12 我们专门“挑刺”：亲手解剖实测中抓到的真实错误、厘清论文与本地/新版的全部差异，并完成工程迁移思考与 8 题答辩演练。",
+    "quiz": [
+      {
+        "q": "本次 8 页实测中，样本 07（纯文本参考文献，5,710 字）耗时 23.48 秒，比字数更多的样本 04（6,550 字，16.39 秒）还慢，最合理的分析是？",
+        "opts": [
+          "因为 5,710 字一定比 6,550 字产生更多视觉 Token",
+          "因为样本 07 被切成了 27 个独立非空块，在原生 batch=1 下串行调用 VLM 的固定开销叠加显著",
+          "说明 RTX 3090 显卡出现了随机算力故障"
+        ],
+        "a": 1,
+        "why": "在原生 batch_size=1 本地推理下，单页耗时受输出 Token 长度与非空分块次数共同影响；样本 07 的 27 个非空块明显多于样本 04 的 20 个。",
+        "wrongReasons": [
+          "两页原图尺寸完全相同（1700×2200），字数本身不直接决定视觉 Token。",
+          "",
+          "同一批次连续热启动下这是可复现的结构性耗时差异，并非随机硬件故障。"
+        ],
+        "displayOrder": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "q": "同一张 Table 2 页面上，PP-OCRv5 用时 1.27 秒，PaddleOCR-VL 用时 26.50 秒，据此最恰当的结论是？",
+        "opts": [
+          "PP-OCRv5 综合性能领先 PaddleOCR-VL 20 倍以上",
+          "两者完成的任务边界不同：前者只输出 298 行纯文本，后者额外完成了布局、排序与合并单元格表格结构重建",
+          "说明 PaddleOCR-VL 论文里的 A100 吞吐数据造假"
+        ],
+        "a": 1,
+        "why": "耗时差异首先源于任务目标不同（文本行识别 vs 整页多模态结构化解析），其次才是原生 batch=1 与论文 A100+vLLM 批处理的部署差异。",
+        "wrongReasons": [
+          "交付结果完全不同，不能脱离任务目标单按耗时判优劣。",
+          "",
+          "论文 Table 7 是在 A100 + vLLM 0.10.2 + batch 512 条件下测得，与本地单卡原生模式不可直接混比。"
+        ],
+        "displayOrder": [
+          0,
+          2,
+          1
+        ]
+      }
+    ],
+    "example": "",
+    "facts": "RTX 3090 全部 8 页原始产物 eval_summary.json 与 8 份 *_res.json / *.md；PP-OCRv5 基线实测产物 baseline_ppocrv5/01 & 05",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。"
+  },
+  {
+    "id": "m12",
+    "num": "12",
+    "part": "第二篇 · 亲手验证论文",
+    "shortTitle": "错误分析、版本与答辩",
+    "duration": "约 16 分钟",
+    "ppt": "新版 P15–P16（旧版 P14）",
+    "pptIs": "P15–P16",
+    "pptMl": "P14",
+    "slides": [
+      15,
+      16
+    ],
+    "slidesIs": [
+      {
+        "n": 15,
+        "img": "assets/slides-is/p15.jpg"
+      },
+      {
+        "n": 16,
+        "img": "assets/slides-is/p16.jpg"
+      }
+    ],
+    "slidesMl": [
+      {
+        "n": 14,
+        "img": "assets/slides/p14.jpg"
+      }
+    ],
+    "title": "学会解剖真实错误：边界对照、工程迁移与答辩实战",
+    "lead": "真正读懂一个系统，不仅要看它跑得多漂亮，更要学会面对真实错例做“观察与推测分离”的逆向排查，并想清楚哪些思想能搬回自己的工业项目和智能信息系统。",
+    "goal": "能严谨复盘本次实测抓到的真实错误、讲清论文原版/本地实测/v1.5 三方条件差异、合理评估向工业喷码与档案系统的迁移边界，并独立应对 8 道高频实验答辩追问。",
+    "sections": [
+      {
+        "title": "一、真实错误溯源浏览器：先看现象，再分清“观察”与“待验证假设”",
+        "body": "<p>科研分析最忌讳“看见一个错字就拍脑袋断定是某个模块背锅”。点击下方 5 个真实案例，每个都拆成<b>原图局部 → 预期 vs 实际差异高亮 → 确凿观察 → 待进一步验证的可能原因</b>：</p><div data-widget=\"error-inspector\"></div><p>特别是 <b>样本 08 公式下标 <code>x_{l+1} → x_{l+l}</code></b>，和你正在做的<b>工业喷码识别</b>有着高度相通的本质：<b>上游把目标稳稳框出来了，不代表下游一定认得出极小易混字符</b>（喷码里也常把模糊的 <code>1/I/l</code>、<code>0/O/D</code> 看混）。遇到这类错误，不能凭空武断甩锅给视觉编码器，必须按顺序逐级排查：① 框有没有裁缺笔画？② 送进编码器前的缩放分辨率够不够？③ 是语言解码先验（前面刚出现字母 l）带偏了字符预测？</p>"
+      },
+      {
+        "title": "二、重点澄清：CVPR 论文原版 vs 本次本地实测 vs 后续 v1.5 版本",
+        "body": "<p>周四答辩前，把下面这张三方对照表印在脑子里，无论老师怎么问版本、像素预算、图表或 92.62 分，你都不会说混一句：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>对比维度</th><th>CVPR 2026 论文原版（v1 评测）</th><th>本次 RTX 3090 本地实测</th><th>后续 PaddleOCR-VL-1.5</th></tr></thead><tbody><tr><td>布局检测与排序</td><td>论文称 VRFM（RT-DETR 矩形框 + 6 层 Pointer Network）</td><td>官方 v1 组件 <code>PP-DocLayoutV2</code>（与论文 v1 对应）</td><td>升级为 <code>PP-DocLayoutV3</code>（多边形实例分割，抗弯曲拍屏）</td></tr><tr><td>识别 VLM 权重</td><td>PaddleOCR-VL-0.9B（S/M/L 三档同权重）</td><td>官方 BOS 发布版 <code>PaddleOCR-VL-0.9B</code>（SHA256 <code>3085f104...</code>）</td><td>同为 0.9B 架构，强化畸变/印章/跨页能力</td></tr><tr><td>输入像素预算</td><td>L 档单区 <code>[3,136, 627,200]</code></td><td>官方默认 <code>[147,384, 2,822,400]</code>（<b>与论文 L 档不同</b>）</td><td>按新版官方配置自适应</td></tr><tr><td>图表识别开关</td><td>Table 6 单独启用评测（RMS-F1 0.8440）</td><td>保持官方默认 <code>use_chart_recognition=False</code>（仅裁图）</td><td>支持启用图表识别 + 新增印章与 Text Spotting</td></tr><tr><td>运行硬件与后端</td><td>A100 + vLLM 0.10.2 + batch 512（1.6192 p/s）</td><td>RTX 3090 + Paddle 原生 <code>batch=1</code>（均值 16.13 s/页）</td><td>同样需配 vLLM/SGLang 发挥高吞吐</td></tr><tr><td>实验结论边界</td><td>1,355 页带 GT 正式评测，Overall <b>92.62</b></td><td><b>8 页无人工 GT 推理验证</b>（跑通≠高准确率，不自算精度）</td><td>OmniDocBench v1.5 提升至 94.5%</td></tr></tbody></table></div><details class=\"optional-detail\"><summary>可展开进阶：为什么官方后来要从 v1 升级到 v1.5？</summary><p>正因为原版 v1（PP-DocLayoutV2）输出的是水平矩形框，遇到手机斜拍、书页装订弯曲、倾斜红章或跨页断开的表格时，矩形框容易夹进多余背景或把弯曲行切坏。后续 v1.5 换上多边形实例分割的 PP-DocLayoutV3，并新增跨页表格/段落衔接，本质上就是在修补我们刚刚讨论的“上游裁剪决定下游上限”这条架构短板。</p></details>"
+      },
+      {
+        "title": "三、逆向排错思维 + 向工业喷码与智能信息系统的真实迁移",
+        "body": "<p>遇到整页结果出错时，怎么快速定位是哪一环的锅？用下面的排错开关走一遍逆向检查链路：先查 JSON 布局框 → 再查按框裁出的图 → 再查 VLM 单块输出 → 最后查顺序与拼装。</p><div data-widget=\"failures\"></div><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>应用场景</th><th>哪些思路可以直接迁移？</th><th>哪些不能直接照搬？还必须补什么系统功能？</th></tr></thead><tbody><tr><td><b>我的工业喷码检测与识别</b></td><td>① <b>粗到细算力聚焦</b>：先用轻量检测器精准框出喷码小条带，滤除大片金属/包装反光背景；② <b>保持原生宽高比细读</b>：细长喷码条不硬压成正方形；③ <b>难例定向合成</b>：评估找薄弱字形/断墨子类后定向补数据。</td><td><b>不能直接照搬 0.9B 自回归 VLM 跑高速产线在线检测！</b>实测原生单页要十秒级，而产线往往要求毫秒级节拍。更合理的路线是“轻量在线检测识别 + 离线或低置信难例复核环节按需评估紧凑 VLM”。（注：尚未开展工业数据实测，仅作工程方案探讨。）</td></tr><tr><td><b>法律卷宗 / 历史档案数字化（智能信息系统）</b></td><td>① 结构化 Markdown/JSON 直接服务 RAG 章节切块与精准表内检索；② 用 JSON 中的 <code>block_bbox</code> 做到“问答结果一键高亮回原扫描件位置”。</td><td>光靠单页解析远远不够，必须补齐：① 装订弯曲纠偏与印章/手写批注处理（如升级多边形布局）；② <b>跨页表格与跨页条款自动合并</b>；③ <b>质量复核流程</b>：因为默认 JSON 只有检测框 <code>score</code>、缺 VLM 识别置信度，需补加模型 token logprobs、表格列数/公式语法规则校验与低置信人工抽检。</td></tr></tbody></table></div>"
+      },
+      {
+        "title": "四、答辩实战训练：8 道高频实验与架构追问（先自己答，再看参考）",
+        "body": "<p>下面 8 道题专门模拟老师听完 P14–P16 后最可能连环追问的“硬核问题”。不要直接点展开——先在输入框里写下你的一句话思路，再点“展开参考与实证依据”对照！</p><div data-widget=\"defense-trainer\"></div>"
+      }
+    ],
+    "takeaway": "把论文原版、本地实测与 v1.5 版本边界厘清，学会对真实错例做“观察与假设分离”的逆向排查，再把粗到细思路理性迁移到工业喷码与真实智能信息系统，这篇论文才算真正学成自己的能力。",
+    "talk": "新版 P15–P16 是整场汇报最显功力的收尾：先拿两个亲手抓到的真实错例（x_{l+1}→x_{l+l} 与 LaTeX 花体漏字）证明自己真看了输出文件，再用五段误差链引出 v1→v1.5 演进，最后落回自己的工业喷码项目和档案入库思考，收束自然有深度。",
+    "practice": "合上网页，用 90 秒完成一次完整收尾复述：讲清你的 3090 实测范围与边界、一个真实成功案例、一个真实错例及待查根因，以及对工业喷码或档案系统的两条启发。",
+    "refs": [
+      "本次 RTX 3090 实测样本 01/04/05/08 原始 JSON 与局部裁图",
+      "CVPR 2026 正文 Fig. 3 与 PaddleOCR-VL-1.5 公开演进说明"
+    ],
+    "rehearsalRubric": [
+      "能举出至少 1 个亲手抓到的真实错例（如 x_{l+1}→x_{l+l} 或 LaTeX 漏字）且不武断下单一根因结论。",
+      "能清晰区分 CVPR 论文原版、本次本地实测（含像素预算/默认关闭图表/原生 batch=1）与 v1.5。",
+      "能说清为什么 8 页跑通不等于高准确率、无 GT 不能算 92.62。",
+      "能理性分析工业喷码项目“哪些思想能迁移、为什么不能照搬 0.9B 跑产线在线”。",
+      "能说出法律卷宗/档案系统除单页解析外，还需补跨页合并、弯曲去畸变与识别置信度复核。"
+    ],
+    "bridge": "12 个学习模块全部学完！马上完成下方「最终挑战」（陌生跨栏文档 + 完整实验复述），然后打开顶栏「脱稿演练」把新版 16 页 PPT 顺一遍，周四就能胸有成竹上台！",
+    "quiz": [
+      {
+        "q": "在样本 08 的实测中，独立公式里的 x_{l+1} 被识别成了 x_{l+l}。在没有额外中间特征消融的情况下，最严谨的科研表述是？",
+        "opts": [
+          "这 100% 证明是 NaViT 视觉编码器分辨率不够造成的",
+          "观察到极小斜体数字 1 与字母 l 发生细粒度混淆，但根因究竟偏向裁剪边距、缩放分辨率还是解码语言先验，需进一步检验中间裁图与不同像素预算对照",
+          "说明整个 0.9B 模型的公式识别能力不可用"
+        ],
+        "a": 1,
+        "why": "严格区分“确凿的错误观察”与“待验证的根因推测”是做模型错误分析的基本功；同条公式右侧的 r_{l+1} 识别正常，更需要受控验证而非拍脑袋归因。",
+        "wrongReasons": [
+          "未做不同分辨率对比或裁剪检查前，不能武断归因于单一子模块。",
+          "",
+          "同页其余复杂矩阵结构大多还原正确，单字符下标误识不代表整体不可用。"
+        ],
+        "displayOrder": [
+          1,
+          0,
+          2
+        ]
+      },
+      {
+        "q": "如果要把 PaddleOCR-VL 的思路用到高速工业喷码在线检测系统，以下哪种判断最务实？",
+        "opts": [
+          "直接把 0.9B 自回归 VLM 部署到毫秒级高速产线上逐帧识别",
+          "借鉴其“粗定位聚焦有效区 + 保持原比例细读 + 薄弱难例定向合成”的思想，在线高速检测仍用轻量专用识别器，离线或难例复核再评估引入紧凑 VLM",
+          "工业喷码和文档解析毫无关系，完全没有可迁移之处"
+        ],
+        "a": 1,
+        "why": "本次实测已直观显示 0.9B 原生单页推理需秒级耗时，不适配毫秒级高速在线产线，但粗到细聚焦与难例合成思想高度相通。",
+        "wrongReasons": [
+          "忽略了自回归 VLM 的解码延迟与高速产线毫秒节拍的硬约束。",
+          "",
+          "两者同样面临“大背景小有效区”与“细小易混字符识别”的共性问题。"
+        ],
+        "displayOrder": [
+          0,
+          1,
+          2
+        ]
+      }
+    ],
     "challenge": [
       {
         "prompt": "在纸上圈出标题、正文、公式、表格、图表和图注。表格占了多宽？",
-        "answer": "表格横跨两栏，把页面分成上、下两部分。标题在页顶。公式在左上正文后。图表和图注在右下，相邻但应分别标注。可打开上方的参考框，检查有没有把两个部分错误地圈成一块。",
+        "answer": "表格横跨两栏，把页面分成上、下两部分。标题在页顶，公式在左上正文后，图表和图注在右下相邻但应分别标注。可点上方按钮对照参考框。",
         "review": [
           "m4",
           "复习区域检测"
         ]
       },
       {
-        "prompt": "以跨栏表格为例，写出检测、排序和区域识别各应交出什么。",
-        "answer": "检测交出包含完整表格的边界框和 table 类别。排序确定这块表格在页面中的相对位置。框用于裁图，识别模型收到裁图和任务指令，输出单元格内容与结构。",
+        "prompt": "以跨栏表格为例，写出检测、排序和区域识别各应交出什么（对照你在 M10 看到的真实 JSON 字段）。",
+        "answer": "检测（layout_det_res）交出包含完整表格的 bbox、table 标签与检测置信度 score；排序给出该表格在整页的 block_order；区域识别接收表格裁图与表格指令，经 OTSL→HTML 输出带 colspan/rowspan 的表格结构。",
         "review": [
-          "m3",
-          "复习组件分工"
+          "m10",
+          "复习真实 Pipeline 数据流"
         ]
       },
       {
-        "prompt": "给出一条阅读路径。解释为什么不能顺着纵坐标从上到下读，也不能一直读完左栏再读右栏。",
-        "answer": "右上正文引出 Table 1，左下正文解读表中的结果，所以表格应排在两段之间。参考路径是标题 → 左上正文和公式 → 右上正文 → 表格 → 左下正文 → 图表和图注。只按高度容易把上半页读成交叉顺序。读完整条左栏再转右栏，又会在看表前读到结果分析。你可以提出另一条有版面和内容依据的路径。",
+        "prompt": "给出一条阅读路径，解释为什么不能按纵坐标横向扫，也不能先读完整个左栏再读右栏。",
+        "answer": "右上正文引出 Table 1，左下正文解读表内结果，因此表格应排在两段之间。参考路径：1 标题 → 2 左上正文 → 3 公式 → 4 右上正文 → 5 跨栏表格 → 6 左下正文 → 7 图表 → 8 图注。",
         "review": [
           "m5",
           "复习阅读顺序"
         ]
       },
       {
-        "prompt": "最终结果里整张表格都不见了。你会先看哪个中间产物，接着查哪一步？",
-        "answer": "先看布局结果是否有覆盖完整表格的框和 table 类别。如果缺框，查布局检测与过滤。如果框和类别都正确，再看裁图清单里有没有表格、识别结果是否生成，以及组装时是否丢弃了这一块。",
+        "prompt": "最终 Markdown 里整张表格都不见了，结合 M10 的 JSON 结构，你会按什么顺序排查中间产物？",
+        "answer": "先查 layout_det_res.boxes 里有没有覆盖表格的框以及 score 是否低于阈值（0.5）；有框则查 parsing_res_list 里该块的 block_label 和 block_content 是否生成；若 JSON 里有但 Markdown 里缺，再查组装/格式过滤逻辑。",
         "review": [
-          "m9",
-          "复习故障定位"
+          "m12",
+          "复习错误逆向排查"
         ]
       },
       {
-        "prompt": "表格里的字都读对了，却丢了跨列的表头。你会拿什么证据分辨裁剪、识别和组装的问题？",
-        "answer": "先对照原图与裁图，看跨列表头是否被切掉。裁图完整时，用 VLM 的区域输出检查列的合并关系。若区域输出正确而整页文件错了，再查格式转换和组装。",
+        "prompt": "表格数字都对了，却丢了跨列表头（colspan），你怎么分辨是裁剪切坏了、模型没认出还是格式转换丢了？",
+        "answer": "先按 block_bbox 回原图核对裁剪边界是否切掉表头；裁图完整则检查 JSON 里 block_content 的 HTML 源码有没有 colspan；如果源码正确却在导出纯文本或纯 Markdown 管道表时丢失，则是输出格式转换不支持合并单元格导致。",
         "review": [
           "m6",
-          "复习区域识别"
+          "复习 OTSL/HTML/Markdown 转换"
         ]
       },
       {
-        "prompt": "为两种错误选指标并解释理由。其一是跨列表头被拆开，其二是左右栏接错。",
-        "answer": "用 TEDS-S 看表格结构，能反映跨列表头被拆开。要同时考虑单元格文字可补看 TEDS。用 Reading Order Edit 看匹配区域的排列，页面 Overall 不含这一项。单页可以说明错误，比较模型还需要有标注的样本集。",
+        "prompt": "为两种错误挑合适指标：跨列表头拆开、左右栏接错；并说明 Overall 为什么看不出第二种错。",
+        "answer": "跨列表头拆开看 Table TEDS-S（纯结构）与 TEDS（结构+内容）；左右栏接错看 Reading Order Edit。OmniDocBench v1.5 的 Overall 仅平均文本、公式、表格三项，Reading Order 单独报告，不进总分。",
         "review": [
           "m8",
-          "复习评测指标"
+          "复习评价指标"
         ]
       },
       {
-        "prompt": "合上提示，画出从这页图像到结构化输出的流程。用 90 秒解释为什么分两阶段，并说出一个会失败的地方。",
-        "answer": "先说明整页要保存内容与版面关系。画出布局阶段交付的位置、类别与顺序，画出按框裁图、VLM 按指令识别，再画出按序组装。用跨栏表格说明收益和风险：只把表格区域交给精细识别，但漏检或裁掉表头会让下游缺少信息。",
+        "prompt": "合上提示，用 90 秒串讲整套方法：为什么分两阶段？每步输入输出是什么？架构上最大的前提风险是什么？",
+        "answer": "从文档有效面积均值仅 42.5% 引出分辨率两难；讲清粗阶段 VRFM（PP-DocLayoutV2）定框/类别/顺序、细阶段 0.9B VLM 按指令逐块识别并拼装；指出解耦架构风险在“上游漏框或裁歪，下游无法凭空补救”。",
         "review": [
           "m3",
-          "回到整套流程"
+          "回到整体架构"
+        ]
+      },
+      {
+        "prompt": "【V4 新增 · 完整实验复述挑战】脱离网页，用 90 秒向老师汇报你的 RTX 3090 实测：环境怎么搭、版本怎么锁、跑了什么、发现了哪项性能规律、对比普通 OCR 看到了什么、亲手抓到哪处真实错误？",
+        "answer": "可按四段收束：① 独立 Conda 隔离环境（Paddle 3.2.1 + PaddleOCR 3.3.2 + NumPy 1.26.4，切 BOS 源），经 YAML 与权重哈希确认原版 PP-DocLayoutV2 + 0.9B；② 8 页公开文档全部跑通，峰值显存 5.6 GB，原生均值 16.1 秒，耗时由生成长度与分块次数共同决定；③ 同页对比 PP-OCRv5（1.27s 碎文本 vs 26.5s 25×10 HTML 合并表）点出任务差异；④ 主动亮出样本 08 公式 x_{l+1}→x_{l+l}、样本 04 LaTeX 花体漏字和默认关图表的边界，严守“小样本推理验证、无 GT 不算精度”的口径。",
+        "review": [
+          "m11",
+          "回看 8 页实测与对照"
         ]
       }
     ],
-    "rehearsalRubric": [
-      "能交代复现想验证哪个结果。",
-      "能说明要固定的模型、数据、评测与输出。",
-      "能沿检测、裁剪、识别和组装追查一个错误。",
-      "能说出一份可以请别人复查的证据。",
-      "能准确说明当前完成范围，以及还有什么待测。"
-    ]
+    "example": "",
+    "facts": "本次 RTX 3090 实测样本 01/04/05/08 原始 JSON 与局部裁图；CVPR 2026 正文 Fig. 3 与 PaddleOCR-VL-1.5 公开演进说明",
+    "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。"
   }
 ];
+const IS_SLIDES_GUIDE = {
+  "1": {
+    "title": "封面：PaddleOCR-VL",
+    "task": "报题目、课程名与汇报人，停留 2–3 秒翻页。",
+    "cue": "老师同学们好，今天汇报 CVPR 2026 的 PaddleOCR-VL，先从我自己的研究方向说起。",
+    "key": "不念英文长标题，直接进入 P02。",
+    "qa": "无追问，快速切 P02。"
+  },
+  "2": {
+    "title": "从工业喷码识别到整页复杂文档解析",
+    "task": "交代自己的 CV/OCR 方向、工业喷码背景与选题动机。",
+    "cue": "平时做工业喷码是把一行受反光和断墨干扰的字认准；扩到一整页含公式、跨栏表格的报告，正好对应智能信息系统知识库和 RAG 的数据入口。",
+    "key": "不涉密、讲清 RAG 为什么依赖准确文档解析、顺带提 0.9B 轻到能在 3090 亲手跑通。",
+    "qa": "工业喷码和整页论文有什么共同点？→ 大背景里找小有效区 + 细小易混字符识别。"
+  },
+  "3": {
+    "title": "文档解析不仅要认字，还要恢复结构与阅读顺序",
+    "task": "用真实双栏页讲透 OCR vs 文档解析与三条旧路卡点。",
+    "cue": "指着左图 1–4 号框讲三件事：读内容、认元素（表格合并单元格/公式）、恢复双栏阅读顺序；再一句话概括传统串联、通用大模型和专用模型的瓶颈。",
+    "key": "让外行同学一眼明白“字全认对了，整页照样可能没法用”。",
+    "qa": "PDF 不是能直接复制文字吗，为什么还要从图像解析？→ 扫描件无文本层，电子 PDF 也常丢跨栏顺序和合并表格结构。"
+  },
+  "4": {
+    "title": "整页高分辨率浪费过半算力，缩小又会糊掉细节",
+    "task": "用九类有效面积（均值 42.5%）引出分辨率两难与粗到细思路。",
+    "cue": "PPT 有效面积 39.3%，论文 45.1%，报纸最高也才 60.3%。整页高清会让大量视觉 Token 落在空白上；直接缩小又会糊掉小字和下标。",
+    "key": "【口播注意】主动补一句：42.5% 有效面积不等于直接节省 57.5% 推理耗时，面积、Token 和解码时间是不同概念。",
+    "qa": "视觉 Token 是什么？→ 图像切小块（patch）再压缩编码成的特征向量，类似文字词元。"
+  },
+  "5": {
+    "title": "两阶段粗到细架构：先定结构与顺序，再逐块细读",
+    "task": "沿 Figure 3 建立全局地图，分清 VRFM / PP-DocLayoutV2 与 0.9B。",
+    "cue": "左粗右细：粗阶段 VRFM（官方 v1 代码叫 PP-DocLayoutV2）定框、类别和顺序；细阶段 0.9B VLM 拿裁图和指令读内容；最后按顺序拼成 Markdown/JSON。",
+    "key": "0.9B 仅指右侧识别组件，不含左侧布局网络。",
+    "qa": "为什么不让一个大模型端到端把框、顺序和字全包了？→ 整页高清太贵、长解码易乱序且密集页坐标易漂移。"
+  },
+  "6": {
+    "title": "第一步找位置与类别：RT-DETR 一次输出框和标签",
+    "task": "讲清 RT-DETR 的输入、一次前向两路输出及下游用途。",
+    "cue": "整页图进 RT-DETR（PP-DocLayout Plus-L 初始化），一次前向出边界框（用来裁图）和 25 类标签（用来选下游指令）。此刻还没读字也没排顺序。",
+    "key": "点明输出还带框级检测置信度 score，用于阈值过滤。",
+    "qa": "框出 table 以后是不是已经读懂表格了？→ 不是，此时只有矩形坐标和标签，像素里的文字还没识别。"
+  },
+  "7": {
+    "title": "第二步排阅读顺序：两两比较替代易错的横向扫描",
+    "task": "讲清双栏横向串行错误与 Pointer Network 列和排名直觉。",
+    "cue": "【口播修正】固定四块位置为 1 左上、2 左下、3 右上、4 右下：横向扫会读成 1→3→2→4 串句，按栏才是 1→2→3→4。Pointer Network 像全班两两比高矮，矩阵行=先读、列=后读，按列和 Σ 从小到大排。",
+    "key": "主动说明 0/1 矩阵是教学示意，开源实现用连续概率累加（win-accumulation）。",
+    "qa": "为什么排序网络要同时输入坐标和类别？→ 同在页顶，通栏标题和双栏正文顺序逻辑不同。"
+  },
+  "8": {
+    "title": "第三步细读内容：0.9B 视觉语言模型按指令输出",
+    "task": "用“眼睛—翻译桥—轻量大脑”讲清 VLM 三零件与 OTSL。",
+    "cue": "NaViT 按原比例切小块保留小字（仍受像素预算约束）→ 2 层 MLP 翻译桥 → ERNIE-4.5-0.3B 按指令输出文本、LaTeX、OTSL 表格或图表数据表。",
+    "key": "解释 OTSL 是紧凑表格标记，转 HTML 保住 rowspan/colspan 后直接内嵌在 .md 中。",
+    "qa": "0.9B 和 0.3B 有什么区别？→ 0.9B 是整个识别 VLM，0.3B 只是里面的语言模型。"
+  },
+  "9": {
+    "title": "两条链路分开训练，多源数据经精修与过滤提纯",
+    "task": "讲清解耦训练、冻结策略与伪标注精修数据管线。",
+    "cue": "VRFM 先训检测 100 轮再冻结检测核心单训排序 200 轮；VLM 先 29M 对齐预训练 1 轮再 2.7M 微调 2 轮。数据靠 PP-StructureV3 打初稿 + 大 VLM 精修过滤。",
+    "key": "两条线无权重传递；29M 与 2.7M 不能相加成 31.7M 不重复样本。",
+    "qa": "为什么要冻结检测核心再训排序？→ 防止更新排序损失时破坏已经学稳的定位精度。"
+  },
+  "10": {
+    "title": "四类指标分别检查文字、公式、表格与阅读顺序",
+    "task": "用错例讲懂四指标，并强调 Overall 不含阅读顺序。",
+    "cue": "文字看编辑距离↓，公式渲染后看 CDM↑，表格看行列树 TEDS↑，阅读顺序单独算编辑距离↓。Overall 是前三项等权平均，不含阅读顺序。",
+    "key": "92.62 是综合分，不是 92.62% 页面全对。",
+    "qa": "公式为什么不直接比 LaTeX 字符串？→ 同一公式有多种等价 LaTeX 写法，渲染后比视觉字符与位置更公平。"
+  },
+  "11": {
+    "title": "主评测达 92.62 分，兼顾 109 语种与独有图表解析",
+    "task": "讲清 92.62 领先幅度、S/M/L 同权重三档、多语言/图表优势与纯结构短板。",
+    "cue": "OmniDocBench v1.5 上 L 档 92.62 领先 MinerU2.5 1.95 分；S/M/L 共用同一套权重仅改像素上限；补充 109 语种与独有图表解析，并坦诚纯表格结构 TEDS-S 略逊 MinerU2.5。",
+    "key": "区分论文 92.62 与早期榜单 92.86 口径。",
+    "qa": "S/M/L 是三个不同大小模型吗？→ 不是，都是同一套 0.9B 权重，只调预处理像素上限。"
+  },
+  "12": {
+    "title": "消融验证：固定识别器后，VRFM 仍带来 2.66 分提升",
+    "task": "控制变量解读 Table S2，主动划清归因边界。",
+    "cue": "锁死 0.9B 识别模型，VRFM 比 PP-DocLayout 高 2.66 分且 Token 多 214 个，说明不是靠硬砍像素；换更大 Qwen3-VL-8B 反倒只有 90.37 分。",
+    "key": "不能据此单独拆分 Pointer Network 贡献了多少分。",
+    "qa": "为什么换更大的 8B 模型分数反而低了？→ 专用文档 0.9B 经过 30M 级文档指令精调，且与 VRFM 裁剪分布深度适配。"
+  },
+  "13": {
+    "title": "论文效率：A100 吞吐快 53%，并可部署消费级单卡",
+    "task": "讲清 A100 吞吐优势、显存对比对象与消费级单卡 Table S4。",
+    "cue": "A100+vLLM batch 512 下比 MinerU2.5 快 53.1%，显存基本持平（省 46% 显存是比 dots.ocr）；补充消费级 RTX 4090D/3060 也能跑，自然引出自己的 3090 实测。",
+    "key": "980 页是表格乘积反推，A100 吞吐不能直接类比本地单页。",
+    "qa": "为什么 0.9B 模型在 A100 上显存也占到 42 GB？→ vLLM batch 512 并发缓存和显存池预留占大头，不是权重本身有 42 GB。"
+  },
+  "14": {
+    "title": "实验室 RTX 3090 实测：跑通原版完整文档解析流水线",
+    "task": "展示真实隔离环境、8 页实测与 PP-OCRv5 同页对照。",
+    "cue": "独立建隔离环境解决 Paddle 3.0/BOS 源/NumPy 2.4 三个坑，锁死原版 PP-DocLayoutV2+0.9B 跑通 8 页公开文档：峰值显存 5.6 GB，原生均值 16.1 秒。对照 PP-OCRv5 1.27 秒碎文本，凸显结构化价值。",
+    "key": "【口播补充】8 页全貌见学习站 M11，耗时由生成长度与分块次数共同影响；强调 PP-OCRv5 任务不同；无人工 GT 不算准确率。",
+    "qa": "怎么证明你跑的是原版而不是新版？→ 锁死 paddleocr 3.3.2，查 YAML 为 PP-DocLayoutV2，并核对权重体积与 SHA256。"
+  },
+  "15": {
+    "title": "真实案例观察：规范版面稳健还原，细节与长解码仍见边界",
+    "task": "展示双栏合并/大表成功案例与亲手抓到的真实错误裁图。",
+    "cue": "左看样本 01 双栏续段自动合并和样本 08 17 块准确分离；右看亲手抓到的样本 08 公式 x_{l+1}→x_{l+l}、样本 04 LaTeX 花体漏字和默认关图表边界。",
+    "key": "严谨区分“观察到错误”与“待验证的裁剪/分辨率/解码根因”，并说明官方默认像素上限与论文 L 档不同。",
+    "qa": "公式 x_{l+1} 认错肯定是分辨率太低吗？→ 不能直接断定，需核对裁图边距、改变像素预算与检查解码先验才能定位。"
+  },
+  "16": {
+    "title": "架构局限、版本演进与面向实际系统的工程启发",
+    "task": "收束误差传播链、v1→v1.5 演进与工业喷码/档案系统思考。",
+    "cue": "上游漏框或裁歪下游救不回来（v1.5 因此升级多边形 PP-DocLayoutV3）；工业喷码可迁移“粗定位+原比例细读+难例合成”，不照搬 0.9B 跑高速产线；档案入库还需跨页合并与识别置信度复核。",
+    "key": "一句收尾：把大模型“在哪里花算力”变成可显式设计的结构问题。",
+    "qa": "默认 JSON 能直接做档案质量人工复核吗？→ 只有检测框 score，缺 VLM 识别置信度，需补规则校验或 token logprobs。"
+  }
+};
