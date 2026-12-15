@@ -2,6 +2,10 @@
 """V5 Part 0 Prerequisite Modules (m0a, m0b): OCR Basics, Evolution, PaddleOCR Ecosystem, and Paper Setup."""
 from build_v4_helpers import p, note, table, sec, jump_box, slides_meta
 
+PADDLE_RELEASES = "https://github.com/PaddlePaddle/PaddleOCR/releases/tag/"
+PP_OCR_V6_RELEASE = PADDLE_RELEASES + "v3.7.0"
+PADDLE_38_RELEASE = PADDLE_RELEASES + "v3.8.0"
+
 
 def _exp_fig(src, title, caption):
     return (
@@ -38,7 +42,7 @@ def build_prereq():
                 p("<b>OCR（Optical Character Recognition，光学字符识别）</b>的目标是把图片里的文字转成计算机可以搜索、编辑的文本。但计算机拿到一张照片或扫描件时，看到的并不是汉字或字母，而是一大堆红绿蓝像素数字。"),
                 p("因此，现代通用 OCR 通常把任务拆成前后衔接的五个动作：<b>原始图片 → 文本检测（找到每一行字在哪里，画框）→ 按框裁剪成细长小图 → 文本识别（把单行像素翻译成字符）→ 输出带坐标的文字行</b>。"),
                 '<div class="process-strip"><div><b>① 原始图片</b><span>RGB 像素矩阵</span></div><i>→</i><div><b>② 文本检测</b><span>框出每行文字位置</span></div><i>→</i><div><b>③ 裁剪 + 识别</b><span>单行图读成字符</span></div><i>→</i><div><b>④ 文本行输出</b><span>零散纯文字串</span></div></div>',
-                p("下面三张图不是画出来的示意图，而是本次实验室 RTX 3090 运行普通文字识别模型 <code>PP-OCRv5</code> 处理公开论文首页时的真实步骤产物："),
+                p('下面三张图来自本次 RTX 3090 上实际运行的 <code>PP-OCRv5</code>。现有记录用 v5 演示两步分工。<a href="#m0b">查看 PP-OCRv6 与文档解析线的当前版本</a>。'),
                 _exp_fig("assets/experiment/crops/ocr_demo_orig.jpg", "步骤 1 · 原始输入图像局部", "计算机只看到像素亮度与颜色分布，还不知道哪里是文字、哪里是空白。"),
                 _exp_fig("assets/experiment/crops/ocr_demo_det.jpg", "步骤 2 · 文本检测输出（真实绿框）", "检测模型先像荧光笔一样把每一行文字圈出来，输出四点坐标；此时模型还不知道框里写了什么字。"),
                 _exp_fig("assets/experiment/crops/ocr_demo_line.jpg", "步骤 3 · 按框裁剪单行 → 识别为字符串", "裁出第一行标题后交给识别模块，输出 \"Boosting Document Parsing Effi ciency and Performance\"。"),
@@ -118,24 +122,21 @@ def build_prereq():
         "slidesIs": slides_meta("is", [6, 7]),
         "slidesMl": slides_meta("ml", [1]),
         "title": "PaddleOCR 是什么？理清产品能力体系与本文研究边界",
-        "lead": "很多初学者把 PP-OCRv5、PP-Structure 和 PaddleOCR-VL 当成“新版淘汰旧版”的单线升级，其实它们面向不同任务、并行互补。这节按官方资料把名称、时间线和 CVPR 2026 论文正式立题一次讲清楚。",
-        "goal": "能准确区分 PaddleOCR、PP-OCR、PP-Structure、PP-OCRv5、PaddleOCR-VL 与 PaddleOCR-VL-0.9B 的关系，并清晰说出 CVPR 2026 论文标题与三项核心贡献。",
+        "lead": "先看 2026 年的三条能力线，再分清 PP-OCRv6、PaddleOCR-VL-1.8、本课精读的 v1 和本地实测的 PP-OCRv5。",
+        "goal": "能按任务区分文字识别、专用模块文档解析和基于 VLM 的文档解析，能说出本课论文与实测采用的版本。",
         "sections": [
             sec(
-                "一、一张表分清 PaddleOCR 家族的 6 个常见名字（非单线替代！）",
-                p("<b>PaddleOCR</b> 是百度飞桨开源的 OCR 与文档智能工具体系（2020 年起持续演进，2025 年中推出 <b>PaddleOCR 3.0</b> 统一架构，对应技术报告 <code>arXiv:2507.05595</code>）。它下面并行维护着面向不同场景的能力线，绝不是“出了新名字就把旧模型全淘汰”："),
+                "PaddleOCR 的三条能力线",
+                p(f'PaddleOCR 是工具套件。按 2026-12-16 核对的官方发布记录，套件版本为 <a href="{PADDLE_38_RELEASE}">PaddleOCR 3.8.0</a>。套件、文字识别模型和文档解析模型各有自己的版本号。'),
                 table(
-                    ["名称", "所属角色与官方时间线", "核心解决什么任务？", "能力边界（不擅长什么）"],
+                    ["任务", "官方能力线与版本", "课程里的用法"],
                     [
-                        ["<b>PaddleOCR</b>", "顶层开源平台与工具套件（2020 起，2025 年中升级 3.0）", "统一封装文字识别、版面结构化与多模态文档解析", "它是整个开源生态总称，不是某一个具体模型权重"],
-                        ["<b>PP-OCR 系列</b>", "轻量文字识别线（2020–2022 推出 PP-OCR / v2 / v3）", "端到端轻量文字检测与单行字符识别，部署门槛极低", "只负责认出文字行，不管整页阅读顺序和表格结构"],
-                        ["<b>PP-OCRv5</b>", "PP-OCR 线主力版本（2025 年中随 3.0 推出，含 mobile/server 档）", "极速多语种文字行检测与识别，适合票据、喷码与自然场景", "遇到复杂跨栏论文和合并单元格大表会输出散碎文字行"],
-                        ["<b>PP-Structure 系列</b>", "传统多模块文档线（PP-Structure / V2 → 2025 年中 V3）", "组合布局、OCR、表格、公式等独立小模型还原文档结构", "多模块串联易产生误差传递；本文也用 V3 辅助生成伪标注初稿"],
-                        ["<b>PaddleOCR-VL</b>", "视觉语言文档解析系统（2025 年 10 月开源原版 v1，arXiv:2510.14528）", "粗到细架构 + 紧凑 VLM，专攻复杂多语言整页文档高精度解析", "原生单页解码需秒级，不适配产线毫秒级在线喷码检测（注：2026 年 1 月官方已演进出 v1.5）"],
-                        ["<b>PaddleOCR-VL-0.9B</b>", "PaddleOCR-VL 内部的细阶段识别组件（0.9B 参数）", "接收裁剪区域图与类别指令，输出正文、LaTeX、OTSL 表格与图表数据", "只是识别组件，不包含粗阶段布局与排序模型 PP-DocLayoutV2 的参数"],
+                        ["定位并识别文字行", '<a href="' + PP_OCR_V6_RELEASE + '"><b>PP-OCRv6</b></a> 于 2026-06-11 随 3.7.0 发布，有 tiny、small、medium 三档。官方发布说明列出统一支持 50 种语言。', '<a href="#m0a">M0A</a> 和 <a href="#m11">M11</a> 展示本地 PP-OCRv5 的真实文字行输出。v5 随 3.0 在 2025 年发布。'],
+                        ["用专用模块还原页面", "<b>PP-StructureV3</b> 组合布局、文字、表格、公式等模块。", "论文用它辅助生成伪标注初稿。"],
+                        ["恢复复杂整页结构与内容", '<a href="' + PADDLE_38_RELEASE + '"><b>PaddleOCR-VL-1.8</b></a> 是 2026-12-03 发布的 3.8.0 默认文档解析产线。', '本课精读 2025 年开源的 <b>PaddleOCR-VL v1</b> 及其 CVPR 2026 论文，追踪其中的 PP-DocLayoutV2 与 PaddleOCR-VL-0.9B。'],
                     ],
                 ),
-                note("<b>答辩必防混淆点：</b>第一，PP-OCRv5 和 PaddleOCR-VL 是面向不同任务的平行工具，前者重高速文字行提取，后者重复杂整页结构化；第二，PaddleOCR-VL 是整套系统，PaddleOCR-VL-0.9B 只是里面的细读模型。", "官方体系核实"),
+                p('文字识别版本升级主要改善“图里写了什么”。复杂表格的合并关系、段落顺序和输出格式属于整页解析。看完本节可回到 <a href="#m0a">文字行实测示例</a> 对照这两个层次。'),
             ),
             sec(
                 "二、正式认识这篇 CVPR 2026 论文：标题、作者与核心贡献",
@@ -153,8 +154,8 @@ def build_prereq():
         ],
         "takeaway": "PaddleOCR 下属 PP-OCR（通用认字）、PP-Structure（传统多模块文档）与 PaddleOCR-VL（视觉语言文档解析）三条并行能力线；PaddleOCR-VL-0.9B 仅指系统内的细阶段识别模型。",
         "talk": "新版 P06 用“顶层平台 + 三条平行分支”讲清家族分工，重点纠偏“单线替代”误区并区分系统名和 0.9B 组件；P07 正式亮出 CVPR 2026 标题与三项核心贡献，顺滑切入 P08 现有路线瓶颈。",
-        "practice": "合上网页，用 60 秒回答：PP-OCRv5、PP-StructureV3、PaddleOCR-VL 和 PaddleOCR-VL-0.9B 四个名字分别指什么？为什么不能把它们画成单线升级图？",
-        "refs": ["PaddlePaddle/PaddleOCR 官方仓库与升级说明文档", "PaddleOCR 3.0 技术报告（arXiv:2507.05595）", "CVPR 2026 正文 p.1 与 arXiv:2510.14528"],
+        "practice": "用 60 秒说明 PP-OCRv6 和 PaddleOCR-VL-1.8 各做什么。再说清本课为什么用 v5 展示文字行，并锁定 VL v1 追踪论文。",
+        "refs": ["PaddleOCR 3.7.0 与 3.8.0 官方发布说明（链接见正文）", "PaddleOCR 3.0 技术报告（arXiv:2507.05595）", "CVPR 2026 正文 p.1 与 arXiv:2510.14528"],
         "rehearsalRubric": [
             "能准确说出 PaddleOCR 平台与 PP-OCR / PP-Structure / PaddleOCR-VL 三条线的分工关系。",
             "能明确区分 PaddleOCR-VL（完整系统）与 PaddleOCR-VL-0.9B（细阶段识别组件）。",
@@ -164,10 +165,10 @@ def build_prereq():
         "bridge": "理清家族体系和论文立题后，接下来进入 M1，结合真实双栏页面彻底看懂“为什么字全认对了仍可能解析失败”，以及现有三条文档解析路线的具体局限。",
         "quiz": [
             {
-                "q": "关于 PaddleOCR 生态中 PP-OCRv5、PP-StructureV3 与 PaddleOCR-VL 的关系，最准确的说法是？",
+                "q": "关于 PaddleOCR 生态中 PP-OCRv6、PP-StructureV3 与 PaddleOCR-VL 的关系，最准确的说法是？",
                 "opts": [
-                    "PaddleOCR-VL 发布后已经完全取代 PP-OCRv5，所有高速场景都应直接换用 0.9B VLM",
-                    "它们是 PaddleOCR 平台下分工不同的能力线：PP-OCRv5 主打高速文字行提取，PP-StructureV3 是多模块串联方案，PaddleOCR-VL 专注复杂整页 VLM 解析",
+                    "PaddleOCR-VL 发布后已经完全取代 PP-OCRv6，所有高速场景都应直接换用 0.9B VLM",
+                    "它们是 PaddleOCR 平台下分工不同的能力线：PP-OCRv6 负责文字行检测和识别，PP-StructureV3 是多模块串联方案，PaddleOCR-VL 专注复杂整页 VLM 解析",
                     "这三个名字指的其实是完全同一个模型权重",
                 ],
                 "a": 1,
@@ -182,7 +183,7 @@ def build_prereq():
                 "q": "以下关于名称对应关系的说法，哪一项是严谨准确的？",
                 "opts": [
                     "PaddleOCR-VL-0.9B 包含了布局检测网络 PP-DocLayoutV2 和识别模型的全部参数",
-                    "PaddleOCR-VL 指整套两阶段文档解析系统，而 PaddleOCR-VL-0.9B 仅指细阶段负责内容识别的视觉语言模型组件",
+                    "论文原版 PaddleOCR-VL 指整套两阶段文档解析系统，而 PaddleOCR-VL-0.9B 仅指细阶段负责内容识别的视觉语言模型组件",
                     "CVPR 2026 正式论文标题与 arXiv 报告标题完全一字不差",
                 ],
                 "a": 1,

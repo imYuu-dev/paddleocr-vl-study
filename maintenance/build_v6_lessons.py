@@ -48,18 +48,6 @@ def revise_lessons(parts, experiment_path):
             p("文字行识别解决录入问题。复杂文档还需要知道哪几行属于同一栏，哪个数字在什么单元格里。进入 M1 前，先记住输出需要由后续用途决定。"),
             retained(history)),
     ]
-    ecosystem, identity = m["m0b"]["sections"]
-    m["m0b"]["sections"] = [
-        sec("按任务理解 PaddleOCR 的能力线",
-            '<div class="family-tree"><b>PaddleOCR 工具体系</b><ul>'
-            '<li><strong>PP-OCRv5</strong> · 定位与识别文字行</li>'
-            '<li><strong>PP-StructureV3</strong> · 组合多个专用模块恢复整页结构</li>'
-            '<li><strong>PaddleOCR-VL 原版系统</strong> · PP-DocLayoutV2 做布局，PaddleOCR-VL-0.9B 细读区域</li>'
-            '</ul></div>',
-            p("这三个入口并行分工。之后看到 0.9B 时，先看它指的是右半程区域识别模型的参数规模。"),
-            retained(ecosystem)),
-        identity,
-    ]
     m["m1"]["sections"][1]["body"] = case("原页与结构", "先看表头覆盖哪些列，以及第 15 块公式中的下标。单行字符串没有保存这些关系。") + exp_fig(PAGE, "样本 08 · 原始混排页", "后面会持续追踪同页第 3 块表格与第 15 块公式。") + p("这里只看样本 08 的任务差异。真实 PP-OCRv5 同页对照使用两种工具都跑过的样本 05，在 M11 比较输出。") + m["m1"]["sections"][1]["body"]
     m["m2"]["sections"][1]["body"] = (
         p("屏幕上看到的图像是像素网格。把相邻像素按固定边长分组，每组就是一个 <b>Patch</b>。Patch 经可学习变换得到一排数字，模型再结合相邻图块形成视觉表示。下游收到多少个位置，还取决于它如何合并这些表示。")
@@ -218,7 +206,7 @@ def revise_lessons(parts, experiment_path):
 
     talks = [
         "指着圈出的行框解释检测，再展示同一行的识别结果。接下来问跨栏和表格需要哪些额外信息。",
-        "先分清 PaddleOCR 平台、三条任务线与 0.9B 组件，再交代这篇论文为什么采用先布局、后识别。",
+        "先说 PP-OCRv6 做文字识别，PaddleOCR-VL-1.8 做文档解析。再交代课上精读 VL v1，实测文字行用 PP-OCRv5。",
         "用真实混排页提问：只给一串字，能否恢复表头和每栏的段落？再引出整页解析。",
         "用面积统计交代空白与细节的矛盾，用 2×2 合并后的位置数解释从 Patch 到视觉序列。",
         "沿 Figure 3 按顺序读完框、类别、裁图、识别结果和整页重建，再指给听众看样本 08 的同一块表格。",
@@ -238,6 +226,9 @@ def revise_lessons(parts, experiment_path):
 
 
 def revise_slide_guide(guide):
+    guide[6]["key"] = "PP-OCRv6 随 PaddleOCR 3.7.0 发布，课件里的 PP-OCRv5 对应已有文字行实测。PaddleOCR 3.8.0 默认文档解析产线为 PaddleOCR-VL-1.8。"
+    guide[6]["qa"] = "有 v6 为什么还讲 v5？→ v6 是文字识别线的后续版本。这次用已经采集的 v5 输出看文字行与结构的差异，未跑 v6 的同页对照。"
+    guide[25]["task"] = "收束论文贡献、错例证据与工程判断。简述 v1.5 的布局升级，再明确 3.8.0 默认产线已经是 VL-1.8。"
     guide[15]["cue"] = "整页进入 PP-DocLayoutV2，得到区域并预测阅读顺序。看最终第 3 块 HTML 和第 15 块 LaTeX。表格 block_order 为 null，内部矩阵未导出。"
     guide[15]["key"] = "教学裁片按最终坐标加边距重建，最终列表位置、导出 block_order 与排序模型分数各有用途。"
     guide[9]["cue"] = "面积均值帮助解释背景开销。用 Patch 数和合并后的视觉位置数演示预算，实际耗时还需结合运行设置。"

@@ -374,9 +374,11 @@ $('#navClose').addEventListener('click',closeDrawers);$('#drawerShade').addEvent
 let rehearsalModule=0,rehearsalTrigger=null;
 function slideCorrection(n){
   const notes=state.deckVersion==='is'?{
+    6:'版本更新：PP-OCRv6 于 2026 年 6 月发布。此课件的 v5 来自实测记录。PaddleOCR 3.8.0 默认解析产线是 VL-1.8。',
     15:'口播补充：#03 是最终列表中的位置。该表格导出的 block_order 是 null，内部排序矩阵没有导出。',
     20:'口播补充：Table S2 支持整套布局替换的效果。区域召回和排序各自贡献仍需另外对照。',
-    23:'课堂勘误：27 是最终的非空块数。实际推理调用次数和阶段耗时没有记录。',
+    23:'课堂勘误：27 是最终的非空块数，实际调用次数未知。文字行对照实际使用 v5，官方已发布 v6。',
+    25:'版本更新：v1.5 是多边形定位的历史节点。PaddleOCR 3.8.0 默认文档解析产线为 VL-1.8。',
   }:{
     13:'口播补充：本地为原版 8 页推理验证。区分页耗时、后处理块数与实际调用次数。',
   };

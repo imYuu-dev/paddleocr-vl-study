@@ -45,7 +45,7 @@ def build_m9_m10(base_m9):
             ),
             sec(
                 "三、如何证明跑的是论文原版 v1，而不是最新版默认 Pipeline？",
-                p("这是答辩里极容易被追问的问题：百度官方仓库一直在更新，后续已经推出了 PaddleOCR-VL-1.5（把布局检测换成了多边形实例分割模型 <code>PP-DocLayoutV3</code>）。如果直接装最新版一路默认跑，就会把不同版本的架构混为一谈。"),
+                p("按 2026-12-16 核对的官方说明，<a href=\"https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.8.0\">PaddleOCR 3.8.0</a> 默认加载 PaddleOCR-VL-1.8。复核论文 v1 时，应确认实际加载的布局组件、识别权重和配置。"),
                 p("我们用了三道实证把版本锁死在论文原版 v1：① 锁定 <code>paddleocr==3.3.2</code> 与 <code>paddlex==3.3.12</code>（该发布线默认配置即为原版 v1）；② 实际检查配置 <code>configs/pipelines/PaddleOCR-VL.yaml</code>，确认布局模块为 <code>PP-DocLayoutV2</code>、识别模块为 <code>PaddleOCR-VL-0.9B</code>；③ 记录实际下载并加载的权重文件体积与 SHA256 哈希前 16 位："),
                 table(
                     ["模块角色", "官方模型名", "核心权重文件", "实测体积", "SHA256（前 16 位）"],

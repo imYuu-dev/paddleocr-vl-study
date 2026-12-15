@@ -44,7 +44,7 @@ const modules = [
     "sections": [
       {
         "title": "一行文字，先定位再识别",
-        "body": "<p>假设你只想抄下论文页眉的一行话。程序先决定要裁哪里，再决定框里写了什么。框偏了会漏字，框正确也可能认错字符。看下面同一张图的两步结果，再想想一页里还有表格时要额外保留什么。</p><p><b>OCR（Optical Character Recognition，光学字符识别）</b>的目标是把图片里的文字转成计算机可以搜索、编辑的文本。但计算机拿到一张照片或扫描件时，看到的并不是汉字或字母，而是一大堆红绿蓝像素数字。</p><p>因此，现代通用 OCR 通常把任务拆成前后衔接的五个动作：<b>原始图片 → 文本检测（找到每一行字在哪里，画框）→ 按框裁剪成细长小图 → 文本识别（把单行像素翻译成字符）→ 输出带坐标的文字行</b>。</p><div class=\"process-strip\"><div><b>① 原始图片</b><span>RGB 像素矩阵</span></div><i>→</i><div><b>② 文本检测</b><span>框出每行文字位置</span></div><i>→</i><div><b>③ 裁剪 + 识别</b><span>单行图读成字符</span></div><i>→</i><div><b>④ 文本行输出</b><span>零散纯文字串</span></div></div><p>下面三张图不是画出来的示意图，而是本次实验室 RTX 3090 运行普通文字识别模型 <code>PP-OCRv5</code> 处理公开论文首页时的真实步骤产物：</p><figure class=\"paper-figure\"><button type=\"button\" class=\"zoom-image\" data-zoom=\"assets/experiment/crops/ocr_demo_orig.jpg\" data-caption=\"步骤 1 · 原始输入图像局部 · 计算机只看到像素亮度与颜色分布，还不知道哪里是文字、哪里是空白。\"><img src=\"assets/experiment/crops/ocr_demo_orig.jpg\" alt=\"步骤 1 · 原始输入图像局部\" loading=\"lazy\"><span>放大查看 ↗</span></button><figcaption><b>步骤 1 · 原始输入图像局部</b>　计算机只看到像素亮度与颜色分布，还不知道哪里是文字、哪里是空白。</figcaption></figure><figure class=\"paper-figure\"><button type=\"button\" class=\"zoom-image\" data-zoom=\"assets/experiment/crops/ocr_demo_det.jpg\" data-caption=\"步骤 2 · 文本检测输出（真实绿框） · 检测模型先像荧光笔一样把每一行文字圈出来，输出四点坐标；此时模型还不知道框里写了什么字。\"><img src=\"assets/experiment/crops/ocr_demo_det.jpg\" alt=\"步骤 2 · 文本检测输出（真实绿框）\" loading=\"lazy\"><span>放大查看 ↗</span></button><figcaption><b>步骤 2 · 文本检测输出（真实绿框）</b>　检测模型先像荧光笔一样把每一行文字圈出来，输出四点坐标；此时模型还不知道框里写了什么字。</figcaption></figure><figure class=\"paper-figure\"><button type=\"button\" class=\"zoom-image\" data-zoom=\"assets/experiment/crops/ocr_demo_line.jpg\" data-caption=\"步骤 3 · 按框裁剪单行 → 识别为字符串 · 裁出第一行标题后交给识别模块，输出 \"Boosting Document Parsing Effi ciency and Performance\"。\"><img src=\"assets/experiment/crops/ocr_demo_line.jpg\" alt=\"步骤 3 · 按框裁剪单行 → 识别为字符串\" loading=\"lazy\"><span>放大查看 ↗</span></button><figcaption><b>步骤 3 · 按框裁剪单行 → 识别为字符串</b>　裁出第一行标题后交给识别模块，输出 \"Boosting Document Parsing Effi ciency and Performance\"。</figcaption></figure><div class=\"evidence-note\"><span>零基础核心概念</span><b>一句话分清两者分工：</b>文本检测（Text Detection）负责回答“文字在哪里”，文本识别（Text Recognition）负责回答“框里写了什么”。普通 OCR 做到这里就结束了，交出的只是一行行彼此独立的文字，并不知道哪行属于表格、左右两栏谁先读。</div>"
+        "body": "<p>假设你只想抄下论文页眉的一行话。程序先决定要裁哪里，再决定框里写了什么。框偏了会漏字，框正确也可能认错字符。看下面同一张图的两步结果，再想想一页里还有表格时要额外保留什么。</p><p><b>OCR（Optical Character Recognition，光学字符识别）</b>的目标是把图片里的文字转成计算机可以搜索、编辑的文本。但计算机拿到一张照片或扫描件时，看到的并不是汉字或字母，而是一大堆红绿蓝像素数字。</p><p>因此，现代通用 OCR 通常把任务拆成前后衔接的五个动作：<b>原始图片 → 文本检测（找到每一行字在哪里，画框）→ 按框裁剪成细长小图 → 文本识别（把单行像素翻译成字符）→ 输出带坐标的文字行</b>。</p><div class=\"process-strip\"><div><b>① 原始图片</b><span>RGB 像素矩阵</span></div><i>→</i><div><b>② 文本检测</b><span>框出每行文字位置</span></div><i>→</i><div><b>③ 裁剪 + 识别</b><span>单行图读成字符</span></div><i>→</i><div><b>④ 文本行输出</b><span>零散纯文字串</span></div></div><p>下面三张图来自本次 RTX 3090 上实际运行的 <code>PP-OCRv5</code>。现有记录用 v5 演示两步分工。<a href=\"#m0b\">查看 PP-OCRv6 与文档解析线的当前版本</a>。</p><figure class=\"paper-figure\"><button type=\"button\" class=\"zoom-image\" data-zoom=\"assets/experiment/crops/ocr_demo_orig.jpg\" data-caption=\"步骤 1 · 原始输入图像局部 · 计算机只看到像素亮度与颜色分布，还不知道哪里是文字、哪里是空白。\"><img src=\"assets/experiment/crops/ocr_demo_orig.jpg\" alt=\"步骤 1 · 原始输入图像局部\" loading=\"lazy\"><span>放大查看 ↗</span></button><figcaption><b>步骤 1 · 原始输入图像局部</b>　计算机只看到像素亮度与颜色分布，还不知道哪里是文字、哪里是空白。</figcaption></figure><figure class=\"paper-figure\"><button type=\"button\" class=\"zoom-image\" data-zoom=\"assets/experiment/crops/ocr_demo_det.jpg\" data-caption=\"步骤 2 · 文本检测输出（真实绿框） · 检测模型先像荧光笔一样把每一行文字圈出来，输出四点坐标；此时模型还不知道框里写了什么字。\"><img src=\"assets/experiment/crops/ocr_demo_det.jpg\" alt=\"步骤 2 · 文本检测输出（真实绿框）\" loading=\"lazy\"><span>放大查看 ↗</span></button><figcaption><b>步骤 2 · 文本检测输出（真实绿框）</b>　检测模型先像荧光笔一样把每一行文字圈出来，输出四点坐标；此时模型还不知道框里写了什么字。</figcaption></figure><figure class=\"paper-figure\"><button type=\"button\" class=\"zoom-image\" data-zoom=\"assets/experiment/crops/ocr_demo_line.jpg\" data-caption=\"步骤 3 · 按框裁剪单行 → 识别为字符串 · 裁出第一行标题后交给识别模块，输出 \"Boosting Document Parsing Effi ciency and Performance\"。\"><img src=\"assets/experiment/crops/ocr_demo_line.jpg\" alt=\"步骤 3 · 按框裁剪单行 → 识别为字符串\" loading=\"lazy\"><span>放大查看 ↗</span></button><figcaption><b>步骤 3 · 按框裁剪单行 → 识别为字符串</b>　裁出第一行标题后交给识别模块，输出 \"Boosting Document Parsing Effi ciency and Performance\"。</figcaption></figure><div class=\"evidence-note\"><span>零基础核心概念</span><b>一句话分清两者分工：</b>文本检测（Text Detection）负责回答“文字在哪里”，文本识别（Text Recognition）负责回答“框里写了什么”。普通 OCR 做到这里就结束了，交出的只是一行行彼此独立的文字，并不知道哪行属于表格、左右两栏谁先读。</div>"
       },
       {
         "title": "一页里还有什么要还原",
@@ -141,12 +141,12 @@ const modules = [
       }
     ],
     "title": "PaddleOCR 是什么？理清产品能力体系与本文研究边界",
-    "lead": "很多初学者把 PP-OCRv5、PP-Structure 和 PaddleOCR-VL 当成“新版淘汰旧版”的单线升级，其实它们面向不同任务、并行互补。这节按官方资料把名称、时间线和 CVPR 2026 论文正式立题一次讲清楚。",
-    "goal": "能准确区分 PaddleOCR、PP-OCR、PP-Structure、PP-OCRv5、PaddleOCR-VL 与 PaddleOCR-VL-0.9B 的关系，并清晰说出 CVPR 2026 论文标题与三项核心贡献。",
+    "lead": "先看 2026 年的三条能力线，再分清 PP-OCRv6、PaddleOCR-VL-1.8、本课精读的 v1 和本地实测的 PP-OCRv5。",
+    "goal": "能按任务区分文字识别、专用模块文档解析和基于 VLM 的文档解析，能说出本课论文与实测采用的版本。",
     "sections": [
       {
-        "title": "按任务理解 PaddleOCR 的能力线",
-        "body": "<div class=\"family-tree\"><b>PaddleOCR 工具体系</b><ul><li><strong>PP-OCRv5</strong> · 定位与识别文字行</li><li><strong>PP-StructureV3</strong> · 组合多个专用模块恢复整页结构</li><li><strong>PaddleOCR-VL 原版系统</strong> · PP-DocLayoutV2 做布局，PaddleOCR-VL-0.9B 细读区域</li></ul></div><p>这三个入口并行分工。之后看到 0.9B 时，先看它指的是右半程区域识别模型的参数规模。</p><details class=\"optional-detail\"><summary>一、一张表分清 PaddleOCR 家族的 6 个常见名字（非单线替代！）</summary><p><b>PaddleOCR</b> 是百度飞桨开源的 OCR 与文档智能工具体系（2020 年起持续演进，2025 年中推出 <b>PaddleOCR 3.0</b> 统一架构，对应技术报告 <code>arXiv:2507.05595</code>）。它下面并行维护着面向不同场景的能力线，绝不是“出了新名字就把旧模型全淘汰”：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>名称</th><th>所属角色与官方时间线</th><th>核心解决什么任务？</th><th>能力边界（不擅长什么）</th></tr></thead><tbody><tr><td><b>PaddleOCR</b></td><td>顶层开源平台与工具套件（2020 起，2025 年中升级 3.0）</td><td>统一封装文字识别、版面结构化与多模态文档解析</td><td>它是整个开源生态总称，不是某一个具体模型权重</td></tr><tr><td><b>PP-OCR 系列</b></td><td>轻量文字识别线（2020–2022 推出 PP-OCR / v2 / v3）</td><td>端到端轻量文字检测与单行字符识别，部署门槛极低</td><td>只负责认出文字行，不管整页阅读顺序和表格结构</td></tr><tr><td><b>PP-OCRv5</b></td><td>PP-OCR 线主力版本（2025 年中随 3.0 推出，含 mobile/server 档）</td><td>极速多语种文字行检测与识别，适合票据、喷码与自然场景</td><td>遇到复杂跨栏论文和合并单元格大表会输出散碎文字行</td></tr><tr><td><b>PP-Structure 系列</b></td><td>传统多模块文档线（PP-Structure / V2 → 2025 年中 V3）</td><td>组合布局、OCR、表格、公式等独立小模型还原文档结构</td><td>多模块串联易产生误差传递；本文也用 V3 辅助生成伪标注初稿</td></tr><tr><td><b>PaddleOCR-VL</b></td><td>视觉语言文档解析系统（2025 年 10 月开源原版 v1，arXiv:2510.14528）</td><td>粗到细架构 + 紧凑 VLM，专攻复杂多语言整页文档高精度解析</td><td>原生单页解码需秒级，不适配产线毫秒级在线喷码检测（注：2026 年 1 月官方已演进出 v1.5）</td></tr><tr><td><b>PaddleOCR-VL-0.9B</b></td><td>PaddleOCR-VL 内部的细阶段识别组件（0.9B 参数）</td><td>接收裁剪区域图与类别指令，输出正文、LaTeX、OTSL 表格与图表数据</td><td>只是识别组件，不包含粗阶段布局与排序模型 PP-DocLayoutV2 的参数</td></tr></tbody></table></div><div class=\"evidence-note\"><span>官方体系核实</span><b>答辩必防混淆点：</b>第一，PP-OCRv5 和 PaddleOCR-VL 是面向不同任务的平行工具，前者重高速文字行提取，后者重复杂整页结构化；第二，PaddleOCR-VL 是整套系统，PaddleOCR-VL-0.9B 只是里面的细读模型。</div></details>"
+        "title": "PaddleOCR 的三条能力线",
+        "body": "<p>PaddleOCR 是工具套件。按 2026-12-16 核对的官方发布记录，套件版本为 <a href=\"https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.8.0\">PaddleOCR 3.8.0</a>。套件、文字识别模型和文档解析模型各有自己的版本号。</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>任务</th><th>官方能力线与版本</th><th>课程里的用法</th></tr></thead><tbody><tr><td>定位并识别文字行</td><td><a href=\"https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.7.0\"><b>PP-OCRv6</b></a> 于 2026-06-11 随 3.7.0 发布，有 tiny、small、medium 三档。官方发布说明列出统一支持 50 种语言。</td><td><a href=\"#m0a\">M0A</a> 和 <a href=\"#m11\">M11</a> 展示本地 PP-OCRv5 的真实文字行输出。v5 随 3.0 在 2025 年发布。</td></tr><tr><td>用专用模块还原页面</td><td><b>PP-StructureV3</b> 组合布局、文字、表格、公式等模块。</td><td>论文用它辅助生成伪标注初稿。</td></tr><tr><td>恢复复杂整页结构与内容</td><td><a href=\"https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.8.0\"><b>PaddleOCR-VL-1.8</b></a> 是 2026-12-03 发布的 3.8.0 默认文档解析产线。</td><td>本课精读 2025 年开源的 <b>PaddleOCR-VL v1</b> 及其 CVPR 2026 论文，追踪其中的 PP-DocLayoutV2 与 PaddleOCR-VL-0.9B。</td></tr></tbody></table></div><p>文字识别版本升级主要改善“图里写了什么”。复杂表格的合并关系、段落顺序和输出格式属于整页解析。看完本节可回到 <a href=\"#m0a\">文字行实测示例</a> 对照这两个层次。</p>"
       },
       {
         "title": "二、正式认识这篇 CVPR 2026 论文：标题、作者与核心贡献",
@@ -154,10 +154,10 @@ const modules = [
       }
     ],
     "takeaway": "PaddleOCR 下属 PP-OCR（通用认字）、PP-Structure（传统多模块文档）与 PaddleOCR-VL（视觉语言文档解析）三条并行能力线；PaddleOCR-VL-0.9B 仅指系统内的细阶段识别模型。",
-    "talk": "先分清 PaddleOCR 平台、三条任务线与 0.9B 组件，再交代这篇论文为什么采用先布局、后识别。",
-    "practice": "合上网页，用 60 秒回答：PP-OCRv5、PP-StructureV3、PaddleOCR-VL 和 PaddleOCR-VL-0.9B 四个名字分别指什么？为什么不能把它们画成单线升级图？",
+    "talk": "先说 PP-OCRv6 做文字识别，PaddleOCR-VL-1.8 做文档解析。再交代课上精读 VL v1，实测文字行用 PP-OCRv5。",
+    "practice": "用 60 秒说明 PP-OCRv6 和 PaddleOCR-VL-1.8 各做什么。再说清本课为什么用 v5 展示文字行，并锁定 VL v1 追踪论文。",
     "refs": [
-      "PaddlePaddle/PaddleOCR 官方仓库与升级说明文档",
+      "PaddleOCR 3.7.0 与 3.8.0 官方发布说明（链接见正文）",
       "PaddleOCR 3.0 技术报告（arXiv:2507.05595）",
       "CVPR 2026 正文 p.1 与 arXiv:2510.14528"
     ],
@@ -170,10 +170,10 @@ const modules = [
     "bridge": "理清家族体系和论文立题后，接下来进入 M1，结合真实双栏页面彻底看懂“为什么字全认对了仍可能解析失败”，以及现有三条文档解析路线的具体局限。",
     "quiz": [
       {
-        "q": "关于 PaddleOCR 生态中 PP-OCRv5、PP-StructureV3 与 PaddleOCR-VL 的关系，最准确的说法是？",
+        "q": "关于 PaddleOCR 生态中 PP-OCRv6、PP-StructureV3 与 PaddleOCR-VL 的关系，最准确的说法是？",
         "opts": [
-          "PaddleOCR-VL 发布后已经完全取代 PP-OCRv5，所有高速场景都应直接换用 0.9B VLM",
-          "它们是 PaddleOCR 平台下分工不同的能力线：PP-OCRv5 主打高速文字行提取，PP-StructureV3 是多模块串联方案，PaddleOCR-VL 专注复杂整页 VLM 解析",
+          "PaddleOCR-VL 发布后已经完全取代 PP-OCRv6，所有高速场景都应直接换用 0.9B VLM",
+          "它们是 PaddleOCR 平台下分工不同的能力线：PP-OCRv6 负责文字行检测和识别，PP-StructureV3 是多模块串联方案，PaddleOCR-VL 专注复杂整页 VLM 解析",
           "这三个名字指的其实是完全同一个模型权重"
         ],
         "a": 1,
@@ -193,7 +193,7 @@ const modules = [
         "q": "以下关于名称对应关系的说法，哪一项是严谨准确的？",
         "opts": [
           "PaddleOCR-VL-0.9B 包含了布局检测网络 PP-DocLayoutV2 和识别模型的全部参数",
-          "PaddleOCR-VL 指整套两阶段文档解析系统，而 PaddleOCR-VL-0.9B 仅指细阶段负责内容识别的视觉语言模型组件",
+          "论文原版 PaddleOCR-VL 指整套两阶段文档解析系统，而 PaddleOCR-VL-0.9B 仅指细阶段负责内容识别的视觉语言模型组件",
           "CVPR 2026 正式论文标题与 arXiv 报告标题完全一字不差"
         ],
         "a": 1,
@@ -211,7 +211,7 @@ const modules = [
       }
     ],
     "example": "",
-    "facts": "PaddlePaddle/PaddleOCR 官方仓库与升级说明文档；PaddleOCR 3.0 技术报告（arXiv:2507.05595）；CVPR 2026 正文 p.1 与 arXiv:2510.14528",
+    "facts": "PaddleOCR 3.7.0 与 3.8.0 官方发布说明（链接见正文）；PaddleOCR 3.0 技术报告（arXiv:2507.05595）；CVPR 2026 正文 p.1 与 arXiv:2510.14528",
     "analysis": "论文原图、真实 RTX 3090 实测图与教学示意图均已分开标记，绝不混用。"
   },
   {
@@ -1285,7 +1285,7 @@ const modules = [
       },
       {
         "title": "三、如何证明跑的是论文原版 v1，而不是最新版默认 Pipeline？",
-        "body": "<p>这是答辩里极容易被追问的问题：百度官方仓库一直在更新，后续已经推出了 PaddleOCR-VL-1.5（把布局检测换成了多边形实例分割模型 <code>PP-DocLayoutV3</code>）。如果直接装最新版一路默认跑，就会把不同版本的架构混为一谈。</p><p>我们用了三道实证把版本锁死在论文原版 v1：① 锁定 <code>paddleocr==3.3.2</code> 与 <code>paddlex==3.3.12</code>（该发布线默认配置即为原版 v1）；② 实际检查配置 <code>configs/pipelines/PaddleOCR-VL.yaml</code>，确认布局模块为 <code>PP-DocLayoutV2</code>、识别模块为 <code>PaddleOCR-VL-0.9B</code>；③ 记录实际下载并加载的权重文件体积与 SHA256 哈希前 16 位：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>模块角色</th><th>官方模型名</th><th>核心权重文件</th><th>实测体积</th><th>SHA256（前 16 位）</th></tr></thead><tbody><tr><td>粗阶段布局与排序（对应论文 VRFM）</td><td>PP-DocLayoutV2</td><td>inference.pdiparams</td><td>202.34 MB</td><td><code>45404a84c9fdf91d</code></td></tr><tr><td>细阶段视觉语言识别</td><td>PaddleOCR-VL-0.9B</td><td>model.safetensors</td><td>1,828.44 MB</td><td><code>3085f1042e184f68</code></td></tr><tr><td>普通 OCR 基线对照（无版面/表格模块）</td><td>PP-OCRv5_server_det/rec</td><td>官方本地缓存</td><td>—</td><td>官方默认缓存</td></tr></tbody></table></div><div class=\"evidence-note\"><span>原始配置实证</span><b>核验细节（加分发现）：</b>检查已下载的 <code>PaddleOCR-VL/preprocessor_config.json</code> 发现，官方发布权重默认 <code>min_pixels = 147,384</code>、<code>max_pixels = 2,822,400</code>，与 CVPR 论文评测 L 档的 <code>[3,136, 627,200]</code> 并不完全相同。正因为亲手查了配置文件，我们才如实标明这是“原版模型默认推理验证”，而不夸大成“严格对齐论文 L 档评测”。</div>"
+        "body": "<p>按 2026-12-16 核对的官方说明，<a href=\"https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.8.0\">PaddleOCR 3.8.0</a> 默认加载 PaddleOCR-VL-1.8。复核论文 v1 时，应确认实际加载的布局组件、识别权重和配置。</p><p>我们用了三道实证把版本锁死在论文原版 v1：① 锁定 <code>paddleocr==3.3.2</code> 与 <code>paddlex==3.3.12</code>（该发布线默认配置即为原版 v1）；② 实际检查配置 <code>configs/pipelines/PaddleOCR-VL.yaml</code>，确认布局模块为 <code>PP-DocLayoutV2</code>、识别模块为 <code>PaddleOCR-VL-0.9B</code>；③ 记录实际下载并加载的权重文件体积与 SHA256 哈希前 16 位：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>模块角色</th><th>官方模型名</th><th>核心权重文件</th><th>实测体积</th><th>SHA256（前 16 位）</th></tr></thead><tbody><tr><td>粗阶段布局与排序（对应论文 VRFM）</td><td>PP-DocLayoutV2</td><td>inference.pdiparams</td><td>202.34 MB</td><td><code>45404a84c9fdf91d</code></td></tr><tr><td>细阶段视觉语言识别</td><td>PaddleOCR-VL-0.9B</td><td>model.safetensors</td><td>1,828.44 MB</td><td><code>3085f1042e184f68</code></td></tr><tr><td>普通 OCR 基线对照（无版面/表格模块）</td><td>PP-OCRv5_server_det/rec</td><td>官方本地缓存</td><td>—</td><td>官方默认缓存</td></tr></tbody></table></div><div class=\"evidence-note\"><span>原始配置实证</span><b>核验细节（加分发现）：</b>检查已下载的 <code>PaddleOCR-VL/preprocessor_config.json</code> 发现，官方发布权重默认 <code>min_pixels = 147,384</code>、<code>max_pixels = 2,822,400</code>，与 CVPR 论文评测 L 档的 <code>[3,136, 627,200]</code> 并不完全相同。正因为亲手查了配置文件，我们才如实标明这是“原版模型默认推理验证”，而不夸大成“严格对齐论文 L 档评测”。</div>"
       },
       {
         "title": "四、真实踩过的 3 个工程坑（以及通用排查思路）",
@@ -1639,8 +1639,8 @@ const modules = [
         "body": "<p>先比较样本 08 的公式裁图片段与 LaTeX 输出，再走一次反向检查。先查框，再查输入尺寸和笔画，最后用同一裁图做受控识别。复述时要带上已知信息和缺失证据。</p><div data-widget=\"error-inspector\"></div>"
       },
       {
-        "title": "二、重点澄清：CVPR 论文原版 vs 本次本地实测 vs 后续 v1.5 版本",
-        "body": "<p>周四答辩前，把下面这张三方对照表印在脑子里，无论老师怎么问版本、像素预算、图表或 92.62 分，你都不会说混一句：</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>对比维度</th><th>CVPR 2026 论文原版（v1 评测）</th><th>本次 RTX 3090 本地实测</th><th>后续 PaddleOCR-VL-1.5</th></tr></thead><tbody><tr><td>布局检测与排序</td><td>论文称 VRFM（RT-DETR 矩形框 + 6 层 Pointer Network）</td><td>官方 v1 组件 <code>PP-DocLayoutV2</code>（与论文 v1 对应）</td><td>升级为 <code>PP-DocLayoutV3</code>（多边形实例分割，抗弯曲拍屏）</td></tr><tr><td>识别 VLM 权重</td><td>PaddleOCR-VL-0.9B（S/M/L 三档同权重）</td><td>官方 BOS 发布版 <code>PaddleOCR-VL-0.9B</code>（SHA256 <code>3085f104...</code>）</td><td>同为 0.9B 架构，强化畸变/印章/跨页能力</td></tr><tr><td>输入像素预算</td><td>L 档单区 <code>[3,136, 627,200]</code></td><td>官方默认 <code>[147,384, 2,822,400]</code>（<b>与论文 L 档不同</b>）</td><td>按新版官方配置自适应</td></tr><tr><td>图表识别开关</td><td>Table 6 单独启用评测（RMS-F1 0.8440）</td><td>保持官方默认 <code>use_chart_recognition=False</code>（仅裁图）</td><td>支持启用图表识别 + 新增印章与 Text Spotting</td></tr><tr><td>运行硬件与后端</td><td>A100 + vLLM 0.10.2 + batch 512（1.6192 p/s）</td><td>RTX 3090 + Paddle 原生 <code>batch=1</code>（均值 16.13 s/页）</td><td>同样需配 vLLM/SGLang 发挥高吞吐</td></tr><tr><td>实验结论边界</td><td>1,355 页带 GT 正式评测，Overall <b>92.62</b></td><td><b>8 页无人工 GT 推理验证</b>（跑通≠高准确率，不自算精度）</td><td>OmniDocBench v1.5 提升至 94.5%</td></tr></tbody></table></div><details class=\"optional-detail\"><summary>可展开进阶：为什么官方后来要从 v1 升级到 v1.5？</summary><p>正因为原版 v1（PP-DocLayoutV2）输出的是水平矩形框，遇到手机斜拍、书页装订弯曲、倾斜红章或跨页断开的表格时，矩形框容易夹进多余背景或把弯曲行切坏。后续 v1.5 换上多边形实例分割的 PP-DocLayoutV3，并新增跨页表格/段落衔接，本质上就是在修补我们刚刚讨论的“上游裁剪决定下游上限”这条架构短板。</p></details>"
+        "title": "论文 v1、RTX 3090 实测和后续版本",
+        "body": "<p>先对准论文和本地分别跑了什么。表中的 v1.5 是 2026 年 1 月引入多边形定位的历史节点。按 2026-12-16 核对的<a href=\"https://github.com/PaddlePaddle/PaddleOCR/releases/tag/v3.8.0\">官方发布</a>，PaddleOCR 3.8.0 默认产线为 VL-1.8，其主报告使用 OmniDocBench v1.6。分数比较需要先对齐评测集版本。</p><p class=\"table-hint\">左右滑动，查看表格的全部列。</p><div class=\"table-scroll\" tabindex=\"0\" role=\"region\" aria-label=\"可横向滚动的课程表格\"><table><thead><tr><th>对比维度</th><th>CVPR 2026 论文原版（v1 评测）</th><th>本次 RTX 3090 本地实测</th><th>历史节点 · PaddleOCR-VL-1.5</th></tr></thead><tbody><tr><td>布局检测与排序</td><td>论文称 VRFM（RT-DETR 矩形框 + 6 层 Pointer Network）</td><td>官方 v1 组件 <code>PP-DocLayoutV2</code>（与论文 v1 对应）</td><td>升级为 <code>PP-DocLayoutV3</code>（多边形实例分割，抗弯曲拍屏）</td></tr><tr><td>识别 VLM 权重</td><td>PaddleOCR-VL-0.9B（S/M/L 三档同权重）</td><td>官方 BOS 发布版 <code>PaddleOCR-VL-0.9B</code>（SHA256 <code>3085f104...</code>）</td><td>同为 0.9B 架构，强化畸变/印章/跨页能力</td></tr><tr><td>输入像素预算</td><td>L 档单区 <code>[3,136, 627,200]</code></td><td>官方默认 <code>[147,384, 2,822,400]</code>（<b>与论文 L 档不同</b>）</td><td>按新版官方配置自适应</td></tr><tr><td>图表识别开关</td><td>Table 6 单独启用评测（RMS-F1 0.8440）</td><td>保持官方默认 <code>use_chart_recognition=False</code>（仅裁图）</td><td>支持启用图表识别 + 新增印章与 Text Spotting</td></tr><tr><td>运行硬件与后端</td><td>A100 + vLLM 0.10.2 + batch 512（1.6192 p/s）</td><td>RTX 3090 + Paddle 原生 <code>batch=1</code>（均值 16.13 s/页）</td><td>同样需配 vLLM/SGLang 发挥高吞吐</td></tr><tr><td>实验结论边界</td><td>1,355 页带 GT 正式评测，Overall <b>92.62</b></td><td><b>8 页无人工 GT 推理验证</b>（跑通≠高准确率，不自算精度）</td><td>OmniDocBench v1.5 提升至 94.5%</td></tr></tbody></table></div><details class=\"optional-detail\"><summary>可展开进阶：为什么官方后来要从 v1 升级到 v1.5？</summary><p>正因为原版 v1（PP-DocLayoutV2）输出的是水平矩形框，遇到手机斜拍、书页装订弯曲、倾斜红章或跨页断开的表格时，矩形框容易夹进多余背景或把弯曲行切坏。后续 v1.5 换上多边形实例分割的 PP-DocLayoutV3，并新增跨页表格/段落衔接，本质上就是在修补我们刚刚讨论的“上游裁剪决定下游上限”这条架构短板。</p></details>"
       },
       {
         "title": "三、逆向排错思维 + 向工业喷码与智能信息系统的真实迁移",
@@ -1819,8 +1819,8 @@ const IS_SLIDES_GUIDE = {
     "title": "PaddleOCR 开源体系：分工明确的能力线",
     "task": "厘清 PaddleOCR、PP-OCRv5、PP-StructureV3、PaddleOCR-VL 与 0.9B 的平行分工。",
     "cue": "三条能力线并行互补而非单线替代：PP-OCRv5 管极速认字，PP-StructureV3 管多模块文档，PaddleOCR-VL 专攻复杂整页 VLM 解析。",
-    "key": "区分系统名 PaddleOCR-VL 与识别组件 PaddleOCR-VL-0.9B。",
-    "qa": "PaddleOCR-VL 推出后 PP-OCRv5 是不是被淘汰了？→ 不是，高速单行与产线场景仍需轻量 PP-OCR。"
+    "key": "PP-OCRv6 随 PaddleOCR 3.7.0 发布，课件里的 PP-OCRv5 对应已有文字行实测。PaddleOCR 3.8.0 默认文档解析产线为 PaddleOCR-VL-1.8。",
+    "qa": "有 v6 为什么还讲 v5？→ v6 是文字识别线的后续版本。这次用已经采集的 v5 输出看文字行与结构的差异，未跑 v6 的同页对照。"
   },
   "7": {
     "title": "本文研究什么？CVPR 2026 论文与三项核心贡献",
@@ -1950,7 +1950,7 @@ const IS_SLIDES_GUIDE = {
   },
   "25": {
     "title": "总结：论文贡献、局限与个人工程判断",
-    "task": "收束五段误差链、v1→v1.5 演进、工业喷码与档案系统质检判断。",
+    "task": "收束论文贡献、错例证据与工程判断。简述 v1.5 的布局升级，再明确 3.8.0 默认产线已经是 VL-1.8。",
     "cue": "核心价值在把算力分配结构化，代价是上游错下游救不回；工业喷码迁移粗定位+原比例+难例合成不照搬在线 VLM；档案质检需业务规则+结构校验+人工抽检。",
     "key": "严守本次未实现 Token Logprobs 且其不等于校准概率的边界。",
     "qa": "默认 JSON 能直接做档案质量复核吗？→ 不能，缺 VLM 识别置信度，需结合业务字段规则、结构一致性校验与人工抽检。"

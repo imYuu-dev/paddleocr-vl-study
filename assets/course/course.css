@@ -217,8 +217,6 @@ mark.diff-bad{background:#fce2dc;color:#9b2c1d;padding:1px 4px;border-radius:3px
 .teaching-flow ol { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin: 0; padding: 18px; list-style: none; }
 .teaching-flow li { position: relative; padding: 6px 10px; background: white; border: 1px solid #cedbe7; border-radius: 4px; font-size: 14px; }
 .teaching-flow li:not(:last-child)::after { content: '→'; position: absolute; left: calc(100% + 4px); color: #527091; }
-.family-tree { margin: 18px 0; padding: 15px 21px; background: #f3f7fb; border-left: 3px solid #6989aa; }
-.family-tree ul { margin: 7px 0 0; padding-left: 21px; }
 .teaching-result { margin: 17px 0 0; min-width: 0; }
 .teaching-result > p { margin: 10px 0; }
 .teaching-result .output-code { margin-top: 0; }
