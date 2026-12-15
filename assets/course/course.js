@@ -3,31 +3,24 @@
 const KEY='paddleocr-vl-study-progress-v2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let state={done:[],notes:{},answers:{},checks:{},lastModule:'m1',deckVersion:'is'};
+let state={done:[],notes:{},answers:{},checks:{},lastModule:'m0a',deckVersion:'is'};
 try{const old=JSON.parse(localStorage.getItem(KEY)||'{}');if(old&&typeof old==='object')Object.assign(state,old);}catch(e){}
-if(state.deckVersion!=='is'&&state.deckVersion!=='ml')state.deckVersion='is';
 window.__getStudyNotes=()=>state.notes;
 function getDeckSlides(m){return state.deckVersion==='ml'?(m.slidesMl||m.slidesData||[]):(m.slidesIs||m.slidesData||[]);}
 function moduleLabel(m){return m.id.toUpperCase();}
 function pageLabel(n){return 'P'+String(n).padStart(2,'0');}
-function getDeckLabel(m){return getDeckSlides(m).map(s=>pageLabel(s.n)).join('、')||'无对应课件页';}
+function getDeckLabel(m){return getDeckSlides(m).map(s=>pageLabel(s.n)).join('、')||(m.id==='m9'&&state.deckVersion==='is'?'备用 B4':'无对应课件页');}
 function updateDeckLabels(){document.querySelectorAll('[data-module-pages]').forEach(el=>{
   const m=modules.find(item=>item.id===el.dataset.modulePages);
   el.textContent=getDeckLabel(m);
 });}
-function deckTitle(){return state.deckVersion==='ml'?'机器学习方法（14 页）':'智能信息系统（25 页）';}
-function normalize(){state.done=Array.isArray(state.done)?[...new Set(state.done.filter(x=>modules.some(m=>m.id===x)))]:[];for(const key of ['notes','answers','checks'])if(!state[key]||typeof state[key]!=='object'||Array.isArray(state[key]))state[key]={};}
+function deckTitle(){return state.deckVersion==='ml'?'机器学习方法（14 页）':'智能信息系统（上台版）';}
+function normalize(){if(state.deckVersion!=='ml')state.deckVersion='is';state.done=Array.isArray(state.done)?[...new Set(state.done.filter(x=>modules.some(m=>m.id===x)))]:[];for(const key of ['notes','answers','checks'])if(!state[key]||typeof state[key]!=='object'||Array.isArray(state[key]))state[key]={};}
 normalize();
 let current=0,zoom=1,modalMinWidth=0,lastZoomTrigger=null,toastTimer;
 function toast(message){$('#toast').textContent=message;$('#toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),4000);}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){toast('浏览器未允许保存。可从学习工具导出记录。');}updateProgress();}
-function renderSprintBar(){const bar=$('#sprintBar');if(!bar)return;const d=id=>state.done.includes(id);const stages=[
- {title:'1. 零基础前导与问题背景',sub:'前导 01–02 + M1–M2：OCR、PaddleOCR 体系与核心矛盾',mins:'45 分钟',ids:['m0a','m0b','m1','m2']},
- {title:'2. 核心方法与训练',sub:'M3–M7：整体架构、检测、排序、0.9B 细读与训练',mins:'55 分钟',ids:['m3','m4','m5','m6','m7']},
- {title:'3. 论文实验与真机复现',sub:'M8–M12：设计三问、3090 环境、8 页对照与错例',mins:'65 分钟',ids:['m8','m9','m10','m11','m12']},
- {title:'4. 25 页脱稿与答辩演练',sub:'新版 25 页 PPT、8 题实验追问与最终挑战',mins:'40 分钟',action:'rehearse'}
-];const doneCount=stages.filter(st=>st.ids?st.ids.every(d):(Object.keys(state.checks).filter(k=>(k.startsWith('challenge-')||k.includes('-rubric-'))&&state.checks[k]).length>=4)).length;bar.innerHTML=`<div class="sprint-head"><span><b>汇报准备路线</b> · ${doneCount} / 4 完成</span><span class="muted">点击阶段，继续学习或进入演练</span></div><div class="sprint-grid">${stages.map(st=>{const done=st.ids?st.ids.every(d):(Object.keys(state.checks).filter(k=>(k.startsWith('challenge-')||k.includes('-rubric-'))&&state.checks[k]).length>=4);const nextId=st.ids?(st.ids.find(x=>!d(x))||st.ids[0]):'challenge';const ratio=st.ids?`${st.ids.filter(d).length}/${st.ids.length} 模块`:'进入演练/挑战';return `<button type="button" class="sprint-step ${done?'done':''}" data-sprint-jump="${st.action||nextId}"><strong>${done?'✓ ':''}${st.title}</strong><small>${st.sub}</small><em>${st.mins} · ${ratio}</em></button>`;}).join('')}</div>`;}
-function updateProgress(){const total=modules.length,n=state.done.length;$('#progressText').textContent=`${n} / ${total} 已完成`;$('#progressPercent').textContent=`${Math.round(n/total*100)}%`;$('#progressFill').style.width=n/total*100+'%';$('.progress-track').setAttribute('aria-valuemax',total);$('.progress-track').setAttribute('aria-valuenow',n);document.querySelectorAll('.nav-item').forEach((b,i)=>{const done=state.done.includes(modules[i].id);b.classList.toggle('done',done);b.querySelector('.nav-num').textContent=moduleLabel(modules[i]);});renderSprintBar();}
+function updateProgress(){const total=modules.length,n=state.done.length;$('#progressText').textContent=`${n} / ${total} 已完成`;$('#progressPercent').textContent=`${Math.round(n/total*100)}%`;$('#progressFill').style.width=n/total*100+'%';$('.progress-track').setAttribute('aria-valuemax',total);$('.progress-track').setAttribute('aria-valuenow',n);document.querySelectorAll('.nav-item').forEach((b,i)=>{const done=state.done.includes(modules[i].id);b.classList.toggle('done',done);b.querySelector('.nav-num').textContent=moduleLabel(modules[i]);});}
 function renderNav(){
   let lastPart='';
   $('#sideNav').innerHTML=modules.map((m,i)=>{
@@ -36,7 +29,7 @@ function renderNav(){
     return heading+`<button class="nav-item" data-go="${i}"><span class="nav-num">${moduleLabel(m)}</span><span class="nav-name">${esc(m.shortTitle)}</span></button>`;
   }).join('');
 }
-function setDeckVersion(ver){if(ver!=='is'&&ver!=='ml')return;state.deckVersion=ver;document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===ver)));updateDeckLabels();document.querySelectorAll('.nav-item').forEach((x,j)=>{x.classList.toggle('active',current===j);if(current===j)x.setAttribute('aria-current','step');});save();renderReference(modules[current]);if($('#rehearsalModal').open)renderRehearsal(0);toast(`已切换至：${deckTitle()}`);}
+function setDeckVersion(ver){if(ver!=='is'&&ver!=='ml')return;state.deckVersion=ver;document.querySelectorAll('[data-deck]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.deck===ver)));updateDeckLabels();document.querySelectorAll('.nav-item').forEach((x,j)=>{x.classList.toggle('active',current===j);if(current===j)x.setAttribute('aria-current','step');});save();renderReference(modules[current]);if($('#rehearsalModal').open)renderRehearsal();toast(`已切换至：${deckTitle()}`);}
 function quizOrder(q){return q.displayOrder||q.opts.map((_,i)=>i);}
 function quizHTML(m,mi){return m.quiz.map((q,qi)=>`<div class="question" data-question="${qi}"><p>${qi+1}. ${esc(q.q)}</p>${quizOrder(q).map((oi,di)=>`<button class="option" data-answer="${oi}" data-module="${mi}" data-quiz="${qi}">${String.fromCharCode(65+di)}. ${esc(q.opts[oi])}</button>`).join('')}<div class="feedback" id="fb-${mi}-${qi}" aria-live="polite"></div></div>`).join('');}
 const challengePage = 'assets/course/challenge-page.svg';
@@ -95,7 +88,7 @@ function updateChallengeCount() {
 }
 
 function showChallenge() {
-  go(modules.length - 1, false, '#challenge');
+  go(modules.findIndex(m => m.challenge), false, '#challenge');
   $('#challenge-title').focus();
   $('#challenge').scrollIntoView({block: 'start'});
 }
@@ -113,15 +106,33 @@ function rehearsalRubricHTML(module) {
 }
 
 function moduleHTML(m,i){const done=state.done.includes(m.id);return `<article class="module" id="${m.id}" aria-labelledby="title-${m.id}">
- <header class="module-head"><div class="module-kicker">${moduleLabel(m)} · ${esc(m.part||'')}</div><h2 id="title-${m.id}">${esc(m.title)}</h2><p class="module-sub">${esc(m.lead)}</p><div class="module-meta"><span class="module-pages">课件 <span data-module-pages="${m.id}">${esc(getDeckLabel(m))}</span></span><span>建议学习：${esc(m.duration)}</span></div></header>
+ <header class="module-head"><div class="module-kicker">${esc(m.part||'')}</div><h2 id="title-${m.id}">${esc(m.title)}</h2><p class="module-sub">${esc(m.lead)}</p><p class="module-meta">课件 <span data-module-pages="${m.id}">${esc(getDeckLabel(m))}</span></p></header>
  <div class="article">${m.sections.map(s=>`<section class="lesson-section"${s.anchor ? ` id="${esc(s.anchor)}"` : ''}><h3>${esc(s.title)}</h3>${s.body}</section>`).join('')}
- <div class="goal goal-after"><b>学完试着讲：</b>${esc(m.goal)}</div>
- <div class="takeaway">${esc(m.takeaway)}</div>
- <section class="talk-card"><div class="talk-label">课堂讲法</div><div class="reference-copy"><p>${esc(m.talk)}</p></div><button class="reveal-reference" data-reveal>展开或收起讲述参考</button></section>
- <div class="bridge"><b>${i===modules.length-1?'最后练一遍：':'下一步：'}</b>${esc(m.bridge)}</div>
- <section class="quiz-card"><h3>用几道题检查理解</h3><p class="muted"><small>选完可以看解析，也可以再答一次。</small></p>${quizHTML(m,i)}</section>
- <section class="practice-card"><h3>合上提示，试着讲一遍</h3><p>${esc(m.practice)}</p><textarea data-note="${m.id}" aria-label="模块 ${i+1} 脱稿练习记录" placeholder="讲完以后，记一下自己在哪一步卡住了。">${esc(state.notes[m.id]||'')}</textarea><div class="practice-actions"><span class="muted">演练会打开本节 PPT，讲完可以对照参考要点。</span><button data-rehearse aria-haspopup="dialog" aria-controls="rehearsalModal">进入脱稿演练</button><button data-clear="${m.id}">清空本节练习</button></div><div class="self-check">${['不看参考能讲清','能解释输入与输出','能回答一个追问'].map((s,j)=>`<label><input type="checkbox" data-check="${m.id}-${j}" ${state.checks[m.id+'-'+j]?'checked':''}>${s}</label>`).join('')}</div></section>
- <div class="module-controls"><button data-go="${i-1}" ${i===0?'disabled':''}>← 上一模块</button><button class="complete-btn ${done?'done':''}" data-done="${m.id}">${done?'✓ 已完成':'标记本模块完成'}</button>${m.challenge ? '<a class="challenge-entry" href="#challenge">开始最终挑战 →</a>' : `<button data-go="${i+1}">下一模块 →</button>`}</div>${m.challenge ? challengeHTML(m.challenge) : ''}</div></article>`;}
+ <p class="bridge">${esc(m.bridge)}</p>
+ <details class="end-practice"><summary>小测与脱稿练习</summary>
+   <section class="quiz-card"><h3>检查理解</h3>${quizHTML(m,i)}</section>
+   <section class="practice-card"><h3>试着讲一遍</h3><p>${esc(m.practice)}</p>
+   <details class="optional-detail"><summary>查看课堂讲法</summary><p>${esc(m.talk)}</p></details>
+   <textarea data-note="${m.id}" aria-label="${esc(m.shortTitle)}的练习笔记" placeholder="记下在哪一步卡住了">${esc(state.notes[m.id]||'')}</textarea>
+   <div class="practice-actions"><button data-rehearse aria-haspopup="dialog" aria-controls="rehearsalModal">进入脱稿演练</button><button data-clear="${m.id}">清空本节练习</button></div>
+   <div class="self-check">${['不看参考能讲清','能解释输入与输出','能回答一个追问'].map((s,j)=>`<label><input type="checkbox" data-check="${m.id}-${j}" ${state.checks[m.id+'-'+j]?'checked':''}>${s}</label>`).join('')}</div></section>
+ </details>
+ <div class="module-controls"><button data-go="${i-1}" ${i===0?'disabled':''}>← 上一模块</button><button class="complete-btn ${done?'done':''}" data-done="${m.id}">${done?'✓ 已完成':'标记本模块完成'}</button>${m.challenge ? '<a class="challenge-entry" href="#challenge">开始最终挑战 →</a>' : i<modules.length-1 ? `<button data-go="${i+1}">下一模块 →</button>` : '<a href="#m11">回到实测对照 →</a>'}</div>${m.challenge ? challengeHTML(m.challenge) : ''}</div></article>`;}
+
+function slideLabel(slide) {
+  return pageLabel(slide.n) + (slide.title ? ' · ' + slide.title : '');
+}
+
+function slideFigure(slide) {
+  if (!slide.img) return '';
+  const label = slide.title ? '配套课程图 · ' + slideLabel(slide) : '原课件 · ' + pageLabel(slide.n);
+  return `<figure><button type="button" class="zoom-image" data-zoom="${slide.img}" data-caption="${esc(label)}" aria-label="放大${esc(label)}"><img src="${slide.img}" alt="${esc(label)}" loading="lazy"></button><figcaption>${esc(label)}</figcaption></figure>`;
+}
+
+function backupLinks() {
+  return `<details><summary>隐藏备用 · 4 页</summary><ul class="backup-links">${BACKUP_PAGES.map(([number,title,url])=>`<li><a href="${url}">${number} · ${esc(title)}</a></li>`).join('')}</ul></details>`;
+}
+
 function renderReference(m){
   const root=$('#reference');
   const keepPagesOpen=root.querySelector('.reference-pages')?.open;
@@ -140,12 +151,13 @@ function renderReference(m){
   }).join('');
   root.innerHTML=`<div class="reference-header"><h3>PPT 对照</h3><button class="quiet-button" data-close-ref aria-label="收起 PPT 对照">×</button></div>
     <div class="deck-switch" role="group" aria-label="选择课件">
-      <button type="button" data-deck="is" aria-pressed="${state.deckVersion==='is'}">智能信息 25 页</button>
+      <button type="button" data-deck="is" aria-pressed="${state.deckVersion==='is'}">上台版 20 页</button>
       <button type="button" data-deck="ml" aria-pressed="${state.deckVersion==='ml'}">机器学习 14 页</button>
     </div>
     <p class="muted">${moduleLabel(m)} · ${esc(getDeckLabel(m))}</p>
     <details class="reference-pages" ${keepPagesOpen?'open':''}><summary>按页码找知识点</summary><div class="ppt-jump-grid">${pageButtons}</div></details>
-    ${slides.map(s=>`<figure id="reference-page-${s.n}"><button type="button" class="zoom-image" data-zoom="${s.img}" data-caption="${deckTitle()} · ${pageLabel(s.n)}" aria-label="放大 PPT 第 ${s.n} 页"><img src="${s.img}" alt="PPT 第 ${s.n} 页" loading="lazy"></button><figcaption>${pageLabel(s.n)} · 点击放大</figcaption>${slideCorrection(s.n)}</figure>`).join('')}
+    ${slides.map(s=>`<section id="reference-page-${s.n}" class="reference-slide"><h4>${esc(slideLabel(s))}</h4>${slideFigure(s)}${s.cue? `<details><summary>本页怎么讲</summary><p>${esc(s.cue)}</p></details>`:''}</section>`).join('')}
+    ${state.deckVersion==='is'?backupLinks():''}
     <details><summary>本节的事实依据</summary><ul>${m.refs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`;
 }
 function go(i,scroll=true,hash){i=Math.min(modules.length-1,Math.max(0,Number(i)||0));current=i;document.querySelectorAll('.module').forEach((x,j)=>{x.classList.toggle('active',i===j);x.hidden=i!==j;});document.querySelectorAll('.nav-item').forEach((x,j)=>{x.classList.toggle('active',i===j);if(i===j)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current');});renderReference(modules[i]);state.lastModule=modules[i].id;save();history.replaceState(null,'',hash||'#'+modules[i].id);closeDrawers();if(scroll)$('#main').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});}
@@ -348,7 +360,7 @@ return;
     if(slide)$('#reference').scrollTop=slide.offsetTop;
   }
   return;
-}if(b.hasAttribute('data-doc-zoom'))return zoomDocument(root,b);if(b.hasAttribute('data-go'))return go(b.dataset.go);if(b.dataset.done)return toggleDone(b.dataset.done);if(b.hasAttribute('data-answer'))return answer(+b.dataset.module,+b.dataset.quiz,+b.dataset.answer);if(b.dataset.zoom)return openModal(b.dataset.zoom,b.dataset.caption||'高清原图',b);if(b.hasAttribute('data-close-ref'))return toggleReference();if(b.hasAttribute('data-reveal')){const copy=b.closest('.talk-card').querySelector('.reference-copy');copy.hidden=!copy.hidden;return;}if(b.dataset.clear){state.notes[b.dataset.clear]='';document.querySelector(`[data-note="${b.dataset.clear}"]`).value='';save();return;}if(!root)return;
+}if(b.hasAttribute('data-doc-zoom'))return zoomDocument(root,b);if(b.hasAttribute('data-go'))return go(b.dataset.go);if(b.dataset.done)return toggleDone(b.dataset.done);if(b.hasAttribute('data-answer'))return answer(+b.dataset.module,+b.dataset.quiz,+b.dataset.answer);if(b.dataset.zoom)return openModal(b.dataset.zoom,b.dataset.caption||'高清原图',b);if(b.hasAttribute('data-close-ref'))return toggleReference();if(b.dataset.clear){state.notes[b.dataset.clear]='';document.querySelector(`[data-note="${b.dataset.clear}"]`).value='';save();return;}if(!root)return;
 for(const [attr,key,wname] of [['data-rp-sample','sample','real-pipeline'],['data-rp-view','view','real-pipeline'],['data-rp-block','block','real-pipeline'],['data-rp-htmlsrc','htmlSrc','real-pipeline'],['data-eg-idx','idx','exp-gallery'],['data-eg-tab','tab','exp-gallery'],['data-ls-mode','mode','latency-scatter'],['data-ls-sel','sel','latency-scatter'],['data-oc-sample','sample','ocr-compare'],['data-oc-htmlsrc','htmlSrc','ocr-compare'],['data-ei-case','case','error-inspector']]){if(b.hasAttribute(attr)){root.dataset[key]=b.getAttribute(attr);if(attr==='data-rp-sample'){delete root.dataset.block;root.dataset.htmlSrc='false';}if(attr==='data-rp-block')root.dataset.htmlSrc='false';if(attr==='data-oc-sample')root.dataset.htmlSrc='false';renderers[wname]?.(root);return;}}
 for(const [attr,key,fn] of [['data-pipeline','selected',renderPipeline],['data-vlm-task','task',renderVLM],['data-vlm-step','selected',renderVLM],['data-matrix-phase','selected',renderMatrix],['data-order','bad',renderOrder],['data-training','inference',renderTraining],['data-metric','selected',renderMetrics],['data-result','selected',renderResults],['data-efficiency','memory',renderEfficiency],['data-failure','failure',renderFailures]])if(b.hasAttribute(attr)){root.dataset[key]=b.getAttribute(attr);fn(root);
 if (fn === renderMatrix || fn === renderVLM) root.querySelector(`[${attr}="${root.dataset[key]}"]`).focus({preventScroll:true});
@@ -372,21 +384,44 @@ $('#referenceToggle').addEventListener('click',toggleReference);
 $('#navToggle').addEventListener('click',()=>{const open=!$('#layout').classList.contains('nav-open');closeDrawers();$('#layout').classList.toggle('nav-open',open);$('#drawerShade').hidden=!open;$('#navToggle').setAttribute('aria-expanded',open);});
 $('#navClose').addEventListener('click',closeDrawers);$('#drawerShade').addEventListener('click',closeDrawers);
 let rehearsalModule=0,rehearsalTrigger=null;
-function slideCorrection(n){
-  const notes=state.deckVersion==='is'?{
-    6:'版本更新：PP-OCRv6 于 2026 年 6 月发布。此课件的 v5 来自实测记录。PaddleOCR 3.8.0 默认解析产线是 VL-1.8。',
-    15:'口播补充：#03 是最终列表中的位置。该表格导出的 block_order 是 null，内部排序矩阵没有导出。',
-    20:'口播补充：Table S2 支持整套布局替换的效果。区域召回和排序各自贡献仍需另外对照。',
-    23:'课堂勘误：27 是最终的非空块数，实际调用次数未知。文字行对照实际使用 v5，官方已发布 v6。',
-    25:'版本更新：v1.5 是多边形定位的历史节点。PaddleOCR 3.8.0 默认文档解析产线为 VL-1.8。',
-  }:{
-    13:'口播补充：本地为原版 8 页推理验证。区分页耗时、后处理块数与实际调用次数。',
-  };
-  return notes[n]?`<p class="slide-correction">${notes[n]}</p>`:'';
+function rehearsalSlideHTML(slide) {
+  if (!slide) return '<p>本节对应隐藏备用页。按需回看课文的实测数据与运行条件。</p>';
+  return `<h3>${esc(slideLabel(slide))}</h3>${slideFigure(slide)}${slide.cue? `<details class="optional-detail"><summary>讲完再看提示</summary><p>${esc(slide.cue)}</p></details>`:''}`;
 }
-function slideCoachHTML(n){if(state.deckVersion!=='is'||typeof IS_SLIDES_GUIDE==='undefined'||!IS_SLIDES_GUIDE[n])return slideCorrection(n);const g=IS_SLIDES_GUIDE[n];return `<div class="rehearsal-slide-coach">${slideCorrection(n)}<p><b>本页讲解任务（P${String(n).padStart(2,'0')} · ${esc(g.title)}）：</b>${esc(g.task)}</p><p><b>最关键要点：</b>${esc(g.key)}</p><details class="optional-detail" style="margin:8px 0 0;padding:8px 12px"><summary>展开本页口播参考与老师高频追问</summary><p style="margin-top:8px"><b>自然口播参考：</b>${esc(g.cue)}</p><p><b>老师可能追问：</b>${esc(g.qa)}</p></details></div>`;}
-function renderRehearsal(slideIndex=0){const m=modules[rehearsalModule],slides=getDeckSlides(m),index=Math.max(0,Math.min(slides.length-1,slideIndex)),slide=slides[index];$('#rehearsalContent').innerHTML=`<header class="rehearsal-header"><div><div class="eyebrow">脱稿演练 · ${deckTitle()} · ${moduleLabel(m)} · ${esc(getDeckLabel(m))}</div><h2 id="rehearsalTitle">对着 PPT，讲清${esc(m.shortTitle)}</h2></div><div style="display:flex;gap:8px;align-items:center"><div class="deck-switch"><button type="button" data-deck="is" aria-pressed="${state.deckVersion==='is'}">25页新版</button><button type="button" data-deck="ml" aria-pressed="${state.deckVersion==='ml'}">14页旧版</button></div><button data-close-rehearsal aria-label="结束脱稿演练">返回学习 ×</button></div></header><div class="rehearsal-grid"><section class="rehearsal-slides" aria-label="演练 PPT"><div class="rehearsal-slide-nav">${slides.map((x,i)=>`<button data-rehearsal-slide="${i}" aria-pressed="${i===index}">P${String(x.n).padStart(2,'0')}</button>`).join('')}<span class="rehearsal-current-page" aria-live="polite">本节 ${slides.length} 页 · 当前 P${String(slide.n).padStart(2,'0')}</span></div><figure><button class="zoom-image" data-zoom="${slide.img}" data-caption="脱稿演练 · ${deckTitle()} 第 ${slide.n} 页" aria-label="放大演练 PPT 第 ${slide.n} 页"><img src="${slide.img}" alt="脱稿演练：PPT 第 ${slide.n} 页"><span>放大 PPT ↗</span></button><figcaption>先只看这张 PPT 讲一遍，再到旁边展开参考要点自评。</figcaption></figure><div id="rehearsalSlideCoach">${slideCoachHTML(slide.n)}</div></section><section class="rehearsal-coach"><div class="eyebrow">先讲一遍</div><h3>复述任务</h3><p class="rehearsal-task">${esc(m.practice)}</p><details class="rehearsal-hints"><summary>查看本模块整体讲述参考</summary><p><b>可以这样讲：</b>${esc(m.takeaway)}</p><p>${esc(m.talk)}</p></details>${rehearsalRubricHTML(m)}<label for="rehearsalNote">刚才在哪一步卡住了？</label><textarea id="rehearsalNote" data-rehearsal-note="${m.id}" placeholder="例如：我说不清样本 07 为什么耗时比样本 04 长。">${esc(state.notes[m.id]||'')}</textarea><p class="rehearsal-save" id="rehearsalSave" aria-live="polite">在这里写的笔记会出现在本节练习中。</p></section></div>`;}
-function switchRehearsalSlide(i){const m=modules[rehearsalModule],slides=getDeckSlides(m),index=Math.max(0,Math.min(slides.length-1,i)),slide=slides[index],root=$('#rehearsalContent'),img=root.querySelector('.rehearsal-slides img'),zoomButton=root.querySelector('.rehearsal-slides [data-zoom]');img.src=slide.img;img.alt=`脱稿演练：PPT 第 ${slide.n} 页`;zoomButton.dataset.zoom=slide.img;zoomButton.dataset.caption=`脱稿演练 · ${deckTitle()} 第 ${slide.n} 页`;zoomButton.setAttribute('aria-label',`放大演练 PPT 第 ${slide.n} 页`);root.querySelector('.rehearsal-current-page').textContent=`本节 ${slides.length} 页 · 当前 P${String(slide.n).padStart(2,'0')}`;const coach=root.querySelector('#rehearsalSlideCoach');if(coach)coach.innerHTML=slideCoachHTML(slide.n);root.querySelectorAll('[data-rehearsal-slide]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.rehearsalSlide)===index));}
+
+function renderRehearsal() {
+  const m = modules[rehearsalModule], slides = getDeckSlides(m);
+  $('#rehearsalContent').innerHTML = `<header class="rehearsal-header">
+    <div><div class="eyebrow">${deckTitle()} · ${esc(getDeckLabel(m))}</div><h2 id="rehearsalTitle">脱稿演练</h2></div>
+    <div class="rehearsal-actions"><div class="deck-switch" role="group" aria-label="选择演练课件">
+      <button type="button" data-deck="is" aria-pressed="${state.deckVersion==='is'}">上台版 20 页</button>
+      <button type="button" data-deck="ml" aria-pressed="${state.deckVersion==='ml'}">机器学习 14 页</button>
+    </div><button data-close-rehearsal aria-label="结束脱稿演练">返回学习 ×</button></div>
+  </header>
+  <div class="rehearsal-grid">
+    <section class="rehearsal-slides" aria-label="练习页">
+      <div class="rehearsal-slide-nav">${slides.map((x,i)=>`<button data-rehearsal-slide="${i}" aria-pressed="${i===0}">${pageLabel(x.n)}</button>`).join('')}</div>
+      <div id="rehearsalSlide" aria-live="polite">${rehearsalSlideHTML(slides[0])}</div>
+    </section>
+    <section class="rehearsal-coach">
+      <h3>复述任务</h3><p class="rehearsal-task">${esc(m.practice)}</p>
+      <details class="rehearsal-hints"><summary>查看本模块讲述参考</summary><p>${esc(m.talk)}</p></details>
+      ${rehearsalRubricHTML(m)}
+      <label for="rehearsalNote">刚才在哪一步卡住了？</label>
+      <textarea id="rehearsalNote" data-rehearsal-note="${m.id}">${esc(state.notes[m.id]||'')}</textarea>
+      <p class="rehearsal-save" id="rehearsalSave" aria-live="polite"></p>
+    </section>
+  </div>`;
+}
+
+function switchRehearsalSlide(index) {
+  const slide = getDeckSlides(modules[rehearsalModule])[index];
+  if (!slide) return;
+  $('#rehearsalSlide').innerHTML = rehearsalSlideHTML(slide);
+  document.querySelectorAll('[data-rehearsal-slide]').forEach(b => {
+    b.setAttribute('aria-pressed', Number(b.dataset.rehearsalSlide) === index);
+  });
+}
 function openRehearsal(trigger){rehearsalModule=current;rehearsalTrigger=trigger;closeDrawers();$('#studyTools').hidden=true;$('#toolsToggle').setAttribute('aria-expanded','false');renderRehearsal();$('#rehearsalModal').showModal();document.body.classList.add('no-scroll');}
 function closeRehearsal(){if($('#rehearsalModal').open)$('#rehearsalModal').close();if(!$('#imageModal').open)document.body.classList.remove('no-scroll');(rehearsalTrigger?.getClientRects().length?rehearsalTrigger:$('#toolsToggle')).focus();}
 $('#rehearsalToggle').addEventListener('click',e=>openRehearsal(e.currentTarget));
@@ -395,7 +430,7 @@ $('#toolsToggle').addEventListener('click',()=>{const open=$('#studyTools').hidd
 $('#exportProgress').addEventListener('click',exportProgress);
 $('#importProgress').addEventListener('change',async e=>{try{const file=e.target.files[0];if(!file)return;const incoming=JSON.parse(await file.text());if(!incoming||!Array.isArray(incoming.done)||!incoming.notes||typeof incoming.notes!=='object')throw Error('bad');state={...state,done:[...state.done,...incoming.done],notes:{...state.notes,...incoming.notes},answers:{...state.answers,...incoming.answers},checks:{...state.checks,...incoming.checks}};normalize();save();renderAll();if(location.hash==='#challenge')showChallenge();else go(current,false);toast('学习记录已合并。');}catch(e){toast('无法读取这份文件。请选择从本课程导出的 JSON。');}e.target.value='';});
 $('#printCourse').addEventListener('click',()=>window.print());
-$('#resetProgress').addEventListener('click',()=>{if(!confirm('确定清除本浏览器保存的进度、测验、练习和自评吗？可先导出备份。'))return;state={done:[],notes:{},answers:{},checks:{},lastModule:'m1'};save();renderAll();go(0);});
+$('#resetProgress').addEventListener('click',()=>{if(!confirm('确定清除本浏览器保存的进度、测验、练习和自评吗？可先导出备份。'))return;state={done:[],notes:{},answers:{},checks:{},lastModule:'m0a',deckVersion:'is'};save();renderAll();go(0);});
 $('#modalClose').addEventListener('click',closeModal);$('#imageModal').addEventListener('cancel',()=>{if(!$('#rehearsalModal').open)document.body.classList.remove('no-scroll');lastZoomTrigger?.focus();});
 $('#zoomIn').addEventListener('click',()=>{zoom=Math.min(4,zoom+.5);applyZoom();});$('#zoomOut').addEventListener('click',()=>{zoom=Math.max(.5,zoom-.5);applyZoom();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawers();$('#studyTools').hidden=true;$('#toolsToggle').setAttribute('aria-expanded','false');}});
@@ -407,7 +442,11 @@ function goToHash(scroll=true){
   const index=modules.findIndex(m=>m.id===id);
   if(index>=0){
     go(index,scroll&&(!section||hash===id),location.hash||undefined);
-    if(section&&hash!==id)document.getElementById(hash)?.scrollIntoView({block:'start'});
+    if(section&&hash!==id){
+      const target = document.getElementById(hash);
+      if(target instanceof HTMLDetailsElement)target.open = true;
+      target.scrollIntoView({block:'start'});
+    }
   }
 }
 window.addEventListener('hashchange',()=>goToHash());

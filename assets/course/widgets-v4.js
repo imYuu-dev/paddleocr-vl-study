@@ -41,9 +41,13 @@
       }).join('')}
     </svg>` : '';
 
+    const blockButton = b => `<button type="button" class="rp-chip ${b.idx === bIdx ? 'active' : ''}" data-rp-block="${b.idx}" aria-pressed="${b.idx === bIdx}">#${String(b.idx).padStart(2,'0')} ${esc(LABEL_CN[b.label] || b.label)}</button>`;
+    const mainBlocks = sid === '08_real_mixed_page' ? blocks.filter(b => b.idx === 3 || b.idx === 15) : blocks;
+    const showAll = root.querySelector('.rp-all-blocks')?.open;
+    const showFields = root.querySelector('.rp-fields')?.open;
     root.innerHTML = `<div class="widget v4-widget">
       <div class="widget-toolbar">
-        <div><b>真实文档 Pipeline 追踪器（点击任意区域框）</b> <span class="widget-label real-badge">RTX 3090 真实产物</span></div>
+        <div><b>按区域查看原图和输出</b> <span class="widget-label real-badge">RTX 3090 真实产物</span></div>
         <div class="widget-controls">
           ${heroIds.map(id => {
             const s = EXPERIMENT_DATA.samples.find(x => x.id === id);
@@ -55,27 +59,26 @@
         <div class="rp-visual">
           <div class="metric-tabs" style="margin-bottom:12px">
             <button type="button" data-rp-view="interactive" aria-pressed="${view === 'interactive'}">原图 + 可点击框</button>
-            <button type="button" data-rp-view="det" aria-pressed="${view === 'det'}">PP-DocLayoutV2 检测图</button>
-            <button type="button" data-rp-view="order" aria-pressed="${view === 'order'}">阅读顺序连线图</button>
+            <button type="button" data-rp-view="det" aria-pressed="${view === 'det'}">检测框</button>
+            <button type="button" data-rp-view="order" aria-pressed="${view === 'order'}">阅读顺序</button>
             <button type="button" class="quiet-zoom" data-zoom="${imgSrc}" data-caption="真实实测图 · ${esc(sample.title)}">放大原图 ↗</button>
           </div>
           <div class="rp-stage">
             <img src="${imgSrc}" alt="${esc(sample.title)}">
             ${overlaySvg}
           </div>
-          <div class="rp-chip-bar" aria-label="快速选择区域块">
-            ${blocks.map(b => `<button type="button" class="rp-chip ${b.idx === bIdx ? 'active' : ''}" data-rp-block="${b.idx}">#${b.idx} ${esc(LABEL_CN[b.label] || b.label)}</button>`).join('')}
-          </div>
+          <div class="rp-chip-bar" aria-label="重点区域">${mainBlocks.map(blockButton).join('')}</div>
+          ${mainBlocks !== blocks ? `<details class="rp-all-blocks" ${showAll?'open':''}><summary>查看其余区域</summary><div class="rp-chip-bar">${blocks.filter(b => !mainBlocks.includes(b)).map(blockButton).join('')}</div></details>` : ''}
         </div>
         <div class="rp-inspector" aria-live="polite">
           <div class="stage-position">选中块 #${blk.idx} / 共 ${blocks.length} 块 · 原图 ${sample.width}×${sample.height}</div>
           <h4>${esc(labelCn(blk.label))}</h4>
-          <dl class="rp-kv">
+          <details class="rp-fields" ${showFields?'open':''}><summary>查看坐标、检测分数与导出字段</summary><dl class="rp-kv">
             <div><dt>1. 边界框坐标 (block_bbox)</dt><dd><code>[${blk.bbox.map(v => Math.round(v)).join(', ')}]</code></dd></div>
             <div><dt>2. 按 IoU 匹配的检测分数</dt><dd><b>${blk.detScore !== null ? blk.detScore.toFixed(4) : '后处理合并项'}</b> <small>（检测记录）</small></dd></div>
             <div><dt>3. 最终列表与导出顺序</dt><dd>列表 #<b>${blk.idx}</b>（<code>block_order = ${blk.order ?? 'null'}</code>）</dd></div>
             <div><dt>4. 下游识别指令</dt><dd>${blk.label === 'table' ? '表格识别（OTSL → HTML）' : blk.label === 'display_formula' ? '公式识别（LaTeX）' : (blk.label === 'chart' || blk.label === 'image' || blk.label === 'header_image') ? '默认配置仅裁图保存（不调用图表/OCR识别）' : '文字识别（OCR）'}</dd></div>
-          </dl>
+          </dl></details>
           ${blk.crop ? `<div class="rp-crop-box"><span>按真实 block_bbox 从原图确定性裁出的局部图：</span><button type="button" class="zoom-image" data-zoom="${blk.crop}" data-caption="由原图按真实 JSON 坐标确定性裁出 · 样本 ${sample.num} #${blk.idx}"><img src="${blk.crop}" alt="区域 #${blk.idx} 局部裁图"></button></div>` : ''}
           <div class="rp-out-head">
             <b>5. 最终块内容（${blk.contentLen} 字符）</b>

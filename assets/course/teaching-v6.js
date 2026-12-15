@@ -122,7 +122,60 @@
       });
   }
 
+  function caseSpread(root) {
+    const regions = [
+      {index: 3, label: '合并表头', explanation: '观察 generalized residual blocks 的范围。它管右边三列，结构化结果要把这个跨度留下。'},
+      {index: 15, label: '公式下标', explanation: '看 x 右下角的 l+1。输入里的小笔画和相对位置会影响公式含义。'},
+    ];
+    const {origImg, width, height} = case08;
+    root.innerHTML = `<figure class="case-spread">
+      <div class="case-original">
+        <button type="button" class="zoom-image" data-zoom="${origImg}" data-caption="样本 08 · 原始论文页" aria-label="放大样本 08 原页">
+          <img src="${origImg}" alt="样本 08 论文原页，表格在页上方，目标公式在页下方" width="${width}" height="${height}" loading="lazy">
+          <svg viewBox="0 0 ${width} ${height}" aria-hidden="true">
+            ${regions.map(({index}) => {
+              const [left, top, right, bottom] = block(index).bbox;
+              return `<rect data-case-box="${index}" x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" vector-effect="non-scaling-stroke"/>`;
+            }).join('')}
+          </svg>
+        </button>
+      </div>
+      <div class="case-reading">
+        <div class="widget-controls" role="group" aria-label="选择观察区域">
+          ${regions.map(({index,label}) => `<button type="button" data-case-region="${index}">${label}</button>`).join('')}
+        </div>
+        <div class="case-detail" aria-live="polite"></div>
+      </div>
+      <figcaption>样本 08 · 公开论文原页和实测区域裁片。高亮框依据最终结果坐标绘制。图可放大。</figcaption>
+    </figure>`;
+    function select(index) {
+      const {label, explanation} = regions.find(region => region.index === index);
+      root.querySelectorAll('[data-case-box]').forEach(rect => {
+        rect.classList.toggle('active', Number(rect.dataset.caseBox) === index);
+      });
+      root.querySelectorAll('[data-case-region]').forEach(button => {
+        button.setAttribute('aria-pressed', Number(button.dataset.caseRegion) === index);
+      });
+      const {crop} = block(index);
+      root.querySelector('.case-detail').innerHTML = `
+        <button type="button" class="zoom-image" data-zoom="${crop}" data-caption="样本 08 · ${label}" aria-label="放大${label}">
+          <img src="${crop}" alt="原页中的${label}局部" loading="lazy">
+        </button>
+        <p>${explanation}</p>
+        ${index === 3
+          ? previewTable(block(index).content)
+          : '<p class="case-equation" aria-label="x 的下标是 l 加 1">原图局部　<i>x<sub>l+1</sub></i></p>'}
+        ${index === 3 ? '<p class="case-output-label">实际识别结果 · 高亮格保留了跨度</p>' : ''}
+      `;
+    }
+    root.querySelectorAll('[data-case-region]').forEach(button => {
+      button.addEventListener('click', () => select(Number(button.dataset.caseRegion)));
+    });
+    select(regions[0].index);
+  }
+
   window.TEACHING_RENDERERS = {
+    'case-spread': caseSpread,
     'patch-budget': patchBudget,
     'formula-prefix': formulaPrefix,
     'table-structure': tableStructure,

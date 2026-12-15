@@ -10,7 +10,6 @@
     const showHtmlSrc = root.dataset.htmlSrc === 'true';
     const base = EXPERIMENT_DATA.baseline[sid];
     const vl = EXPERIMENT_DATA.samples.find(s => s.id === sid);
-    const ratio = (vl.elapsedSec / base.elapsedSec).toFixed(1);
     const isTablePage = sid === '05_complex_table_main';
 
     const vlContent = isTablePage
@@ -21,7 +20,7 @@
 
     root.innerHTML = `<div class="widget v4-widget">
       <div class="widget-toolbar">
-        <div><b>同页硬碰硬：普通 PP-OCRv5 vs PaddleOCR-VL v1</b> <span class="widget-label real-badge">真实双模型对照 · 任务边界不同</span></div>
+        <div><b>同一页的两种输出</b> <span class="widget-label real-badge">RTX 3090 实测</span></div>
         <div class="widget-controls">
           <button type="button" data-oc-sample="05_complex_table_main" aria-pressed="${isTablePage}">样本 05 · 25×10 跨栏大表</button>
           <button type="button" data-oc-sample="01_dual_column_intro" aria-pressed="${!isTablePage}">样本 01 · 双栏学术首页</button>
@@ -29,15 +28,14 @@
       </div>
       <div class="widget-body">
         <div class="oc-banner">
-          <div><span class="tag teaching">普通文字识别 · PP-OCRv5</span><strong>${base.elapsedSec.toFixed(2)} 秒</strong><small>${base.numLines} 行散碎纯文本（平均识别分 ${base.meanRecScore}）</small></div>
-          <div class="oc-vs">快约 ${ratio} 倍<br><small>但任务不同，不能直接判优劣</small></div>
+          <div><span class="tag teaching">普通文字识别 · PP-OCRv5</span><strong>${base.elapsedSec.toFixed(2)} 秒</strong><small>${base.numLines} 行文字</small></div>
           <div><span class="tag implementation">文档结构解析 · PaddleOCR-VL v1</span><strong>${vl.elapsedSec.toFixed(2)} 秒</strong><small>${isTablePage ? '25×10 含 rowspan 合并单元格 HTML 表格' : '标题/摘要/双栏合并/脚注完整 Markdown'}</small></div>
         </div>
         <div class="oc-grid">
           <div class="oc-col">
-            <div class="rp-out-head"><b>PP-OCRv5 实际输出（前 40 行节选）</b><button type="button" data-zoom="${base.img}" data-caption="实测对照 · PP-OCRv5 检测框图">看检测图 ↗</button></div>
-            <pre class="output-code eg-md">${esc(base.sampleLines.map((l, i) => `${String(i + 1).padStart(2, '0')}. ${l}`).join('\n'))}</pre>
-            <p class="muted">${isTablePage ? '注意第 11–12 行：表头与行数据全被打散成一维字符串，<code>FormulaCDM</code> 误识为 <code>FormulacDM</code>，<code>Pipeline Tools</code> 跨 3 行的合并关系彻底消失。' : '注意第 1 行 CVF 图标误识为 <code>CyF</code>，<code>Efficiency</code> 断开成 <code>Effi ciency</code>，作者名粘连且双栏无法自动分栏重组。'}</p>
+            <div class="rp-out-head"><b>PP-OCRv5 输出节选</b><button type="button" data-zoom="${base.img}" data-caption="实测对照 · PP-OCRv5 检测框图">看检测图 ↗</button></div>
+            <pre class="output-code eg-md">${esc(base.sampleLines.slice(0,isTablePage?22:12).map((l, i) => `${String(i + 1).padStart(2, '0')}. ${l}`).join('\n'))}</pre>
+            <p>${isTablePage ? '在文字行里找到 Pipeline Tools。它原本横向或纵向管了哪些内容，要回到原表才能判断。' : '对照原页，寻找标题、摘要和脚注在文字行里的位置。'}</p>
           </div>
           <div class="oc-col">
             <div class="rp-out-head">
@@ -48,11 +46,10 @@
               </div>
             </div>
             ${vlContent}
-            <p class="muted">${isTablePage ? '点上方“看 HTML 源码”可见 <code>&lt;td rowspan=&quot;3&quot;&gt;Pipeline Tools&lt;/td&gt;</code>，25 行×10 列核心数值（92.62 / 90.67 / 86.73）全部精准归位。' : '准确区分 <code>doc_title</code>、<code>abstract</code>、<code>footnote</code> 与页码，左栏末段与右栏首段自动无缝衔接。'}</p>
+            <p>${isTablePage ? '在右侧结果里，Pipeline Tools 仍跨三行。查看 HTML 可找到对应的 <code>rowspan="3"</code>。' : '观察标题、摘要、双栏段落和脚注如何分组与排列。'}</p>
           </div>
         </div>
       </div>
-      <div class="widget-caption">比较边界声明：PP-OCRv5 只做文本行检测与识别，没有版面分析、阅读顺序和表格结构模块；多花的时间换的是整页结构化还原能力。</div>
     </div>`;
   }
 
