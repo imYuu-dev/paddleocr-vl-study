@@ -227,7 +227,7 @@ def build_m1_m4(base_modules):
                 '<div class="process-strip"><div><b>整页图像</b><span>像素与空间布局</span></div><i>→</i><div><b>RT-DETR 检测器</b><span>一次前向提特征、搜候选</span></div><i>→</i><div><b>两路输出 + 置信度</b><span>边界框 + 25 类标签 + score</span></div></div>',
                 fig("figure-4-detection", "Figure 4 检测局部", "RT-DETR 输出候选框与类别后，还要经过 Coordinate Embedding 和 Class Embedding 转成同维度向量相加，才能送给下一步的排序网络。"),
                 p("注意图中的符号：<code>M</code> 是检测器最初找出的候选框总数，去掉背景或过滤低置信框后剩下 <code>N</code> 个有效区域，才送进后面的阅读顺序网络。"),
-                note("实际运行 PP-DocLayoutV2 时，输出 JSON 的 layout_det_res.boxes 里确实会为每个框记录检测置信度 score（如我们在样本 04/05 里测到 0.407–0.990），低于类别阈值（默认 0.4–0.5）的框会被过滤掉。", "实测 JSON 核验"),
+                note("实际运行 PP-DocLayoutV2 时，输出 JSON 的 layout_det_res.boxes 会为每个框记录类别 label 与检测置信度 score（如样本 04/05 保留了 0.407–0.413 的行内公式框）。在本次使用版本的 PaddleX 配置中，检测过滤阈值是按类别单独配置的——部分类别为 0.4，部分类别为 0.5，并不是所有类别统一用 0.5。做排查或写示例时，应先读取类别，再查该类别实际生效的阈值，最后再比较 score，不要把某一个示例阈值当成所有类别的统一生产规则。", "实测 JSON 与按类别阈值核验"),
             ),
             sec(
                 "走到这一步结束，我们手里有什么、还缺什么？",

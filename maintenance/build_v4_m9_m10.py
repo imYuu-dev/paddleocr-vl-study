@@ -156,10 +156,18 @@ def build_m9_m10(base_m9):
                 table(
                     ["JSON 顶层字段", "存的是哪一阶段结果？", "里面有哪些关键键？", "最容易忽略的真相"],
                     [
-                        ["<code>layout_det_res.boxes</code>", "<b>第一阶段（PP-DocLayoutV2）</b>原始检测输出", "<code>cls_id</code>、<code>label</code>、<code>score</code>（检测置信度）、<code>coordinate</code>", "<b>只有这里有置信度 <code>score</code>！</b>例如样本 04/05 最低框分数降到了 0.413 / 0.407。"],
-                        ["<code>parsing_res_list</code>", "<b>两阶段合并后</b>的最终块列表（按阅读顺序排好）", "<code>block_id</code>、<code>block_order</code>、<code>block_label</code>、<code>block_bbox</code>、<code>block_content</code>、<code>group_id</code>", "<b>默认不含 VLM 识别置信度！</b>不能直接指望 JSON 告诉你“模型对某个字有几成把握”。"],
+                        ["<code>layout_det_res.boxes</code>", "<b>第一阶段（PP-DocLayoutV2）</b>原始检测输出", "<code>cls_id</code>、<code>label</code>、<code>score</code>（检测置信度）、<code>coordinate</code>", "<b>只有这里有检测置信度 <code>score</code>！</b>过滤阈值按类别配置（本次 PaddleX 中部分类别为 0.4、部分为 0.5），排查时须先读类别再查该类阈值。"],
+                        ["<code>parsing_res_list</code>", "<b>两阶段合并后</b>的最终块列表（按阅读顺序排好）", "<code>block_id</code>、<code>block_order</code>、<code>block_label</code>、<code>block_bbox</code>、<code>block_content</code>、<code>group_id</code>", "<b>当前默认 JSON 不提供 VLM 识别置信度！</b>不能直接指望默认 JSON 告诉你模型对某个字有几成把握。"],
                         ["<code>model_settings</code>", "本次运行开关记录", "<code>use_layout_detection</code>、<code>use_chart_recognition</code> 等", "复查问题时第一眼查这里（比如确认图表是不是因为开关为 False 才没识别）。"],
                     ],
+                ),
+                note(
+                    "<b>检测阈值按类别配置（不是全类别统一 0.5）：</b>在本次使用版本的 PaddleX 配置中，PP-DocLayoutV2 的过滤阈值按类别单独设置，部分类别为 0.4，部分类别为 0.5（因此样本 04/05 保留了 score 为 0.407–0.413 的行内公式框）。教学示例或工程排查的正确步骤是：<b>先读取框的类别 <code>label</code> → 再获取该类别实际使用的阈值 → 最后比较 <code>score</code></b>，切勿把某一个示例阈值当成所有类别的统一生产规则。",
+                    "按类别阈值排查规则",
+                ),
+                note(
+                    "<b>VLM 识别置信度与 Token Logprobs 的清晰边界：</b>当前默认 JSON 不提供 VLM 识别置信度，<b>本次实验也没有实现 Token Logprobs 置信度输出</b>。部分底层生成后端可以支持采集 Token Logprobs，但接入前必须核实实际接口是否提供该能力；同时，Token Logprobs 只是生成对数概率，<b>不等于经过校准的识别正确概率</b>，质量复核仍须结合业务字段规则、结构一致性校验和人工抽检。",
+                    "识别置信度边界说明",
                 ),
                 detail(
                     "展开查看样本 08 的真实 JSON 片段（脱敏路径，原样保留字段）",
@@ -217,7 +225,7 @@ def build_m9_m10(base_m9):
                     "整个 JSON 文件里完全没有任何置信度分数",
                 ],
                 "a": 1,
-                "why": "经真实 JSON 核验，检测框在 layout_det_res.boxes 中自带 score（如 0.407–0.990），但 VLM 识别结果列表 parsing_res_list 默认不输出识别置信度。",
+                "why": "经真实 JSON 核验，检测框在 layout_det_res.boxes 中自带 score，并按本次 PaddleX 中各自分类的阈值过滤（部分类别为 0.4、部分类别为 0.5，因此样本 04/05 保留了 0.407–0.413 的框）；而 VLM 识别结果列表 parsing_res_list 默认不提供识别置信度。",
                 "wrongReasons": [
                     "VLM 识别阶段默认不输出逐块或逐字置信度，不能把检测框 score 当成识别置信度。",
                     "",
