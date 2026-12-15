@@ -6,8 +6,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 let state={done:[],notes:{},answers:{},checks:{},lastModule:'m0a',deckVersion:'is'};
 try{const old=JSON.parse(localStorage.getItem(KEY)||'{}');if(old&&typeof old==='object')Object.assign(state,old);}catch(e){}
 window.__getStudyNotes=()=>state.notes;
-function getDeckSlides(m){return state.deckVersion==='ml'?(m.slidesMl||m.slidesData||[]):(m.slidesIs||m.slidesData||[]);}
-function moduleLabel(m){return m.id.toUpperCase();}
+function getDeckSlides(m){return state.deckVersion==='ml'?(m.slidesMl||m.slidesData||[]):(m.slidesIs||[]);}
+function moduleLabel(m){return m.part==='备用' ? 'B4' : m.num;}
 function pageLabel(n){return 'P'+String(n).padStart(2,'0');}
 function getDeckLabel(m){return getDeckSlides(m).map(s=>pageLabel(s.n)).join('、')||(m.id==='m9'&&state.deckVersion==='is'?'备用 B4':'无对应课件页');}
 function updateDeckLabels(){document.querySelectorAll('[data-module-pages]').forEach(el=>{
@@ -106,7 +106,11 @@ function rehearsalRubricHTML(module) {
 }
 
 function moduleHTML(m,i){const done=state.done.includes(m.id);return `<article class="module" id="${m.id}" aria-labelledby="title-${m.id}">
- <header class="module-head"><div class="module-kicker">${esc(m.part||'')}</div><h2 id="title-${m.id}">${esc(m.title)}</h2><p class="module-sub">${esc(m.lead)}</p><p class="module-meta">课件 <span data-module-pages="${m.id}">${esc(getDeckLabel(m))}</span></p></header>
+ <header class="module-head">
+   <div class="module-kicker">${esc(m.part)}<span aria-hidden="true"> / </span><button class="page-link" data-open-reference aria-label="打开本节课件对照"><span data-module-pages="${m.id}">${esc(getDeckLabel(m))}</span> ↗</button></div>
+   <h2 id="title-${m.id}">${esc(m.title)}</h2>
+   <p class="module-sub">${esc(m.lead)}</p>
+ </header>
  <div class="article">${m.sections.map(s=>`<section class="lesson-section"${s.anchor ? ` id="${esc(s.anchor)}"` : ''}><h3>${esc(s.title)}</h3>${s.body}</section>`).join('')}
  <p class="bridge">${esc(m.bridge)}</p>
  <details class="end-practice"><summary>小测与脱稿练习</summary>
@@ -196,11 +200,68 @@ function documentSVG(stage,selected='C',regions=paperRegions){const lines=(x,y,n
 const docStages=[['原始页面','机器收到的是整张像素图。人眼能看到标题、双栏和表格，但这些结构还没有成为程序中的记录。','输入：整页图像'],['区域定位','矩形框回答“在哪里”。先看表格的范围有没有包含全部行列；边界切掉内容，后续输入就会缺失。','输出示例：bbox = [47, 410, 280, 593]'],['元素分类','为区域增加类别。点击页面上的区域，查看它的位置与类型。类型用于参与排序，并帮助选择识别任务。','输出示例：category = table'],['阅读顺序','编号表示教学页面的阅读路径。先标题，再左栏内容，然后右栏内容。真实页面的路径由排序网络预测。','输出示例：T → A → B → C → D → E → F'],['区域裁剪','按框从原图取出区域。此时得到的仍是图像，并没有读出单元格内容。类别帮助系统选择表格识别指令。','输入下游：表格裁剪图 + Table Recognition 指令'],['内容识别','VLM 生成区域内容。下面只展示便于阅读的表格表示；训练目标的 OTSL 与最终整页文件格式需要分开。','Method       Score\nBaseline     80\nRegion model 90'],['结构化重建','把区域识别内容与类别、位置和阅读顺序组合，形成整页结果。示例只展开表格项，不代表官方 JSON 的精确字段。','{\n  "id": "C", "type": "table", "order": 4,\n  "cells": [["Method","Score"],["Baseline",80],["Region model",90]]\n}']];
 function zoomDocument(root,trigger){const svg=root.querySelector('svg.document-sheet').cloneNode(true);svg.setAttribute('xmlns','http://www.w3.org/2000/svg');svg.setAttribute('width','600');svg.setAttribute('height','680');const style=document.createElementNS('http://www.w3.org/2000/svg','style');style.textContent='.doc-region{fill:transparent;stroke:none}.boxes .doc-region{stroke:#4d7ac5;stroke-width:2;fill:#386cca08}.doc-region.selected{stroke:#d28e25;stroke-width:3;fill:#e8ae3320}.region-label,.order-label{display:none}.categories .region-label,.ordered .order-label{display:block}';svg.prepend(style);openModal('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg)),'教学简化图 · 当前文档阶段（可横向滚动查看）',trigger);}
 function renderDocument(root){const st=Number(root.dataset.stage||0),r=paperRegions.find(x=>x.id===(root.dataset.region||'C'));root.innerHTML=`<div class="widget"><div class="widget-toolbar"><div><b>跟着同一页文档向前走</b> <span class="widget-label">教学简化图 · 示例数据</span></div><div class="widget-controls"><button data-doc-zoom>放大文档</button><button data-doc-step="-1" ${st===0?'disabled':''}>上一步</button><button data-doc-step="1" ${st===6?'disabled':''}>下一步</button></div></div><div class="widget-body document-workspace">${documentSVG(st,st===0?'':r.id)}<div class="document-explanation"><div class="stage-position">${st+1} / 7 · 当前阶段</div><h4>${docStages[st][0]}</h4><p>${docStages[st][1]}</p><pre class="output-code">${esc(docStages[st][2])}</pre>${st>=2?`<p><b>选中区域 ${r.id}：</b>${r.label}<br><small>坐标：(${r.x}, ${r.y}, ${r.x+r.w}, ${r.y+r.h})</small></p><div class="widget-controls" aria-label="选择区域">${paperRegions.map(x=>`<button data-doc-region="${x.id}" aria-pressed="${x.id===r.id}">${x.id} ${x.label}</button>`).join('')}</div>`:''}${st===0?`<div class="doc-view-tabs"><button data-doc-view="flat">对照：只有文字</button><button data-doc-view="structured">对照：结构化结果</button></div>`:''}${st===4?`<svg class="document-sheet" viewBox="40 405 250 190" role="img" aria-label="教学表格区域裁剪示意">${documentSVG(0).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`:''}</div></div><div class="stage-track" aria-label="切换解析阶段">${docStages.map((x,i)=>`<button class="${i===st?'active':''}" data-doc-jump="${i}" aria-pressed="${i===st}">${i+1} ${x[0]}</button>`).join('')}</div><div class="widget-caption">所有框、类别、路径和识别输出均为教学设定。表格中的 80／90 与论文实验无关。</div></div>`;}
-const pipeline=[['整页输入','页面像素','完整页面图像。','进入布局分析，保留原图以便后续裁剪。','原图与布局检测输入。'],['VRFM','有效区域聚焦 · 位置、类别、顺序','整页图像。','RT-DETR 定位和分类，排序网络预测区域关系。','框坐标、类别、阅读位置。'],['裁剪与指令','按框取图','原图、边界框与类别。','裁出区域，为不同元素选择识别任务。','区域图像与任务指令。'],['0.9B VLM','区域内容','裁剪图像与识别指令。','视觉编码、表示映射、语言解码。','区域内文字、公式或结构表示。'],['结构化重建','按顺序组装','识别结果及区域布局信息。','把各块结果按预测顺序组织。','整页 Markdown／JSON。']];
-function renderPipeline(root){const sel=Number(root.dataset.selected||0),x=pipeline[sel];root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>点击模块，追踪输入与输出</b><span class="widget-label">教学简化图 · 对应 Figure 3</span></div><div class="widget-body"><div class="pipeline-nodes">${pipeline.map((x,i)=>`<button class="pipeline-node ${i===sel?'active':''}" data-pipeline="${i}" aria-pressed="${i===sel}"><b>${i+1}. ${x[0]}</b><small>${x[1]}</small></button>`).join('')}</div><div class="io-detail" aria-live="polite"><div><span>收到什么</span><p>${x[2]}</p></div><div><span>${x[0]}怎样处理</span><p>${x[3]}</p></div><div><span>交出什么</span><p>${x[4]}</p></div></div></div><div class="widget-caption">展开为五步是为了追踪接口。论文核心架构仍分为布局聚焦与元素识别两个阶段。</div></div>`;}
+const pipeline = [
+  ['整页输入', [17, 16, 327, 560], '图左侧的 Documents 就是样本 08。看页面上方那张小表。程序要保留原图，稍后还得回来取像素。'],
+  ['布局与顺序', [367, 28, 216, 256], '布局模块 VRFM 在整页上找框、判断类别和阅读顺序。看框里的 Position & category。此时只知道这里有一张表，表格里写了什么还要继续读。'],
+  ['裁图和指令', [370, 324, 474, 90], '按坐标裁出整张表，再根据 table 类别选中右下的 Table Recognition 指令。二者一起交给同一个识别模型。'],
+  ['区域识别', [645, 28, 475, 256], '上方的视觉编码器看图，下面的语言模型按指令写出表格。两个蓝色长条连起来读，再看外框下方的 0.9B，它指整个区域识别模型。'],
+  ['按序拼回', [1144, 17, 327, 558], '最右侧上半部是带坐标和类别的 JSON，下半部是排好顺序的文档。找回原来那张表，检查第一行的标题是否还横跨三列。'],
+];
+
+function renderPipeline(root) {
+  const index = Number(root.dataset.selected || 0);
+  const [name, box, explanation] = pipeline[index];
+  const [x, y, w, h] = box;
+  const instruction = index === 2 ? '<rect x="877" y="411" width="219" height="42"/>' : '';
+  root.innerHTML = `<figure class="widget figure-guide">
+    <div class="widget-toolbar"><div class="widget-controls" role="group" aria-label="定位架构图区域">
+      ${pipeline.map(([title], i) => `<button data-pipeline="${i}" aria-pressed="${i === index}">${title}</button>`).join('')}
+    </div></div>
+    <button type="button" class="zoom-image" data-zoom="assets/paper/figure-3.png" data-caption="论文 Figure 3 · 完整架构图" aria-label="放大论文架构原图">
+      <img src="assets/paper/figure-3.png" width="1488" height="633" alt="左侧整页，上方布局与识别模块，下方裁图和指令，右侧结构化结果" loading="lazy">
+      <svg viewBox="0 0 1488 633" aria-hidden="true">
+        <rect x="${x}" y="${y}" width="${w}" height="${h}"/>${instruction}
+      </svg>
+    </button>
+    <div class="guide-copy" aria-live="polite"><b>${name}</b>　${explanation}</div>
+    <figcaption>论文 Figure 3 · 橙框为教学标记，点击图片查看原图。</figcaption>
+  </figure>`;
+}
+
 function renderTokens(root){root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>同样的内容，为什么会有冗余输入？</b><span class="widget-label">教学网格 · 非实测 Token</span></div><div class="widget-body token-demo">${['整页：8 × 8 网格','更清楚：宽高各加倍','聚焦有效区域'].map((x,j)=>`<div><div class="token-grid ${j===2?'focused':''}" style="grid-template-columns:repeat(${j===1?16:8},1fr)">${Array.from({length:j===1?256:64},(_,i)=>`<i class="${(i%(j===1?16:8))<(j===1?10:5)&&i>(j===1?32:8)&&i<(j===1?190:48)?'useful':''}"></i>`).join('')}</div><b>${x}</b><p>${['格子包含内容与背景。每格用一个表示作示意。','同样块尺寸下，块数由 64 增为 256。','浅色格表示省去的背景；真实模型的缩放与合并另计。'][j]}</p></div>`).join('')}</div></div>`;}
-function orderSVG(bad=false){const coords={'1':[55,110],'2':[55,250],'3':[290,110],'4':[290,250]},seq=bad?['1','3','2','4']:['1','2','3','4'];return `<svg class="order-diagram" viewBox="0 0 530 420" role="img" aria-label="四区域双栏阅读路径"><defs><marker id="arrow-${bad?'b':'g'}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10" fill="${bad?'#be765b':'#3068bd'}"/></marker></defs><text x="265" y="48" text-anchor="middle" font-size="18" fill="#263f5c">同一页双栏正文</text>${Object.entries(coords).map(([k,[x,y]])=>`<rect x="${x}" y="${y}" width="175" height="95" fill="#f3f6fa" stroke="#afc1d8" rx="4"/><text x="${x+15}" y="${y+29}" font-size="19" fill="#284e82">${k}</text><text x="${x+15}" y="${y+54}" font-size="12" fill="#657f9f">${k==='1'?'左栏上段':k==='2'?'左栏下段':k==='3'?'右栏上段':'右栏下段'}</text><circle cx="${x+149}" cy="${y+21}" r="13" fill="${bad?'#b56b50':'#3268b8'}"/><text x="${x+149}" y="${y+26}" text-anchor="middle" fill="white" font-size="13">${seq.indexOf(k)+1}</text>`).join('')}${seq.slice(0,-1).map((s,i)=>{const a=coords[s],b=coords[seq[i+1]];return `<path d="M ${a[0]+88} ${a[1]+83} Q 265 ${i%2?380:60} ${b[0]+88} ${b[1]+12}" fill="none" stroke="${bad?'#c07b62':'#3d72bb'}" stroke-width="2.5" marker-end="url(#arrow-${bad?'b':'g'})"/>`;}).join('')}<text x="265" y="395" text-anchor="middle" font-size="12" fill="#718499">手工布局与路径 · 不代表真实预测</text></svg>`;}
-function renderOrder(root){const bad=root.dataset.bad==='true';root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>两条路径，哪条能保住栏内连续？</b><span class="widget-label">教学简化图</span></div><div class="widget-body order-workspace">${orderSVG(bad)}<div class="order-summary"><div class="widget-controls"><button data-order="true" class="${bad?'active':''}" aria-pressed="${bad}">按高度交叉读</button><button data-order="false" class="${!bad?'active':''}" aria-pressed="${!bad}">按栏连续读</button></div><div class="order-sequence">${bad?'1 → 3 → 2 → 4':'1 → 2 → 3 → 4'}</div><p>${bad?'左栏的前半段接上了右栏内容。尽管每段文字都可能识别正确，拼接后语义仍会中断。':'在这张示例里，先读完左栏，再读右栏。标题、跨栏表格或特殊布局还需要额外判断。'}</p></div></div></div>`;}
+const paragraphParts = {
+  A: '先找到表格，',
+  B: '如果漏掉了表头，',
+  C: '再回原图裁剪。',
+  D: '后面就读不到列名。',
+};
+
+function renderOrder(root) {
+  const cross = root.dataset.bad !== 'false';
+  const path = cross ? 'ABCD' : 'ACBD';
+  const sentences = [...path].map(id => paragraphParts[id]);
+  root.innerHTML = `<div class="widget reading-demo">
+    <div class="widget-body order-workspace">
+      <div class="column-paper" role="img" aria-label="双栏示意，左栏 A、C，右栏 B、D">
+        ${Object.entries(paragraphParts).map(([id, words]) => `
+          <div class="paragraph-block"><b>${id}</b>${words}<span>${path.indexOf(id) + 1}</span></div>`).join('')}
+      </div>
+      <div class="order-summary">
+        <div class="widget-controls" role="group" aria-label="切换双栏读法">
+          <button data-order="true" aria-pressed="${cross}">按行横扫</button>
+          <button data-order="false" aria-pressed="${!cross}">按栏阅读</button>
+        </div>
+        <div aria-live="polite">
+          <div class="order-sequence">${[...path].join(' → ')}</div>
+          <p>${sentences.slice(0,2).join('')}<br>${sentences.slice(2).join('')}</p>
+          <p class="reading-hint">${cross ? '读到“表格”就跳到了右栏，两句话都断了。试试按栏读。' : '读完左栏的操作，再读右栏的后果。框和文字都没动，只调整了顺序。'}</p>
+        </div>
+      </div>
+    </div>
+    <div class="widget-caption">教学示例 · 字母标记固定区域，圆圈标记这一次第几个读。</div>
+  </div>`;
+}
+
 function renderComponentMap(root) {
   root.innerHTML = `<figure class="widget component-map">
     <div class="widget-toolbar"><b>从一张页面图到整页结果</b><span class="widget-label">教学图 · 论文与官方 v1 对照</span></div>
@@ -225,126 +286,70 @@ function renderComponentMap(root) {
   </figure>`;
 }
 
-const matrixPhases = ['候选框', '成对打分', '补出反向', '按列排序', '交给重建'];
-const exampleOrderScores = {'1-2': .95, '1-3': .82, '1-4': .94, '2-3': .86, '2-4': .91, '3-4': .96};
-
-function exampleOrderScore(i, j) {
-  return i < j ? exampleOrderScores[`${i}-${j}`] : 1 - exampleOrderScores[`${j}-${i}`];
-}
+// A, C belong to the left column. The model-like values are a worked example.
+const beforeScores = {AB: .82, AC: .95, AD: .94, BC: .14, BD: .96, CD: .91};
 
 function renderMatrix(root) {
   const stage = Number(root.dataset.selected || 0);
+  const continuous = stage > 0;
+  const selected = root.dataset.column || 'B';
   const shuffled = root.dataset.shuffled === 'true';
-  const ids = shuffled ? [3, 1, 4, 2] : [1, 2, 3, 4];
-  const completed = ids.map((i, row) => ids.map((j, col) => {
-    if (row === col) return null;
-    return row < col ? exampleOrderScore(i, j) : 1 - exampleOrderScore(j, i);
-  }));
-  const sums = ids.map((_, col) => completed.reduce((total, row) => total + (row[col] ?? 0), 0));
-  const path = [...ids.keys()].sort((a, b) => sums[a] - sums[b]).map(index => ids[index]).join(' → ');
-  const [first, second] = ids.filter(id => id === 1 || id === 3);
-  const forward = exampleOrderScore(first, second);
-  const location = ['左栏上段', '左栏下段', '右栏上段', '右栏下段'];
-  const scores = `<table class="matrix-table order-scores">
-    <caption>行区域排在列区域之前的分数</caption>
-    <thead><tr><th scope="col">行／列</th>${ids.map(id => `<th scope="col">${id}</th>`).join('')}</tr></thead>
-    <tbody>${ids.map((i, row) => `<tr><th scope="row">${i}</th>${ids.map((j, col) => {
-      const score = completed[row][col];
-      const watched = (i === 1 && j === 3) || (i === 3 && j === 1);
-      return `<td class="${watched && score !== null && (stage >= 2 || row < col) ? 'one' : ''}">${score === null || (stage === 1 && row > col) ? '—' : score.toFixed(2)}</td>`;
-    }).join('')}</tr>`).join('')}</tbody>
-    ${stage >= 3 ? `<tfoot><tr><th scope="row">列和</th>${sums.map(sum => `<td>${sum.toFixed(2)}</td>`).join('')}</tr></tfoot>` : ''}
-  </table>`;
-  const stageVisual = {
-    0: `<ul class="candidate-list">${ids.map(id => {
-      const x = id <= 2 ? 55 : 290;
-      const y = id % 2 === 1 ? 110 : 250;
-      return `<li><b>${id} · ${location[id - 1]}</b><span>正文 · (${x}, ${y}, ${x + 175}, ${y + 95})</span></li>`;
-    }).join('')}</ul>`,
-    1: scores,
-    2: scores,
-    3: scores,
-    4: `<div class="order-sequence">${path}</div><p>先读完左栏，再转到右栏。</p>`,
-  };
-  const explanations = [
-    '每块正文都有框和类别。框给出页面位置，类别说明它是什么。候选列表的编号只用于引用，还没有阅读名次。',
-    `模型先结合各区域的位置和类别更新表示，再让关系头比较每一对。看行 ${first}、列 ${second}，这格是 ${forward.toFixed(2)}。每对只留一个方向，所以先填上三角。用 1 和 3 的原方向作例：q₁·k₃ = 1.5，Sigmoid 后约为 0.818。`,
-    `反向一格用 1 减原分数。行 ${second}、列 ${first} 得到 ${(1 - forward).toFixed(2)}，也就是 1 − ${forward.toFixed(2)}。同一个区域无需和自己比较，对角线留空。`,
-    '一列累计的是其他区域应在本列区域之前的分数。列和越小，区域排得越早。如果矩阵只有 0 和 1，列和就是排在它前面的块数。',
-    '排序给每块区域一个阅读位置，坐标仍用来裁图。识别器读取裁图里的内容，组装程序再用预测顺序把各段接回整页。',
-  ];
-  root.innerHTML = `<div class="widget">
-    <div class="widget-toolbar"><b>四块正文怎样排成一条路径？</b><span class="widget-label">教学分数 · 非模型预测</span></div>
-    <div class="widget-body">
-      <div class="metric-tabs" aria-label="阅读顺序演示步骤">${matrixPhases.map((name, i) => `<button data-matrix-phase="${i}" aria-pressed="${i === stage}">${name}</button>`).join('')}</div>
-      <div class="matrix-layout">
-        ${stageVisual[stage]}
-        <div><h4>${matrixPhases[stage]}</h4><p>${explanations[stage]}</p>
-          ${stage === 3 ? `<p>按列和升序排列：<b>${path}</b>。</p>` : ''}
-          <button data-matrix-shuffle>${shuffled ? '恢复候选列表' : '打乱候选列表'}</button><small class="matrix-scope">只重新排列同一组教学分数。</small></div>
+  const ids = [...(shuffled ? 'DBAC' : 'ABCD')];
+  const format = n => continuous ? n.toFixed(2) : String(n);
+  function score(row, col) {
+    if (row === col) return 0;
+    const value = beforeScores[row + col] ?? 1 - beforeScores[col + row];
+    return continuous ? value : Number(value > .5);
+  }
+  const sum = col => ids.reduce((total, row) => total + score(row, col), 0);
+  const order = [...ids].sort((a, b) => sum(a) - sum(b));
+  const others = ids.filter(id => id !== selected);
+  const before = others.filter(id => score(id, selected) === 1);
+  const count = before.length ? before.join('、') + ' 在它前面' : '它前面没有区域';
+  const phases = ['先数 0 和 1', '连续概率', '按列和排序'];
+  const explanation = continuous
+    ? '每一对都保留判断的把握。A 在 B 前的分数是 0.82，B 在 A 前就是 0.18。列和可以有小数。'
+    : `${count}。所以 ${selected} 前面有 ${before.length} 块，排第 ${before.length + 1}。`;
+  root.innerHTML = `<div class="widget score-demo">
+    <div class="widget-toolbar">
+      <div class="widget-controls" role="group" aria-label="排序计算方式">
+        ${phases.map((name, i) => `<button data-matrix-phase="${i}" aria-pressed="${i === stage}">${name}</button>`).join('')}
+      </div>
+      <span class="widget-label">教学算例</span>
+    </div>
+    <div class="widget-body matrix-layout">
+      <table class="matrix-table order-scores">
+        <caption>点列名，查看谁排在它前面</caption>
+        <thead><tr><th scope="col">行／列</th>${ids.map(id => `<th scope="col"><button data-column="${id}" aria-pressed="${id===selected}">${id}</button></th>`).join('')}</tr></thead>
+        <tbody>${ids.map(row => `<tr><th scope="row">${row}</th>${ids.map(col =>
+          `<td class="${col===selected ? 'one' : ''}">${row===col ? '—' : format(score(row,col))}</td>`).join('')}</tr>`).join('')}</tbody>
+        <tfoot><tr><th scope="row">列和</th>${ids.map(col => `<td class="${col===selected?'one':''}">${format(sum(col))}</td>`).join('')}</tr></tfoot>
+      </table>
+      <div aria-live="polite">
+        <h4>${selected} 列怎么算？</h4>
+        <p class="column-sum">${others.map(row=>format(score(row,selected))).join(' + ')} = ${format(sum(selected))}</p>
+        <p>${explanation}</p>
+        ${stage===2 ? `<p>按列和从小到大读</p><strong class="order-sequence">${order.join(' → ')}</strong>` : ''}
       </div>
     </div>
+    <div class="widget-caption"><button data-matrix-shuffle>${shuffled?'恢复输入顺序':'打乱输入顺序'}</button> 同一组分数换个排列，观察每块的列和。</div>
   </div>`;
 }
-const vlmTasks = {
-  formula: ['公式', 'Formula Recognition:', 'E = Σᵢ (yᵢ − ŷᵢ)²', String.raw`E = \sum_i (y_i - \hat{y}_i)^2`],
-  text: ['正文', 'OCR:', '图中的灰线代表未填文字的段落。', '1. Introduction'],
-  table: ['表格', 'Table Recognition:', '对照结果横跨两列，下一行各有一格。', ''],
-};
-function renderVLM(root) {
-  const task = root.dataset.task || 'formula';
-  const stage = Number(root.dataset.selected || 0);
-  const [name, prompt, example, output] = vlmTasks[task];
-  const phases = ['区域裁图', '视觉编码器', 'MLP Projector', '语言模型'];
-  const crop = {formula: '47 318 233 63', text: '47 123 233 175', table: '47 410 233 183'}[task];
-  const drawing = documentSVG(0, '', []).replace(/^<svg[^>]*>|<\/svg>$/g, '');
-  const formulaGrid = task === 'formula' && stage === 1
-    ? '<path d="M47 339H280M47 360H280M86 318V381M125 318V381M164 318V381M203 318V381M242 318V381" fill="none" stroke="#6e91c5" stroke-width=".85" opacity=".8"/>'
-    : '';
-  const tableCrop = '<rect width="233" height="183" x="47" y="410" fill="white"/><path d="M66 447h191v100H66z M66 497h191 M161 497v50" fill="#f5f8fc" stroke="#6e91b5"/><text x="161" y="478" text-anchor="middle" font-size="18">对照结果</text><text x="113" y="528" text-anchor="middle" font-size="18">甲</text><text x="209" y="528" text-anchor="middle" font-size="18">乙</text>';
-  const cropHTML = `<div class="vlm-crop"><svg viewBox="${crop}" role="img" aria-label="从主线教学文档裁出的${name}">${task==='table'?tableCrop:drawing+formulaGrid}</svg></div>`;
-  const vector = (label, className) => `<div class="vlm-vector ${className}"><div class="feature-tiles" aria-hidden="true">${'<i></i>'.repeat(10)}</div><span>${label}</span></div>`;
-  const visuals = [
-    `${cropHTML}<small>来自主线教学文档的${name}区域。${esc(example)}</small>`,
-    `${cropHTML}${vector('一串视觉向量，保留了区域图像中的线索', '')}`,
-    `<div class="projector-demo">${vector('视觉编码器给出的向量', '')}<b>两层 MLP + GELU</b>${vector('语言模型能接收的向量', 'mapped')}</div>`,
-    `<div class="stage-instruction">任务指令 · ${prompt}</div>${task==='table'?window.teachingTableExample():`<pre class="output-code">${esc(output)}</pre>`}
-      ${task === 'formula' ? '<p><code>_i</code> 写下标，<code>^2</code> 把 2 放到括号右上方。这里按公式结构拆解写法，模型的切词方式可能不同。</p>' : ''}`,
-  ];
-  const explanations = [
-    '布局模型先给出位置和类别。系统按框取出这一块像素，再用类别选择识别任务。',
-    task === 'formula'
-      ? '编码器把图像划成小块，再把笔画与周围位置的信息写进向量。此时右上方的 2 仍是视觉线索，还没有写成 LaTeX。图上的方格只用来说明切块。'
-      : '编码器从图块提取数字特征，在编码时也参考周围线索。输出是一串视觉向量，可供后面的网络处理。',
-    '编码器输出的向量和语言模型接收的向量有各自的尺寸和表示方式。Projector 把前者变成后者能接收的形式。色块只标记转换前后。',
-    'ERNIE-4.5-0.3B 同时收到映射后的视觉向量和任务指令，再逐步生成输出。换成文字或表格任务，指令和训练中对应的答案格式也随之改变。',
-  ];
-  root.innerHTML = `<div class="widget">
-    <div class="widget-toolbar"><b>${task === 'formula' ? '一张公式图怎样变成 LaTeX？' : `${name}区域怎样变成可保存的内容？`}</b><span class="widget-label">教学图 · 非模型预测</span></div>
-    <div class="widget-body">
-      <div class="metric-tabs" aria-label="选择识别任务">${Object.entries(vlmTasks).map(([key, value]) => `<button data-vlm-task="${key}" aria-pressed="${key === task}">${value[0]}</button>`).join('')}</div>
-      <div class="pipeline-nodes vlm-journey">${phases.map((label, i) => `<button class="pipeline-node" data-vlm-step="${i}" aria-pressed="${i === stage}">${label}</button>`).join('')}</div>
-      <div class="vlm-stage">
-        <div>${visuals[stage]}</div>
-        <div><h4>${phases[stage]}</h4><p>${explanations[stage]}</p></div>
-      </div>
-    </div>
-  </div>`;
-}
+
 function renderTraining(root){const infer=root.dataset.inference==='true';root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>${infer?'推理时使用已学好的参数':'训练时把预测与参考答案比较'}</b><div class="widget-controls"><button data-training="false" class="${!infer?'active':''}" aria-pressed="${!infer}">训练</button><button data-training="true" class="${infer?'active':''}" aria-pressed="${infer}">推理</button></div></div><div class="widget-body training-flow"><div class="training-lane"><h4>布局与顺序</h4><div class="flow-step">页面图像 → 框、类别、顺序</div>${infer?'<p>直接返回区域信息，交给裁剪和重建使用。</p><b>参数保持固定</b>':'<div class="flow-step">预测 ↔ 标注框、类别、顺序<small>计算对应损失</small></div><div class="flow-step">按训练阶段更新可训练参数<small>排序训练时冻结检测核心</small></div>'}</div><div class="training-lane"><h4>区域内容识别</h4><div class="flow-step">区域图像 + 指令 → 内容序列</div>${infer?'<p>生成文字、公式或结构内容，再按布局结果组装。</p><b>参数保持固定</b>':'<div class="flow-step">生成序列 ↔ 参考内容<small>学习正确的内容与结构表示</small></div><div class="flow-step">更新 VLM 参数<small>两阶段均训练全部组件</small></div>'}</div></div><div class="widget-caption">教学简化图。两条训练线有各自的数据与监督目标，不是上一条把权重串行传给下一条。</div></div>`;}
-const metricContent=[['文字','参考：区域识别保留细节','预测：区域识别保细节','漏了“留”字，需要一次插入。这里只说明编辑操作；正式评分还包含匹配、规范化与页面统计。'],['公式','参考：x²','预测：x₂','符号相近但空间关系不同。CDM 看渲染后的字符与位置，不只比较 LaTeX 字符串。'],['表格','参考：表头跨两列','预测：表头拆成两个单元格','TEDS 同时看结构与内容；TEDS-S 侧重结构。单元格文字相同也可能结构错误。'],['阅读顺序','参考：A → B → C → D','预测：A → C → B → D','匹配区域的排列发生变化。阅读顺序 Edit 单独报告，不进入 v1.5 Overall。']];
+const metricContent=[['文字','参考：区域识别','预测：区域别','漏了“识”字。Text Edit 看需要做几次插入、删除或替换，数值越低越好。'],['公式','参考：x²','预测：x₂','符号相近但空间关系不同。CDM 看渲染后的字符与位置，不只比较 LaTeX 字符串。'],['表格','参考：表头跨两列','预测：表头拆成两个单元格','TEDS 同时看结构与内容；TEDS-S 侧重结构。单元格文字相同也可能结构错误。'],['阅读顺序','参考：A → C → B → D','预测：A → B → C → D','匹配区域的排列发生变化。阅读顺序 Edit 单独报告，不进入 v1.5 Overall。']];
 function renderMetrics(root){const i=Number(root.dataset.selected||0),x=metricContent[i];root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>同一页可能发生的四类错误</b><span class="widget-label">教学示例 · 不计算正式得分</span></div><div class="widget-body"><div class="metric-tabs">${metricContent.map((x,j)=>`<button data-metric="${j}" class="${i===j?'active':''}" aria-pressed="${i===j}">${x[0]}</button>`).join('')}</div><div class="metric-example"><div><span>标注</span><p>${x[1].replace(/^参考：/,'')}</p></div><div><span>预测示例</span><p>${x[2].replace(/^预测：/,'')}</p></div></div><p class="metric-explanation">${x[3]}</p></div></div>`;}
-const resultMetrics=[['Overall ↑',100,[86.73,90.67,92.62]],['Text Edit ↓',.1,[.073,.047,.035]],['Formula CDM ↑',100,[85.79,88.46,90.90]],['Table TEDS ↑',100,[81.68,88.22,90.48]],['Table TEDS-S ↑',100,[89.48,92.38,94.19]],['Reading Order Edit ↓',.1,[.073,.044,.043]]];
+const resultMetrics=[['Overall ↑',100,[86.73,87.02,90.67,92.62]],['Text Edit ↓',.1,[.073,.094,.047,.035]],['Formula CDM ↑',100,[85.79,88.27,88.46,90.90]],['Table TEDS ↑',100,[81.68,82.15,88.22,90.48]],['Table TEDS-S ↑',100,[89.48,86.22,92.38,94.19]],['Reading Order Edit ↓',.12,[.073,.102,.044,.043]]];
 function bars(names,values,max,format=x=>String(x)){return `<div class="bars">${names.map((n,j)=>`<div class="bar-row ${j===names.length-1?'ours':''}"><span>${n}</span><div class="bar-track"><div class="bar-fill" style="width:${values[j]/max*100}%"></div></div><strong>${format(values[j])}</strong></div>`).join('')}</div>`;}
-function renderResults(root){const i=Number(root.dataset.selected||0),x=resultMetrics[i];root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>主实验 · 完整页面解析</b><span class="widget-label">论文真实数据 · Table 2</span></div><div class="widget-body"><div class="metric-tabs">${resultMetrics.map((x,j)=>`<button data-result="${j}" class="${i===j?'active':''}" aria-pressed="${i===j}">${x[0]}</button>`).join('')}</div>${bars(['PP-StructureV3','MinerU2.5','PaddleOCR-VL-L'],x[2],x[1],n=>n.toFixed(i===1||i===5?3:2))}<div class="bar-scale">横轴从 0 起，最大值 ${x[1]}。${x[0].includes('↓')?'误差越小越好，短柱更好。':'得分越高越好。'}</div></div><div class="widget-caption">OmniDocBench v1.5，1,355 页。此处为论文结果，不是本次复现实测。</div></div>`;}
-function renderAblation(root){root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>同一套 PaddleOCR-VL-0.9B，替换布局方案</b><span class="widget-label">论文真实数据 · Table S2</span></div><div class="widget-body comparison-grid"><div class="comparison-cell"><h4>PP-DocLayout</h4><strong>89.96</strong><p>Acc.(%) · 2,347 视觉 Token</p></div><div class="comparison-cell"><h4>VRFM</h4><strong>92.62</strong><p>Acc.(%) · 2,561 视觉 Token</p></div></div><div class="widget-caption">得分增加 2.66，Token 增加 214。保留原表指标名，不把整体差值当成 Pointer Network 单项贡献。</div></div>`;}
+function renderResults(root){const i=Number(root.dataset.selected||0),x=resultMetrics[i];root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>主实验 · 完整页面解析</b><span class="widget-label">论文真实数据 · Table 2</span></div><div class="widget-body"><div class="metric-tabs">${resultMetrics.map((x,j)=>`<button data-result="${j}" class="${i===j?'active':''}" aria-pressed="${i===j}">${x[0]}</button>`).join('')}</div>${bars(['PP-StructureV3','Qwen2.5-VL-72B','MinerU2.5','PaddleOCR-VL-L'],x[2],x[1],n=>n.toFixed(i===1||i===5?3:2))}<div class="bar-scale">横轴从 0 起，最大值 ${x[1]}。${x[0].includes('↓')?'误差越小越好，短柱更好。':'得分越高越好。'}</div></div><div class="widget-caption">OmniDocBench v1.5，1,355 页。此处为论文结果，不是本次复现实测。</div></div>`;}
+function renderAblation(root){root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>同一套 PaddleOCR-VL-0.9B，替换布局方案</b><span class="widget-label">论文真实数据 · Table S2</span></div><div class="widget-body comparison-grid"><div class="comparison-cell"><h4>PP-DocLayout</h4><strong>89.96</strong><p>Acc.(%) · 2,347 视觉 Token</p></div><div class="comparison-cell"><h4>VRFM</h4><strong>92.62</strong><p>Acc.(%) · 2,561 视觉 Token</p></div></div><div class="widget-caption">补充材料 Table S2 使用 Acc.(%) 列名。两行都使用同一个识别器，变化来自整套布局方案。</div></div>`;}
 function renderEfficiency(root){const mem=root.dataset.memory==='true';root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>速度与显存分别比较</b><span class="widget-label">论文真实数据 · Table 7</span></div><div class="widget-body"><div class="metric-tabs"><button data-efficiency="false" class="${!mem?'active':''}" aria-pressed="${!mem}">页面吞吐 ↑</button><button data-efficiency="true" class="${mem?'active':''}" aria-pressed="${mem}">平均显存 ↓</button></div>${bars(['MinerU2.5','PaddleOCR-VL-L'],mem?[41.9,42.1]:[1.0574,1.6192],mem?50:2,x=>x.toFixed(mem?1:4))}<div class="bar-scale">从 0 起，单位：${mem?'GB。显存相近，PaddleOCR-VL-L 略高。':'pages/s。相对吞吐提高约 53.1%。'}</div></div><div class="widget-caption">单张 A100、vLLM 0.10.2、论文描述的批量处理条件。不能外推为 RTX 3090 实测。</div></div>`;}
 function renderReproduction(root){const def=Number(root.dataset.defaultSec||16.1);root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>用实测每页耗时估算工作量</b><span class="widget-label">规划工具 · 默认填入本次 3090 实测均值</span></div><div class="widget-body"><label class="repro-calc">填入实际测到的平均耗时 <input type="number" value="${def}" min="0.1" max="3600" step="0.1" data-repro-seconds aria-label="平均每页秒数"> 秒／页</label><div class="repro-result"><div><strong data-full-time>${(1355*def/3600).toFixed(2)} 小时</strong><span>1,355 页纯推理</span></div><div><strong data-sub-time>${(180*def/60).toFixed(1)} 分钟</strong><span>180 页分层子集纯推理</span></div></div><p style="font-size:14px">默认 ${def} 秒来自本次 RTX 3090 原生（batch=1）8 页热启动实测均值；还需另计公式 CDM 评测与失败重试时间。</p></div></div>`;}
 function renderFailures(root){const mode=root.dataset.failure||'normal';const messages={normal:'正常路径：区域找全并正确裁剪，识别后按顺序组装。',missing:'漏检表格：后面的模型没有收到这块图像。先查 layout_det_res.boxes 里对应类别、该类别实际配置的阈值（本次 PaddleX 中部分为 0.4、部分为 0.5）与 score，再核对裁剪清单。',crop:'错裁公式：下标被切掉。先按 block_bbox 回原图核对裁剪边距，再查识别输出。',order:'错序：各块内容都在，但左、右栏交叉。先查 parsing_res_list 的 block_order 与合并逻辑，而不只重跑内容识别。'};root.innerHTML=`<div class="widget"><div class="widget-toolbar"><b>改变一个阶段，追踪错误会到哪里</b><span class="widget-label">机制示意 · 配合 M10 真实 JSON 逆向排查</span></div><div class="widget-body"><div class="metric-tabs">${[['normal','正常流程'],['missing','漏检表格'],['crop','错裁公式'],['order','阅读错序']].map(([k,v])=>`<button data-failure="${k}" class="${mode===k?'active':''}" aria-pressed="${mode===k}">${v}</button>`).join('')}</div><div class="failure-path">${['页面','定位与排序','裁剪','内容识别','组装'].map((s,i)=>`<span class="${(mode==='missing'&&i>=1)||(mode==='crop'&&i>=2)||(mode==='order'&&(i===1||i===4))?'broken':''}">${s}</span>${i<4?'<i>→</i>':''}`).join('')}</div><p class="failure-explanation" aria-live="polite">${messages[mode]}</p></div></div>`;}
-const renderers=Object.assign({'component-map':renderComponentMap,document:renderDocument,pipeline:renderPipeline,tokens:renderTokens,order:renderOrder,matrix:renderMatrix,vlm:renderVLM,training:renderTraining,metrics:renderMetrics,results:renderResults,ablation:renderAblation,efficiency:renderEfficiency,reproduction:renderReproduction,failures:renderFailures},window.V4_WIDGETS||{},window.TEACHING_RENDERERS||{});
+const renderers=Object.assign({'component-map':renderComponentMap,document:renderDocument,pipeline:renderPipeline,tokens:renderTokens,order:renderOrder,matrix:renderMatrix,training:renderTraining,metrics:renderMetrics,results:renderResults,ablation:renderAblation,efficiency:renderEfficiency,reproduction:renderReproduction,failures:renderFailures},window.V4_WIDGETS||{},window.TEACHING_RENDERERS||{});
 function hydrate(){document.querySelectorAll('[data-widget]').forEach(x=>renderers[x.dataset.widget]?.(x));}
 function renderAll(){renderNav();$('#main').innerHTML=modules.map(moduleHTML).join('');hydrate();modules.forEach((m,mi)=>m.quiz.forEach((q,qi)=>{const v=state.answers[m.id+'-'+qi];if(Number.isInteger(v)&&v>=0&&v<q.opts.length)answer(mi,qi,v,false);}));updateProgress();updateChallengeCount();}
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.deck)return setDeckVersion(b.dataset.deck);if(b.dataset.sprintJump){const t=b.dataset.sprintJump;if(t==='rehearse')return openRehearsal(b);if(t==='challenge')return showChallenge();const idx=modules.findIndex(m=>m.id===t);if(idx>=0)return go(idx);}if(b.hasAttribute('data-copy-code')){const code=b.closest('.code-card')?.querySelector('code')?.textContent||'';if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('已复制到剪贴板。')).catch(()=>toast('复制失败，请手动选中复制。'));return;}const root=b.closest('[data-widget]');if(b.hasAttribute('data-rehearse'))return openRehearsal(b);if(b.hasAttribute('data-close-rehearsal'))return closeRehearsal();if(b.hasAttribute('data-rehearsal-slide'))return switchRehearsalSlide(Number(b.dataset.rehearsalSlide));if(b.hasAttribute('data-challenge-overlay')){
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.deck)return setDeckVersion(b.dataset.deck);if(b.hasAttribute('data-open-reference')){if($('#referenceToggle').getAttribute('aria-expanded')!=='true')toggleReference();$('#reference').scrollTop=0;return;}if(b.hasAttribute('data-copy-code')){const code=b.closest('.code-card')?.querySelector('code')?.textContent||'';if(navigator.clipboard)navigator.clipboard.writeText(code).then(()=>toast('已复制到剪贴板。')).catch(()=>toast('复制失败，请手动选中复制。'));return;}const root=b.closest('[data-widget]');if(b.hasAttribute('data-rehearse'))return openRehearsal(b);if(b.hasAttribute('data-close-rehearsal'))return closeRehearsal();if(b.hasAttribute('data-rehearsal-slide'))return switchRehearsalSlide(Number(b.dataset.rehearsalSlide));if(b.hasAttribute('data-challenge-overlay')){
 const overlay=$('#challenge .challenge-overlay');
 const visible=overlay.hasAttribute('hidden');
 overlay.toggleAttribute('hidden',!visible);
@@ -362,8 +367,8 @@ return;
   return;
 }if(b.hasAttribute('data-doc-zoom'))return zoomDocument(root,b);if(b.hasAttribute('data-go'))return go(b.dataset.go);if(b.dataset.done)return toggleDone(b.dataset.done);if(b.hasAttribute('data-answer'))return answer(+b.dataset.module,+b.dataset.quiz,+b.dataset.answer);if(b.dataset.zoom)return openModal(b.dataset.zoom,b.dataset.caption||'高清原图',b);if(b.hasAttribute('data-close-ref'))return toggleReference();if(b.dataset.clear){state.notes[b.dataset.clear]='';document.querySelector(`[data-note="${b.dataset.clear}"]`).value='';save();return;}if(!root)return;
 for(const [attr,key,wname] of [['data-rp-sample','sample','real-pipeline'],['data-rp-view','view','real-pipeline'],['data-rp-block','block','real-pipeline'],['data-rp-htmlsrc','htmlSrc','real-pipeline'],['data-eg-idx','idx','exp-gallery'],['data-eg-tab','tab','exp-gallery'],['data-ls-mode','mode','latency-scatter'],['data-ls-sel','sel','latency-scatter'],['data-oc-sample','sample','ocr-compare'],['data-oc-htmlsrc','htmlSrc','ocr-compare'],['data-ei-case','case','error-inspector']]){if(b.hasAttribute(attr)){root.dataset[key]=b.getAttribute(attr);if(attr==='data-rp-sample'){delete root.dataset.block;root.dataset.htmlSrc='false';}if(attr==='data-rp-block')root.dataset.htmlSrc='false';if(attr==='data-oc-sample')root.dataset.htmlSrc='false';renderers[wname]?.(root);return;}}
-for(const [attr,key,fn] of [['data-pipeline','selected',renderPipeline],['data-vlm-task','task',renderVLM],['data-vlm-step','selected',renderVLM],['data-matrix-phase','selected',renderMatrix],['data-order','bad',renderOrder],['data-training','inference',renderTraining],['data-metric','selected',renderMetrics],['data-result','selected',renderResults],['data-efficiency','memory',renderEfficiency],['data-failure','failure',renderFailures]])if(b.hasAttribute(attr)){root.dataset[key]=b.getAttribute(attr);fn(root);
-if (fn === renderMatrix || fn === renderVLM) root.querySelector(`[${attr}="${root.dataset[key]}"]`).focus({preventScroll:true});
+for(const [attr,key,fn] of [['data-pipeline','selected',renderPipeline],['data-column','column',renderMatrix],['data-matrix-phase','selected',renderMatrix],['data-order','bad',renderOrder],['data-training','inference',renderTraining],['data-metric','selected',renderMetrics],['data-result','selected',renderResults],['data-efficiency','memory',renderEfficiency],['data-failure','failure',renderFailures]])if(b.hasAttribute(attr)){root.dataset[key]=b.getAttribute(attr);fn(root);
+root.querySelector(`[${attr}="${root.dataset[key]}"]`).focus({preventScroll:true});
 return;}if(b.hasAttribute('data-doc-view')){const out=root.querySelector('.output-code');out.textContent=b.dataset.docView==='flat'?'只有文字的示例：\nLearning from Document Regions 1. Introduction E = Σ… 2. Region analysis Method Score Baseline 80 Region model 90 Figure 1…\n\n元素边界、行列关系与阅读顺序没有明确记录。':'结构化输出示例（非官方字段）：\n标题：Learning from Document Regions\n左栏：正文 → 公式 → 表格\n表格：[[Method, Score], [Baseline, 80], [Region model, 90]]\n右栏：正文 → 图表 → 图注\n\n内容与结构分别保留，程序可继续使用。';return;}if(b.hasAttribute('data-doc-region')){root.dataset.region=b.dataset.docRegion;renderDocument(root);return;}if(b.hasAttribute('data-doc-step')){root.dataset.stage=Math.min(6,Math.max(0,+root.dataset.stage + +b.dataset.docStep));renderDocument(root);}if(b.hasAttribute('data-doc-jump')){root.dataset.stage=b.dataset.docJump;renderDocument(root);}if(b.hasAttribute('data-matrix-shuffle')){root.dataset.shuffled=String(root.dataset.shuffled!=='true');renderMatrix(root);root.querySelector('[data-matrix-shuffle]').focus({preventScroll:true});}});
 document.addEventListener('click',e=>{const rp=e.target.closest('[data-rp-block]');if(rp&&rp.tagName!=='BUTTON'){const root=rp.closest('[data-widget]');if(root){root.dataset.block=rp.getAttribute('data-rp-block');root.dataset.htmlSrc='false';renderers['real-pipeline']?.(root);}return;}const pt=e.target.closest('[data-ls-sel]');if(pt){const root=pt.closest('[data-widget]');if(root){root.dataset.sel=pt.getAttribute('data-ls-sel');renderers['latency-scatter']?.(root);}return;}const r=e.target.closest('[data-region]');if(r){const root=r.closest('[data-widget]');root.dataset.region=r.dataset.region;renderDocument(root);}});
 document.addEventListener('input',e=>{if(e.target.dataset.rehearsalNote){const id=e.target.dataset.rehearsalNote;state.notes[id]=e.target.value;document.querySelector(`[data-note="${id}"]`).value=e.target.value;save();$('#rehearsalSave').textContent='已同步到本节练习。';}if(e.target.dataset.note){state.notes[e.target.dataset.note]=e.target.value;save();}if(e.target.hasAttribute('data-repro-seconds')){const root=e.target.closest('[data-widget]'),s=Number(e.target.value);root.querySelector('[data-full-time]').textContent=s>0?(1355*s/3600).toFixed(2)+' 小时':'请填正数';root.querySelector('[data-sub-time]').textContent=s>0?(180*s/60).toFixed(1)+' 分钟':'请填正数';}});
@@ -433,6 +438,15 @@ $('#printCourse').addEventListener('click',()=>window.print());
 $('#resetProgress').addEventListener('click',()=>{if(!confirm('确定清除本浏览器保存的进度、测验、练习和自评吗？可先导出备份。'))return;state={done:[],notes:{},answers:{},checks:{},lastModule:'m0a',deckVersion:'is'};save();renderAll();go(0);});
 $('#modalClose').addEventListener('click',closeModal);$('#imageModal').addEventListener('cancel',()=>{if(!$('#rehearsalModal').open)document.body.classList.remove('no-scroll');lastZoomTrigger?.focus();});
 $('#zoomIn').addEventListener('click',()=>{zoom=Math.min(4,zoom+.5);applyZoom();});$('#zoomOut').addEventListener('click',()=>{zoom=Math.max(.5,zoom-.5);applyZoom();});
+document.addEventListener('keydown', e => {
+  const region = e.target.closest('g[data-rp-block]');
+  if (!region || !['Enter', ' '].includes(e.key)) return;
+  e.preventDefault();
+  const root = region.closest('[data-widget]');
+  const id = region.dataset.rpBlock;
+  region.dispatchEvent(new MouseEvent('click', {bubbles: true}));
+  root.querySelector(`g[data-rp-block="${id}"]`)?.focus({preventScroll:true});
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawers();$('#studyTools').hidden=true;$('#toolsToggle').setAttribute('aria-expanded','false');}});
 function goToHash(scroll=true){
   if(location.hash==='#challenge'){if(!$('#reference').innerHTML)renderReference(modules[current]);showChallenge();return;}

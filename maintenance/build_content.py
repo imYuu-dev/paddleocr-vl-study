@@ -150,4 +150,4 @@ for m in modules:
     (review_dir / f"{m['id']}.md").write_text(s, encoding="utf-8")
 
 total_q = sum(len(m["quiz"]) for m in modules)
-print(f"Built V7: {len(modules)} modules, {total_q} quizzes (display balance: {answer_counts}), 20-slide main talk + 4 backups + 14-slide ML mapping -> {out_js} ({out_js.stat().st_size:,} bytes)")
+print(f"Built course: {len(modules)} modules, {total_q} quizzes (display balance: {answer_counts}), 20-slide main talk + 4 backups + 14-slide ML mapping -> {out_js} ({out_js.stat().st_size:,} bytes)")

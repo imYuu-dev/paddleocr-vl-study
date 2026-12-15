@@ -91,7 +91,7 @@ def build_m9_m10(base_m9):
                         "    use_doc_orientation_classify=False,\n"
                         "    use_doc_unwarping=False,\n"
                         "    use_layout_detection=True,   # 开启粗阶段 PP-DocLayoutV2\n"
-                        "    use_chart_recognition=False, # 保持默认配置（M12 会专门分析这项影响）\n"
+                        "    use_chart_recognition=False, # 本次推理关闭图表转数据表\n"
                         "    device=\"gpu:0\",\n"
                         ")\n\n"
                         "# 对一页文档执行完整解析并保存可视化图、JSON 与 Markdown\n"

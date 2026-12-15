@@ -131,7 +131,7 @@ def build_prereq():
                 table(
                     ["任务", "官方能力线与版本", "课程里的用法"],
                     [
-                        ["定位并识别文字行", '<a href="' + PP_OCR_V6_RELEASE + '"><b>PP-OCRv6</b></a> 于 2026-06-11 随 3.7.0 发布，有 tiny、small、medium 三档。官方发布说明列出统一支持 50 种语言。', '<a href="#m0a">M0A</a> 和 <a href="#m11">M11</a> 展示本地 PP-OCRv5 的真实文字行输出。v5 随 3.0 在 2025 年发布。'],
+                        ["定位并识别文字行", '<a href="' + PP_OCR_V6_RELEASE + '"><b>PP-OCRv6</b></a> 于 2026-06-11 随 3.7.0 发布，有 tiny、small、medium 三档。官方发布说明列出统一支持 50 种语言。', '<a href="#m0a">单行识别</a> 和 <a href="#m11">同页输出对照</a> 展示本地 PP-OCRv5 的真实文字行输出。v5 随 3.0 在 2025 年发布。'],
                         ["用专用模块还原页面", "<b>PP-StructureV3</b> 组合布局、文字、表格、公式等模块。", "论文用它辅助生成伪标注初稿。"],
                         ["恢复复杂整页结构与内容", '<a href="' + PADDLE_38_RELEASE + '"><b>PaddleOCR-VL-1.8</b></a> 是 2026-12-03 发布的 3.8.0 默认文档解析产线。', '本课精读 2025 年开源的 <b>PaddleOCR-VL v1</b> 及其 CVPR 2026 论文，追踪其中的 PP-DocLayoutV2 与 PaddleOCR-VL-0.9B。'],
                     ],

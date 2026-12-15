@@ -60,7 +60,7 @@
       }).join('')}</svg>`;
       return `<figure class="patch-diagram">${grid}<figcaption>每个小格为 14 × 14 px。深线圈出一组 2×2 小格。</figcaption></figure>
         <p><code>(${width} ÷ 14) × (${height} ÷ 14) = ${cols * rows}</code> 个视觉编码器位置。</p>
-        <p><code>${cols * rows} ÷ 4 = ${groups}</code> 个合并后送入语言模型的视觉位置。真实处理器会先做尺寸调整。</p>`;
+        <p><code>${cols * rows} ÷ 4 = ${groups}</code> 个合并后送入语言模型的视觉位置。这里按调整后的宽高计算。</p>`;
     });
   }
 
@@ -122,59 +122,145 @@
       });
   }
 
-  function caseSpread(root) {
-    const regions = [
-      {index: 3, label: '合并表头', explanation: '观察 generalized residual blocks 的范围。它管右边三列，结构化结果要把这个跨度留下。'},
-      {index: 15, label: '公式下标', explanation: '看 x 右下角的 l+1。输入里的小笔画和相对位置会影响公式含义。'},
+  function zoomPhoto(src, description) {
+    return `<button type="button" class="zoom-image" data-zoom="${src}" data-caption="${description}" aria-label="放大${description}">
+      <img src="${src}" alt="${description}" loading="lazy"></button>`;
+  }
+
+  function ocrLine(root) {
+    const firstPage = EXPERIMENT_DATA.baseline['01_dual_column_intro'];
+    const title = firstPage.sampleLines.find(line => line.startsWith('Boosting'));
+    const stages = [
+      ['orig', '原始图片', '图片里有标题和作者信息。我们只想抄下标题第一行。'],
+      ['det', '检测文字行', '绿框像荧光笔，只圈出文字在哪里。用第一行的框回原图，就可以裁出下一步的小图。'],
+      ['line', '裁出第一行并识别', '比较图片里的 Efficiency 和输出。模型在一个单词中间多加了空格。'],
     ];
+    choices(root, '读一行论文标题', 'PP-OCRv5 实测', stages.map(s=>s[1]), index => {
+      const [file, titleText, guide] = stages[index];
+      return zoomPhoto(`assets/experiment/crops/ocr_demo_${file}.jpg`, titleText)
+        + (index === 2 ? `<pre class="output-code">${escape(title)}</pre>` : '') + `<p>${guide}</p>`;
+    });
+  }
+
+  function cropTest(root) {
+    const [left, top, right, bottom] = block(3).bbox;
+    const width = right - left;
+    const height = bottom - top;
+    choices(root, '移动表格框的上边', '真实页面 · 模拟错裁', ['完整表格', '上边下移 40 px'], index => {
+      const shift = index * 40;
+      const clip = shift ? `<rect width="${width}" height="${shift}" fill="#f6f6f6"/>
+          <path d="M0 ${shift}H${width}" stroke="#b34320" stroke-width="2"/>` : '';
+      return `<svg class="crop-test" viewBox="0 0 ${width} ${height}" role="img" aria-label="${shift ? '表头被切掉，红线以下是保留的部分' : '完整表格，第一行横跨三列'}">
+        <image href="${case08.origImg}" x="-${left}" y="-${top}" width="${case08.width}" height="${case08.height}"/>${clip}
+      </svg>
+      <p>左上角 (${left}, ${top + shift})　右下角 (${right}, ${bottom})</p>
+      <p>${shift ? '只剩 87 像素高。红线以上的表头已被裁掉，即使把剩下的字都认对，也无法从这些像素读回列标题。' : '第一行的 generalized residual blocks 横跨三列。留意只改变一个坐标会发生什么。'}</p>`;
+    });
+  }
+
+  function formulaEvidence() {
+    const formula = block(15);
+    const actual = formula.content.trim().split('=')[0].replace(/^\$\$\s*/, '');
+    return `<div class="formula-evidence">
+      <button type="button" class="zoom-image" data-zoom="${formula.crop}" data-caption="样本 08 · 第 15 块完整公式" aria-label="放大完整公式">
+        <svg viewBox="7 21 88 48" role="img" aria-label="公式开头的 x 和下标 l 加 1">
+          <image href="${formula.crop}" width="835" height="87"/>
+        </svg>
+      </button>
+      <div><span>原图下标</span><b><i>l</i> + <em>1</em></b></div>
+      <div><span>识别结果</span><b><i>l</i> + <em><i>l</i></em></b></div>
+    </div>
+    <p class="formula-code">实测 LaTeX　<code>${escape(actual)}</code></p>`;
+  }
+
+  function visualJourney(root) {
+    const crop = block(15).crop;
+    const steps = ['看图', '提取向量', '转换表示', '生成公式'];
+    choices(root, '一张公式图经过了什么？', '真实裁图 · 中间计算示意', steps, index => {
+      const visual = index < 2 ? `<div class="formula-patch ${index===1?'show-patches':''}">${zoomPhoto(crop,'样本 08 公式局部')}</div>` : '';
+      return visual + [
+        '<p>从原图裁出公式，尽量保留长宽比。看第一个 x 的右下角，那里有三个挨得很近的符号。</p>',
+        `<p class="feature-sample">一个图块 → <code>[0.2, 0.8, −0.3, …]</code></p>
+          <p>视觉编码器综合每格的笔画和周围格子的位置。示意中的一排数字代表一格的特征，网格仅帮助理解切块。</p>`,
+        `<div class="projection-line"><span>相邻 2 × 2 个位置<b>4 × 1152 个数</b></span><span>合成一组<b>4608 个数</b></span><span>两层 MLP 投影后<b>1024 个数</b></span></div>
+          <p>投影器就像一座翻译桥。语言模型的每个输入位置接收 1024 个数。投影器学习怎样把这一组特征转换到它能使用的表示空间，交出去的仍然是一排数字。</p>`,
+        `<p>把视觉向量和公式指令交给语言模型，它会陆续写出表示公式的 LaTeX 代码。下划线引出下标，花括号把属于下标的字符圈在一起。</p>
+          ${formulaEvidence()}<p>这次下标的位置写对了，最后的数字 1 却被认成了字母 l。</p>`,
+      ][index];
+    });
+  }
+
+  function taskExamples(root) {
+    const examples = [
+      [14, '正文', 'OCR:', '把段落读成可复制的文本。下方节选开头。'],
+      [15, '公式', 'Formula Recognition:', '把下标写成 LaTeX。核对等号左边的输出。'],
+      [3, '表格', 'Table Recognition:', '保留单元格和跨度。下方是最终 HTML 的渲染结果。'],
+    ];
+    choices(root, '同页的三种任务', '样本 08 · 实测输出节选', examples.map(x=>x[1]), index => {
+      const [id, label, instruction, guide] = examples[index];
+      const {crop, content} = block(id);
+      const output = id === 3 ? previewTable(content)
+        : `<pre class="output-code">${escape(id === 15 ? content.split('=')[0].trim().replace(/^\$\$\s*/, '') : content.slice(0,130)+'…')}</pre>`;
+      return `<div class="task-comparison"><div>${zoomPhoto(crop, label+'裁图')}<p>指令　<code>${instruction}</code></p></div>
+        <div>${output}<p>${guide}</p></div></div>`;
+    });
+  }
+
+  function caseSpread(root) {
+    const regions = [[3, '合并表头'], [15, '公式下标']];
     const {origImg, width, height} = case08;
     root.innerHTML = `<figure class="case-spread">
       <div class="case-original">
         <button type="button" class="zoom-image" data-zoom="${origImg}" data-caption="样本 08 · 原始论文页" aria-label="放大样本 08 原页">
-          <img src="${origImg}" alt="样本 08 论文原页，表格在页上方，目标公式在页下方" width="${width}" height="${height}" loading="lazy">
+          <img src="${origImg}" alt="样本 08，表格在页上方，公式在页下方" width="${width}" height="${height}">
           <svg viewBox="0 0 ${width} ${height}" aria-hidden="true">
-            ${regions.map(({index}) => {
-              const [left, top, right, bottom] = block(index).bbox;
-              return `<rect data-case-box="${index}" x="${left}" y="${top}" width="${right-left}" height="${bottom-top}" vector-effect="non-scaling-stroke"/>`;
+            ${regions.map(([index]) => {
+              const [x, y, right, bottom] = block(index).bbox;
+              return `<rect data-case-box="${index}" x="${x}" y="${y}" width="${right-x}" height="${bottom-y}" vector-effect="non-scaling-stroke"/>`;
             }).join('')}
           </svg>
         </button>
       </div>
       <div class="case-reading">
         <div class="widget-controls" role="group" aria-label="选择观察区域">
-          ${regions.map(({index,label}) => `<button type="button" data-case-region="${index}">${label}</button>`).join('')}
+          ${regions.map(([index,label]) => `<button type="button" data-case-region="${index}">${label}</button>`).join('')}
         </div>
         <div class="case-detail" aria-live="polite"></div>
       </div>
-      <figcaption>样本 08 · 公开论文原页和实测区域裁片。高亮框依据最终结果坐标绘制。图可放大。</figcaption>
+      <figcaption>样本 08 · 原页上的实线框标出了当前局部。裁图按实测坐标重建，点击图片可放大。</figcaption>
     </figure>`;
     function select(index) {
-      const {label, explanation} = regions.find(region => region.index === index);
       root.querySelectorAll('[data-case-box]').forEach(rect => {
         rect.classList.toggle('active', Number(rect.dataset.caseBox) === index);
       });
       root.querySelectorAll('[data-case-region]').forEach(button => {
         button.setAttribute('aria-pressed', Number(button.dataset.caseRegion) === index);
       });
-      const {crop} = block(index);
-      root.querySelector('.case-detail').innerHTML = `
-        <button type="button" class="zoom-image" data-zoom="${crop}" data-caption="样本 08 · ${label}" aria-label="放大${label}">
-          <img src="${crop}" alt="原页中的${label}局部" loading="lazy">
-        </button>
-        <p>${explanation}</p>
-        ${index === 3
-          ? previewTable(block(index).content)
-          : '<p class="case-equation" aria-label="x 的下标是 l 加 1">原图局部　<i>x<sub>l+1</sub></i></p>'}
-        ${index === 3 ? '<p class="case-output-label">实际识别结果 · 高亮格保留了跨度</p>' : ''}
-      `;
+      const item = block(index);
+      root.querySelector('.case-detail').innerHTML = index === 3
+        ? `${zoomPhoto(item.crop, '样本 08 · 表格原图')}
+            <p>先找右下角的 <b>RiR</b>。向左找行名，向上找列名，两处都是 Y。只留下名字，就丢了这两个条件。</p>
+            <div class="case-output-label">实际输出 · 高亮格保留了跨行和跨列关系</div>
+            ${previewTable(item.content)}`
+        : `${zoomPhoto(item.crop, '样本 08 · 公式原图')}
+            <p>看第一个 <i>x</i> 的右下角。位置告诉我们这里是下标，最后一笔决定它是数字 1 还是字母 l。</p>
+            ${formulaEvidence()}
+            <p>系统保留了下标结构，却把最后一个字符读错了。检查内容和检查结构，缺一项都会漏掉问题。</p>`;
     }
     root.querySelectorAll('[data-case-region]').forEach(button => {
       button.addEventListener('click', () => select(Number(button.dataset.caseRegion)));
     });
-    select(regions[0].index);
+    select(3);
   }
 
   window.TEACHING_RENDERERS = {
+    'ocr-line': ocrLine,
+    'crop-test': cropTest,
+    'vlm': visualJourney,
+    'task-examples': taskExamples,
+    'formula-evidence': root => {
+      root.innerHTML = `<figure class="error-pair">${zoomPhoto(block(15).crop, '样本 08 · 第 15 块公式')}${formulaEvidence()}<figcaption>对照同一行右侧的 r，它的下标 l+1 识别正确。这里放大的是左侧 x 的局部。</figcaption></figure>`;
+    },
     'case-spread': caseSpread,
     'patch-budget': patchBudget,
     'formula-prefix': formulaPrefix,
@@ -182,6 +268,4 @@
     'training-example': trainingExample,
     'output-fields': outputFields,
   };
-  window.teachingTableExample = () => `<pre class="output-code">${escape(demoOtsl)}</pre>${previewTable(demoTable)}
-    <p>第一行横跨两列。<a href="#table-encoding">跟着 OTSL 转成 HTML，再核对样本 08</a>。</p>`;
 })();

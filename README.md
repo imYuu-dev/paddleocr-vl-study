@@ -1,8 +1,8 @@
-# PaddleOCR-VL 论文精读 · V7
+# PaddleOCR-VL 论文精读 · V8
 
 [在线学习](https://imyuu-dev.github.io/paddleocr-vl-study/#m0a) · [20 分钟汇报路线](https://imyuu-dev.github.io/paddleocr-vl-study/#report-plan) · [样本 08](https://imyuu-dev.github.io/paddleocr-vl-study/#m1)
 
-课程按最终上台版组织。先从一行 OCR 进入样本 08，跟着同一页表格与公式走完检测、排序、细读、重建，再用错例与论文实验准备答辩。主讲 P01–P20 的网页对照用页标题、口播提示和已有课程图。B1–B4 分别链接到排序、训练、补充实验和完整实测。14 页机器学习课件仍可切换。
+课程从一行文字识别进入样本 08。用论文 Figure 3 追踪表格裁图和指令，再用错裁、双栏排序、下标误读和八页实测解释各阶段的作用。排序算例可以切换 0/1 计数与连续概率，逐列验算。正文独立于演讲稿，P01–P20 和四个备用入口用于查找相关知识点。保留 14 页机器学习课件切换。
 
 92.62 是论文 OmniDocBench v1.5 的综合分。RTX 3090 记录来自八页公开文档推理，用于核对输出和部署开销。课程用 PP-OCRv5 展示已采集的文字行对照，用 PP-OCRv6 和 PaddleOCR-VL-1.8 介绍 2026-12-16 校对过的官方版本。论文方法和实测解析均以 VL v1 为范围。
 
