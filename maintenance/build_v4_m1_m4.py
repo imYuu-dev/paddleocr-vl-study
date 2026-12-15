@@ -9,14 +9,14 @@ def build_m1_m4(base_modules):
     # ---------------- M1 ----------------
     m1 = dict(base_modules[0])
     m1.update(
-        part="第一篇 · 理解论文",
+        part="第一篇 · 论文核心精读",
         shortTitle="从工业 OCR 到文档解析",
         duration="约 10 分钟",
-        ppt="新版 P01–P03（旧版 P01–P02）",
-        pptIs="P01–P03",
+        ppt="新版 P04、P08、P10（旧版 P01–P02）",
+        pptIs="P04、P08、P10",
         pptMl="P01–P02",
-        slides=[1, 2, 3],
-        slidesIs=slides_meta("is", [1, 2, 3]),
+        slides=[4, 8, 10],
+        slidesIs=slides_meta("is", [4, 8, 10]),
         slidesMl=slides_meta("ml", [1, 2]),
         title="从工业喷码到整页文档：为什么认出字还远远不够？",
         lead="平时做产线喷码识别，难点是把一行字符找准、认清；可一旦面对一整页包含双栏正文、公式和跨栏表格的文档，计算机还要把版面结构和阅读顺序一起找回来。",
@@ -76,14 +76,14 @@ def build_m1_m4(base_modules):
     # ---------------- M2 ----------------
     m2 = dict(base_modules[1])
     m2.update(
-        part="第一篇 · 理解论文",
+        part="第一篇 · 论文核心精读",
         shortTitle="先找区域的动机",
         duration="约 9 分钟",
-        ppt="新版 P04（旧版 P03）",
-        pptIs="P04",
+        ppt="新版 P09（旧版 P03）",
+        pptIs="P09",
         pptMl="P03",
-        slides=[4],
-        slidesIs=slides_meta("is", [4]),
+        slides=[9],
+        slidesIs=slides_meta("is", [9]),
         slidesMl=slides_meta("ml", [3]),
         title="分辨率的两难：为什么整页高清很贵，直接缩小又不行？",
         lead="把一整页高清图塞进大模型，空白页边也会跟着吃算力；可如果整页缩小省算力，小号脚注和公式下标又会糊成一团。这里把面积、小块、视觉 Token 和真实耗时的关系一次讲透。",
@@ -143,14 +143,14 @@ def build_m1_m4(base_modules):
     # ---------------- M3 ----------------
     m3 = dict(base_modules[2])
     m3.update(
-        part="第一篇 · 理解论文",
-        shortTitle="完整 Pipeline 与分工",
+        part="第一篇 · 论文核心精读",
+        shortTitle="完整 Pipeline 与单页串联",
         duration="约 8 分钟",
-        ppt="新版 P05（旧版 P04）",
-        pptIs="P05",
+        ppt="新版 P11、P15（旧版 P04）",
+        pptIs="P11、P15",
         pptMl="P04",
-        slides=[5],
-        slidesIs=slides_meta("is", [5]),
+        slides=[11, 15],
+        slidesIs=slides_meta("is", [11, 15]),
         slidesMl=slides_meta("ml", [4]),
         title="先建立全局地图：两阶段架构里每个模块各管什么？",
         lead="先别急着钻进网络层细节。这一节沿着论文 Figure 3 从左走到右，盯住同一张表格，看它什么时候还是图块，什么时候才变成可读数据。",
@@ -202,14 +202,14 @@ def build_m1_m4(base_modules):
     # ---------------- M4 ----------------
     m4 = dict(base_modules[3])
     m4.update(
-        part="第一篇 · 理解论文",
+        part="第一篇 · 论文核心精读",
         shortTitle="VRFM 区域检测与分类",
         duration="约 9 分钟",
-        ppt="新版 P06（旧版 P05）",
-        pptIs="P06",
+        ppt="新版 P12（旧版 P05）",
+        pptIs="P12",
         pptMl="P05",
-        slides=[6],
-        slidesIs=slides_meta("is", [6]),
+        slides=[12],
+        slidesIs=slides_meta("is", [12]),
         slidesMl=slides_meta("ml", [5]),
         title="第一步找位置与类别：RT-DETR 怎么把页面划成一块块？",
         lead="想把公式、表格分别裁出来，程序得先知道它们落在页面什么坐标、分别属于哪一类。RT-DETR 一次扫过整页，就能同时交出这两样东西。",

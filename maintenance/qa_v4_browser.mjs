@@ -107,7 +107,8 @@ try {
     const brokenImages = [];
     const overflows = [];
     const checked = [];
-    for (let i = 0; i < 12; i++) {
+    const modCount = await cdp.evalJS(`modules.length`);
+    for (let i = 0; i < modCount; i++) {
       await cdp.evalJS(`go(${i}, false)`);
       await sleep(260);
       // Verify EVERY img in active module & reference panel (including inside <details> / lazy-loaded)
@@ -141,8 +142,12 @@ try {
   await sleep(300);
   await cdp.shot('v4-desktop-home.png');
 
+  // PPT Page Quick Jump check (P06 -> m0b)
+  await cdp.evalJS(`go(0, false);`);
+  const pptJumpP06 = await cdp.evalJS(`(() => { const b = [...document.querySelectorAll('#reference .ppt-pill')].find(x => x.textContent === 'P06'); b && b.click(); return modules[current].id; })()`);
+
   // M10 Real Pipeline Interactive
-  await cdp.evalJS(`go(9, false)`);
+  await cdp.evalJS(`go(modules.findIndex(m => m.id === 'm10'), false)`);
   await sleep(250);
   const m10_b15 = await cdp.evalJS(`(() => { document.querySelector('[data-widget="real-pipeline"] button[data-rp-block="15"]').click(); return document.querySelector('[data-widget="real-pipeline"] .rp-inspector').innerText; })()`);
   await sleep(150);
@@ -152,7 +157,7 @@ try {
   await cdp.shot('v4-desktop-m10-pipeline.png');
 
   // M11 8-Sample Gallery + Scatter + PP-OCRv5 Compare
-  await cdp.evalJS(`go(10, false)`);
+  await cdp.evalJS(`go(modules.findIndex(m => m.id === 'm11'), false)`);
   await sleep(300);
   const m11_s5 = await cdp.evalJS(`(() => { document.querySelector('[data-widget="exp-gallery"] button[data-eg-idx="4"]').click(); return document.querySelector('[data-widget="exp-gallery"] .eg-head').innerText; })()`);
   const m11_scatter = await cdp.evalJS(`(() => { document.querySelector('[data-widget="latency-scatter"] button[data-ls-mode="blocks"]').click(); return document.querySelector('[data-widget="latency-scatter"] .ls-detail').innerText; })()`);
@@ -162,7 +167,7 @@ try {
   await cdp.shot('v4-desktop-m11-compare.png');
 
   // M12 Error Inspector + Defense Trainer + Challenge + Rehearsal Dual PPT
-  await cdp.evalJS(`go(11, false)`);
+  await cdp.evalJS(`go(modules.findIndex(m => m.id === 'm12'), false)`);
   await sleep(300);
   const m12_latex = await cdp.evalJS(`(() => { document.querySelector('[data-widget="error-inspector"] button[data-ei-case="latex"]').click(); return document.querySelector('[data-widget="error-inspector"] h4').innerText; })()`);
   await cdp.evalJS(`(() => { document.querySelector('[data-widget="error-inspector"] button[data-ei-case="formula"]').click(); const el = document.querySelector('[data-widget="error-inspector"]'); window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 88); })()`);
@@ -192,7 +197,7 @@ try {
 
   // Mobile 390x844 full 12-module audit + screenshot
   const mobile = await auditViewport(390, 844);
-  await cdp.evalJS(`go(9, false); window.scrollTo(0, 0);`);
+  await cdp.evalJS(`go(modules.findIndex(m => m.id === 'm10'), false); window.scrollTo(0, 0);`);
   await sleep(250);
   await cdp.shot('v4-mobile-390.png');
 
@@ -203,6 +208,7 @@ try {
     desktop,
     mobile,
     interactions: {
+      ppt_jump_p06_to: pptJumpP06,
       m10_formula_has_xl: m10_b15.includes('l+l'),
       m10_table_rendered_cells: m10_b3_hasTable,
       m11_sample5_has_2650_and_14019: m11_s5.includes('26.50') && m11_s5.includes('14,019'),

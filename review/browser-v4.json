@@ -1,22 +1,23 @@
 {
-  "url": "http://127.0.0.1:8766/",
-  "timestamp": "2026-12-15T12:49:44.647Z",
+  "url": "http://127.0.0.1:8768/",
+  "timestamp": "2026-12-15T15:34:07.499Z",
   "consoleOrRuntimeErrors": [],
   "desktop": {
     "viewport": "1440x900",
     "modulesChecked": 12,
-    "totalVisibleImgs": 43,
+    "totalVisibleImgs": 47,
     "brokenImages": [],
     "overflows": []
   },
   "mobile": {
     "viewport": "390x844",
     "modulesChecked": 12,
-    "totalVisibleImgs": 43,
+    "totalVisibleImgs": 47,
     "brokenImages": [],
     "overflows": []
   },
   "interactions": {
+    "ppt_jump_p06_to": "m0b",
     "m10_formula_has_xl": true,
     "m10_table_rendered_cells": 12,
     "m11_sample5_has_2650_and_14019": true,
@@ -24,9 +25,9 @@
     "m12_error_latex_title": "花体徽标漏掉字母 a，行内定界符丢反斜杠（Block #10）",
     "m12_defense_questions": 8,
     "challenge_questions": 8,
-    "rehearsal_is": "脱稿演练 · 智能信息系统（16 页） · MODULE 12 · P15–P16 | coach=1",
-    "rehearsal_ml": "脱稿演练 · 机器学习方法（14 页） · MODULE 12 · P14",
-    "localStorage_persisted_progress": "1 / 12 已完成"
+    "rehearsal_is": "脱稿演练 · 智能信息系统（25 页） · MODULE 14 · P24–P25 | coach=1",
+    "rehearsal_ml": "脱稿演练 · 机器学习方法（14 页） · MODULE 14 · P14",
+    "localStorage_persisted_progress": "1 / 14 已完成"
   },
   "screenshots": [
     "review/v4-desktop-home.png",

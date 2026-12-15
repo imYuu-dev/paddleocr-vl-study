@@ -9,14 +9,14 @@ def build_m5_m8(base_modules):
     # ---------------- M5 ----------------
     m5 = dict(base_modules[4])
     m5.update(
-        part="第一篇 · 理解论文",
+        part="第一篇 · 论文核心精读",
         shortTitle="Pointer Network 阅读顺序",
         duration="约 12 分钟",
-        ppt="新版 P07（旧版 P06）",
-        pptIs="P07",
+        ppt="新版 P13（旧版 P06）",
+        pptIs="P13",
         pptMl="P06",
-        slides=[7],
-        slidesIs=slides_meta("is", [7]),
+        slides=[13],
+        slidesIs=slides_meta("is", [13]),
         slidesMl=slides_meta("ml", [6]),
         title="第二步排阅读顺序：两两比较怎么替代易错的横向扫描？",
         lead="框和类别都有了，但如果按从上到下、从左到右死板扫描，双栏论文就会左右串句。这一节把 Pointer Network 的“两两比高低、统计压在前面几块”彻底讲顺。",
@@ -66,14 +66,14 @@ def build_m5_m8(base_modules):
     # ---------------- M6 ----------------
     m6 = dict(base_modules[5])
     m6.update(
-        part="第一篇 · 理解论文",
+        part="第一篇 · 论文核心精读",
         shortTitle="0.9B VLM 区域识别",
         duration="约 13 分钟",
-        ppt="新版 P08（旧版 P07）",
-        pptIs="P08",
+        ppt="新版 P14（旧版 P07）",
+        pptIs="P14",
         pptMl="P07",
-        slides=[8],
-        slidesIs=slides_meta("is", [8]),
+        slides=[14],
+        slidesIs=slides_meta("is", [14]),
         slidesMl=slides_meta("ml", [7]),
         title="第三步细读内容：0.9B 视觉语言模型怎么看图写代码？",
         lead="裁出来的公式、表格还只是像素图片。PaddleOCR-VL-0.9B 就像一位同时懂中英文、LaTeX 和表格语法的轻量级专家，用同一套权重、靠切换指令完成四类识别任务。",
@@ -127,14 +127,14 @@ def build_m5_m8(base_modules):
     # ---------------- M7 ----------------
     m7 = dict(base_modules[6])
     m7.update(
-        part="第一篇 · 理解论文",
+        part="第一篇 · 论文核心精读",
         shortTitle="训练过程与数据构建",
         duration="约 10 分钟",
-        ppt="新版 P09（旧版 P08）",
-        pptIs="P09",
+        ppt="新版 P16（旧版 P08）",
+        pptIs="P16",
         pptMl="P08",
-        slides=[9],
-        slidesIs=slides_meta("is", [9]),
+        slides=[16],
+        slidesIs=slides_meta("is", [16]),
         slidesMl=slides_meta("ml", [8]),
         title="模型是怎么训出来的？两条解耦链路与多源精修数据管线",
         lead="推理时框、顺序和内容都是模型给的答案；训练时这三件事必须分别给参考答案。而且 VRFM 和 0.9B VLM 是完全分开训练的，中间没有权重串行传递。",
@@ -186,19 +186,23 @@ def build_m5_m8(base_modules):
     # ---------------- M8 ----------------
     m8 = dict(base_modules[7])
     m8.update(
-        part="第一篇 · 理解论文",
-        shortTitle="评价指标与论文实验",
+        part="第一篇 · 论文核心精读",
+        shortTitle="实验设计、指标与论文结果",
         duration="约 16 分钟",
-        ppt="新版 P10–P13（旧版 P09–P12）",
-        pptIs="P10–P13",
+        ppt="新版 P17–P21（旧版 P09–P12）",
+        pptIs="P17–P21",
         pptMl="P09–P12",
-        slides=[10, 11, 12, 13],
-        slidesIs=slides_meta("is", [10, 11, 12, 13]),
+        slides=[17, 18, 19, 20, 21],
+        slidesIs=slides_meta("is", [17, 18, 19, 20, 21]),
         slidesMl=slides_meta("ml", [9, 10, 11, 12]),
-        title="怎么读懂论文成绩单？指标、主表、消融、多语言与效率边界",
-        lead="不要只会背 92.62 分！这一节把四类指标、S/M/L 同权重三档、独有图表与 109 语种、消融实验的归因边界，以及 A100 与消费级显卡的效率条件一次看清。",
-        goal="能讲透每项指标在查什么错、S/M/L 档位的权衡、Table S2 能证明与不能证明的边界，以及为什么 A100 批处理吞吐不能直接类比 RTX 3090 单页耗时。",
+        title="怎么读懂论文成绩单？实验设计三问、指标、主表、消融与效率",
+        lead="不要只会背 92.62 分！先看清作者围绕“精度是否提升、提升是否来自 VRFM、成本是否划算”三个问题怎样搭实验，再拆解四类指标、S/M/L 同权重三档、消融归因与 A100/消费级单卡效率边界。",
+        goal="能讲清实验设计三问、每项指标在查什么错、Table S2 能证明与不能证明的边界，以及为什么 A100 批处理吞吐不能直接类比 RTX 3090 单页耗时。",
         sections=[
+            sec(
+                "零、先看实验设计总览：作者想用实验证明哪三个问题？（对应新版 P17）",
+                p("在 OmniDocBench v1.5（1,355 页、9 类真实文档）主考场上，作者并没有散乱报数字，而是层层递进回答三个核心命题：① <b>精度主实验（P19）</b>：整体解析、多语言与独有图表是否真的领先 72B 通用大模型与同期专用模型？② <b>控制变量消融（P20）</b>：锁死 0.9B 识别器单独替换布局模块，验证提升是不是真来自粗到细 VRFM？③ <b>成本效率评测（P21）</b>：A100 批处理吞吐与消费级单卡显存到底划不划算？"),
+            ),
             sec(
                 "一、考卷怎么打分？四类指标分别抓四种错",
                 p("文档解析不能只算一个字准率：如果表格数字全对但合并表头串列了，只算字准率照样高分。切换下面标签，看四类指标分别抓什么错："),
@@ -263,7 +267,7 @@ def build_m5_m8(base_modules):
             ),
         ],
         takeaway="92.62 分领先最强对照 1.95 分且兼顾 109 语种与独有图表能力，但读实验必须守住四条边界：Overall 不含顺序、纯表结构略逊 MinerU2.5、Table S2 不能单独归因排序网络、A100 批处理吞吐不能直接类比本地单页推理。",
-        talk="新版 P10–P13 节奏要明快：P10 讲四错与总分不含顺序；P11 讲 92.62 + S/M/L + 图表/多语言并坦诚纯结构短板；P12 讲 Table S2 净增益与归因边界；P13 讲 A100 速度与消费级单卡，自然把话筒交给 P14 自己的 RTX 3090 实测。",
+        talk="新版 P17 先立下三个实验问题，让听众明白为什么做这些对比。P18 讲清四类打分尺子，点出总分不含阅读顺序。P19 讲 92.62 领先幅度和三档分辨率，同时坦诚纯表格结构略逊。P20 讲消融实验的净增益和归因边界。P21 讲效率与消费级单卡，自然引出自己的 3090 实测。",
         practice="用 90 秒回答三个追问：① S/M/L 是三个不同模型吗？② Table S2 能证明 Pointer Network 贡献了 2.66 分吗？③ 论文说 1.62 页/秒，为什么你本地跑一页要十几秒？",
         refs=["CVPR 2026 正文 §4, Tables 2–7", "补充材料 §III, Tables S2–S4：消融、多语言与消费级 GPU 实测"],
         rehearsalRubric=[

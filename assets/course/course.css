@@ -182,4 +182,5 @@ mark.diff-bad{background:#fce2dc;color:#9b2c1d;padding:1px 4px;border-radius:3px
 .hero-route{min-width:255px}
 .hero-route span{white-space:nowrap}
 @media(max-width:1100px){.sprint-grid{grid-template-columns:1fr 1fr}.rp-grid,.eg-grid,.oc-grid,.ei-grid,.ls-grid{grid-template-columns:1fr}.eg-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ppt-jump-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:8px}.ppt-pill{padding:4px 2px;font-size:12px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink);cursor:pointer;text-align:center}.ppt-pill:hover{border-color:var(--accent);color:var(--accent)}.ppt-pill.active{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
 @media(max-width:760px){.deck-switch{display:none}.mobile-deck-toggle{display:block!important}.sprint-wrap{padding:0 12px;margin-bottom:16px}.sprint-grid{grid-template-columns:1fr}.rp-kv,.diff-pair,.oc-banner{grid-template-columns:1fr}.eg-kpis{grid-template-columns:1fr 1fr}.oc-vs{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:8px 0}}
