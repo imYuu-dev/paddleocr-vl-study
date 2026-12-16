@@ -3,68 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="沿同一页真实文档学习 PaddleOCR-VL 的区域排序、视觉编码和结构化识别，读懂论文实验并完成课堂汇报。">
-  <title>PaddleOCR-VL 论文精读</title>
+  <meta name="description" content="PaddleOCR-VL（CVPR 2026）系统化论文精读课程：6 章 15 节，沿真实样本 08 从零理解粗到细文档解析、视觉编码、训练、论文实验与 RTX 3090 实测。">
+  <title>PaddleOCR-VL 论文精读课程</title>
   <link rel="icon" href="assets/course/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/course/course.css?v=8.0">
+  <link rel="stylesheet" href="assets/course/course.css?v=9.0">
   <script defer src="assets/course/experiment-data.js?v=4.0"></script>
-  <script defer src="assets/course/modules.js?v=8.0"></script>
+  <script defer src="assets/course/curriculum.js?v=9.0"></script>
+  <script defer src="assets/course/modules.js?v=9.0"></script>
   <script defer src="assets/course/widgets-v4.js?v=8.0"></script>
   <script defer src="assets/course/widgets-v4-part2.js?v=8.0"></script>
   <script defer src="assets/course/teaching-v6.js?v=8.0"></script>
-  <script defer src="assets/course/course.js?v=8.0"></script>
+  <script defer src="assets/course/course.js?v=9.0"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">跳到正文</a>
 <header class="topbar">
-  <h1 class="course-title"><a class="brand" href="#m0a"><span class="page-mark" aria-hidden="true"></span>PaddleOCR-VL<small>CVPR 2026 · 论文精读</small></a></h1>
+  <h1 class="course-title">
+    <a class="brand" href="#home" data-view-link="home">
+      <span class="page-mark" aria-hidden="true"></span>
+      <span>PaddleOCR-VL<small>CVPR 2026 · 论文精读课程</small></span>
+    </a>
+  </h1>
   <div class="top-actions">
-    <button class="quiet-button mobile-menu" id="navToggle" aria-expanded="false" aria-controls="sidebar">学习目录</button>
-    <a class="report-link" href="#report-plan">20 分钟汇报</a>
-    <button class="quiet-button" id="rehearsalToggle" aria-haspopup="dialog" aria-controls="rehearsalModal">脱稿演练</button>
-    <button class="quiet-button" id="referenceToggle" aria-expanded="false" aria-controls="reference">PPT 对照</button>
-    <button aria-label="学习工具" class="quiet-button more-toggle" id="toolsToggle" aria-expanded="false" aria-controls="studyTools">学习工具</button>
+    <button type="button" class="quiet-button mobile-menu" id="navToggle" aria-expanded="false" aria-controls="sidebar">课程目录</button>
+    <a class="nav-top-link" href="#home" data-top-view="home">课程首页</a>
+    <a class="nav-top-link report-link" href="#report-plan" data-top-view="report">课堂汇报</a>
+    <button type="button" class="quiet-button" id="rehearsalToggle" aria-haspopup="dialog" aria-controls="rehearsalModal">脱稿演练</button>
+    <button type="button" class="quiet-button" id="referenceToggle" aria-expanded="false" aria-controls="reference">PPT 对照</button>
+    <button type="button" aria-label="学习工具" class="quiet-button more-toggle" id="toolsToggle" aria-expanded="false" aria-controls="studyTools">学习工具</button>
   </div>
   <div class="study-tools" id="studyTools" hidden>
-    <button class="mobile-rehearsal" data-rehearse aria-haspopup="dialog" aria-controls="rehearsalModal">进入脱稿演练</button>
-    <button id="exportProgress">导出进度与练习</button>
+    <button type="button" class="mobile-rehearsal" data-rehearse aria-haspopup="dialog" aria-controls="rehearsalModal">进入脱稿演练</button>
+    <button type="button" id="exportProgress">导出进度与练习</button>
     <label for="importProgress">导入原有进度</label><input type="file" id="importProgress" accept="application/json,.json" hidden>
-    <button id="printCourse">打印当前模块</button>
-    <button id="resetProgress">重置学习记录…</button>
+    <button type="button" id="printCourse">打印当前页面</button>
+    <button type="button" id="resetProgress">重置学习记录…</button>
   </div>
 </header>
+
 <div class="layout reference-closed" id="layout">
-  <aside class="sidebar" id="sidebar" aria-label="学习目录">
-    <div class="sidebar-top"><b>学习路线</b><button class="quiet-button mobile-menu" id="navClose" aria-label="关闭目录">×</button></div>
-    <div class="progress-label"><span id="progressText">0 / 14 已完成</span><span id="progressPercent">0%</span></div>
-    <div class="progress-track" role="progressbar" aria-label="模块完成进度" aria-valuemin="0" aria-valuemax="14" aria-valuenow="0"><div id="progressFill"></div></div>
-    <nav id="sideNav"></nav>
-    <a class="route-mobile" href="#report-plan">20 分钟汇报路线</a>
-    <a class="challenge-entry" href="#challenge">最终挑战（8 题）</a>
-
-    <a class="sources-shortcut" href="#sources">论文、实验与来源说明 ↗</a>
+  <aside class="sidebar" id="sidebar" aria-label="课程树形目录">
+    <div class="sidebar-top">
+      <b>课程目录</b>
+      <button type="button" class="quiet-button mobile-menu" id="navClose" aria-label="关闭目录">×</button>
+    </div>
+    <div class="progress-box">
+      <div class="progress-label"><span id="progressText">0 / 15 核心单元</span><span id="progressPercent">0%</span></div>
+      <div class="progress-track" role="progressbar" aria-label="核心课程完成进度" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"><div id="progressFill"></div></div>
+    </div>
+    <nav id="sideNav" aria-label="六章课程与独立附录导航"></nav>
+    <div class="sidebar-footer-links">
+      <a class="challenge-entry" href="#challenge">最终挑战（8 题）</a>
+      <a class="sources-shortcut" href="#app-refs">术语表与论文来源 →</a>
+    </div>
   </aside>
-  <main class="main" id="main" tabindex="-1"></main>
-  <aside class="reference" id="reference" aria-label="当前模块 PPT 参考"></aside>
-</div>
-<div class="drawer-shade" id="drawerShade" hidden></div>
-<section class="sources" id="sources">
-  <h2>论文与实验资料</h2>
-  <p>论文数据来自 CVPR 2026 正文和补充材料。3090 部分使用 2026-12-14 的脱敏实验记录，局部图由原图按输出框加边距重建，视觉位置计数、排序分数和损失演示均标出教学条件。</p>
-  <div class="source-legend"><span class="tag fact">论文事实</span><span class="tag real-exp">RTX 3090 实测</span><span class="tag implementation">官方实现</span><span class="tag teaching">教学简化</span><span class="tag analysis">分析判断</span></div>
-  <div class="source-links">
-    <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Cui_Boosting_Document_Parsing_Efficiency_and_Performance_with_Coarse-to-Fine_Visual_Processing_CVPR_2026_paper.pdf" target="_blank" rel="noopener">CVPR 2026 正文 ↗</a>
-    <a href="https://openaccess.thecvf.com/content/CVPR2026/supplemental/Cui_Boosting_Document_Parsing_CVPR_2026_supplemental.pdf" target="_blank" rel="noopener">补充材料 ↗</a>
-    <a href="https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/PaddleOCR-VL.html" target="_blank" rel="noopener">官方 Pipeline 说明 ↗</a>
-    <a href="https://huggingface.co/PaddlePaddle/PaddleOCR-VL" target="_blank" rel="noopener">原版模型 ↗</a>
-    <a href="https://huggingface.co/PaddlePaddle/PP-DocLayoutV2" target="_blank" rel="noopener">布局组件 ↗</a>
-    <a href="https://github.com/opendatalab/OmniDocBench/tree/v1_5" target="_blank" rel="noopener">OmniDocBench v1.5 ↗</a>
-  </div>
 
-</section>
-<footer>PaddleOCR-VL 精读课程</footer>
-<dialog id="imageModal" aria-labelledby="modalCaption"><div class="modal-toolbar"><span id="modalCaption"></span><div><button id="zoomOut" aria-label="缩小原图">−</button><span id="zoomLevel">100%</span><button id="zoomIn" aria-label="放大原图">＋</button><button id="modalClose" aria-label="关闭原图">关闭 ×</button></div></div><div class="modal-canvas" id="modalCanvas"><img id="modalImg" alt=""></div></dialog>
-<dialog id="rehearsalModal" aria-labelledby="rehearsalTitle"><div id="rehearsalContent"></div></dialog>
+  <main class="main" id="main" tabindex="-1"></main>
+
+  <aside class="reference" id="reference" aria-label="当前章节 PPT 对照"></aside>
+</div>
+
+<div class="drawer-shade" id="drawerShade" hidden></div>
+
+<footer class="site-footer">
+  <span>PaddleOCR-VL 论文精读课程 · 六章十五节核心路线 · 学习记录仅保存在本机浏览器</span>
+  <a href="#app-refs">版本对照、术语表与论文来源</a>
+  <a href="#report-plan">课堂汇报模式</a>
+</footer>
+
+<dialog id="imageModal" aria-labelledby="modalCaption">
+  <div class="modal-toolbar">
+    <span id="modalCaption"></span>
+    <div>
+      <button type="button" id="zoomOut" aria-label="缩小原图">−</button>
+      <span id="zoomLevel">100%</span>
+      <button type="button" id="zoomIn" aria-label="放大原图">＋</button>
+      <button type="button" id="modalClose" aria-label="关闭原图">关闭 ×</button>
+    </div>
+  </div>
+  <div class="modal-canvas" id="modalCanvas"><img id="modalImg" alt=""></div>
+</dialog>
+
+<dialog id="rehearsalModal" aria-labelledby="rehearsalTitle">
+  <div id="rehearsalContent"></div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
